@@ -201,6 +201,14 @@ class Strings {
     var langLabel: String = ""
     var langZh: String = ""
     var langEn: String = ""
+    val langRu: String = "Русский"
+    val back: String get() = localized("返回", "Back", "Назад")
+    val filterApps: String get() = localized("筛选应用", "Filter apps", "Фильтр приложений")
+    val port: String get() = localized("端口", "Port", "Порт")
+    val copyJson: String get() = localized("复制 JSON", "Copy JSON", "Копировать JSON")
+    val missingFileName: String get() = localized("无法读取文件名", "Missing file name", "Не удалось определить имя файла")
+    val cannotOpenSource: String get() = localized("无法打开源文件", "Cannot open source", "Не удалось открыть исходный файл")
+    val cannotOpenDestination: String get() = localized("无法打开目标文件", "Cannot open destination", "Не удалось открыть файл для записи")
     var aboutLabel: String = ""
     var aboutVersion: String = ""
     var aboutDesc: String = ""
@@ -867,15 +875,38 @@ class Strings {
 
 }
 
+internal fun <T> Strings.localized(zh: T, en: T, ru: T): T = when (this) {
+    I18n.zh -> zh
+    I18n.ru -> ru
+    else -> en
+}
+
 internal val Strings.logWirelessConnectionTimeout: String
-    get() = if (this === I18n.zh) "无线连接超时，请检查网络与端口" else "Wireless connection timed out. Check the network and port."
+    get() = localized(
+        "无线连接超时，请检查网络与端口",
+        "Wireless connection timed out. Check the network and port.",
+        "Истекло время подключения. Проверьте сеть и порт."
+    )
 
 internal val Strings.logWirelessPairingTimeout: String
-    get() = if (this === I18n.zh) "无线配对超时，请重新打开设备的配对界面后重试" else "Wireless pairing timed out. Reopen the pairing screen and try again."
+    get() = localized(
+        "无线配对超时，请重新打开设备的配对界面后重试",
+        "Wireless pairing timed out. Reopen the pairing screen and try again.",
+        "Время сопряжения истекло. Снова откройте окно сопряжения и повторите попытку."
+    )
 
 object I18n {
-    val current: Strings get() = if (Prefs.lang == "zh") zh else en
+    fun forLanguage(lang: String): Strings = when (lang) {
+        "zh" -> zh
+        "ru" -> ru
+        else -> en
+    }
+
+    internal fun helpFile(lang: String): String = forLanguage(lang).localized("help.md", "help_en.md", "help_ru.md")
+
+    val current: Strings get() = forLanguage(Prefs.lang)
     val strings: Strings get() = current
+    val ru = russianStrings()
 
     val zh = Strings().apply {
 

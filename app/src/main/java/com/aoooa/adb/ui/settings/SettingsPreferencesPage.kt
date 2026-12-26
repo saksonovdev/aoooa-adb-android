@@ -14,11 +14,13 @@ import androidx.compose.ui.unit.sp
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
 import com.aoooa.adb.ui.theme.ThemeMode
 
 /**
  * 偏好设置二级视图：外观、主题强调色、语言及局域网扫描偏好
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsPreferencesPage(
     s: Strings,
@@ -39,7 +41,7 @@ internal fun SettingsPreferencesPage(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { onNavigate(SettingsSubPage.ROOT) }) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.Filled.ArrowBack, contentDescription = s.back)
             }
             Text(
                 text = s.settingsPrefTitle,
@@ -59,12 +61,12 @@ internal fun SettingsPreferencesPage(
                     Column(Modifier.padding(16.dp)) {
                         Text(s.themeLabel, style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ThemeMode.entries.forEach { mode ->
                                 FilterChip(
                                     selected = themeMode == mode,
                                     onClick = { onThemeChange(mode) },
-                                    label = { Text(if (lang == "zh") mode.labelZh else mode.labelEn) },
+                                    label = { Text(s.localized(mode.labelZh, mode.labelEn, mode.labelRu)) },
                                 )
                             }
                         }
@@ -125,9 +127,10 @@ internal fun SettingsPreferencesPage(
                     Column(Modifier.padding(16.dp)) {
                         Text(s.langLabel, style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(selected = lang == "zh", onClick = { onLangChange("zh") }, label = { Text(s.langZh) })
                             FilterChip(selected = lang == "en", onClick = { onLangChange("en") }, label = { Text(s.langEn) })
+                            FilterChip(selected = lang == "ru", onClick = { onLangChange("ru") }, label = { Text(s.langRu) })
                         }
                     }
                 }

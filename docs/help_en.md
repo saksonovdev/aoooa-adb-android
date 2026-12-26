@@ -1,6 +1,6 @@
 # aoooa-adb Usage Guide
 
-[简体中文](help.md) | **English**
+[简体中文](help.md) | **English** | [Русский](help_ru.md)
 
 Last updated: December 18, 2026.
 

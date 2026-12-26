@@ -52,6 +52,7 @@ class PrefsTest {
                 id = "test_a",
                 nameZh = "测试甲",
                 nameEn = "Test A",
+                nameRu = "Моя команда",
                 command = "dumpsys battery",
                 category = "system",
                 isBuiltin = false
@@ -71,10 +72,21 @@ class PrefsTest {
         assertEquals(2, loaded.size)
         assertEquals("test_a", loaded[0].id)
         assertEquals("测试甲", loaded[0].nameZh)
+        assertEquals("Моя команда", loaded[0].displayName("ru"))
         assertEquals("dumpsys battery", loaded[0].command)
         assertFalse(loaded[0].isBuiltin)
         assertEquals("log", loaded[1].category)
         assertTrue(loaded[1].isBuiltin)
+    }
+
+    @Test
+    fun russianLabelsForLegacyPresetsDoNotMislabelEditedCommands() {
+        val original = Prefs.getDefaultCommands().first { it.id == "cmd_battery" }
+        val legacy = original.copy(nameRu = "")
+        Prefs.saveCommands(listOf(legacy))
+        assertEquals(original.nameRu, Prefs.loadCommands().single().displayName("ru"))
+        Prefs.saveCommands(listOf(legacy.copy(command = "id")))
+        assertEquals(original.nameEn, Prefs.loadCommands().single().displayName("ru"))
     }
 
     @Test

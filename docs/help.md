@@ -1,6 +1,6 @@
 # aoooa-adb 使用帮助
 
-**简体中文** | [English](help_en.md)
+**简体中文** | [English](help_en.md) | [Русский](help_ru.md)
 
 文档更新于 2026 年 12 月 18 日
 

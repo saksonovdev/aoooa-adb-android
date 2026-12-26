@@ -83,6 +83,20 @@ class McpStringsTest {
     }
 
     @Test
+    fun russianMessagesFollowLanguageChanges() {
+        Prefs.lang = "ru"
+        val messages = readAll()
+        assertTrue(messages.isNotEmpty())
+        messages.forEach { (name, text) ->
+            assertTrue(name, Regex("[А-Яа-яЁё]").containsMatchIn(text))
+        }
+        assertTrue(McpStrings.shellBlocked("reason").contains("reason"))
+        assertTrue(McpStrings.shellUnknownTool("custom_tool").contains("custom_tool"))
+        Prefs.lang = "en"
+        assertTrue(McpStrings.shellEmptyCmd.contains("empty"))
+    }
+
+    @Test
     fun testBlockedAndErrorMessagesIncludeDetail() {
         Prefs.lang = "zh"
         val reason = "禁止删除"

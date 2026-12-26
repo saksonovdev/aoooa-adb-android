@@ -203,7 +203,7 @@ fun TerminalScreen(
     LaunchedEffect(terminalMode, connected) {
         if (terminalMode == TerminalMode.SHELL) {
             if (connected) {
-                shellLines.removeAll { it.text.startsWith("[未连接]") || it.text.startsWith("[Disconnected]") }
+                shellLines.removeAll { it.text == s.termNotConnected || it.text == s.logCtrlDDisconnected }
                 if (shellLines.isEmpty()) {
                     shellLines.add(TerminalLine(text = s.terminalHint))
                 }
@@ -500,7 +500,7 @@ private fun TerminalShellInputBar(
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("CLEAR") },
-                    label = { Text("CLEAR", fontSize = 12.sp) }
+                    label = { Text(s.terminalClear, fontSize = 12.sp) }
                 )
             }
 

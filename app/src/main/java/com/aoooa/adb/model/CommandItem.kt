@@ -9,8 +9,15 @@ data class CommandItem(
     val nameEn: String,
     val command: String,
     val category: String = "framework", // framework / system / power / fastboot / custom
-    val isBuiltin: Boolean = false
-)
+    val isBuiltin: Boolean = false,
+    val nameRu: String = ""
+) {
+    fun displayName(lang: String): String = when (lang) {
+        "zh" -> nameZh
+        "ru" -> nameRu.ifBlank { nameEn.ifBlank { nameZh } }
+        else -> nameEn
+    }
+}
 
 private val lineIdGenerator = java.util.concurrent.atomic.AtomicLong(1L)
 
