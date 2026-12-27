@@ -36,6 +36,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -340,27 +341,30 @@ fun TerminalScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            // 顶部状态栏
-            TerminalTopBar(s = s, context = context, terminalMode = terminalMode, menuExpanded = menuExpanded, showSettingsDialog = showSettingsDialog, connected = connected, deviceName = deviceName, isFastboot = isFastboot, filteredLogs = filteredLogs, isCapturing = isCapturing, shellLines = shellLines, onTerminalModeChange = { terminalMode = it }, onMenuExpandedChange = { menuExpanded = it }, onShowSettingsChange = { showSettingsDialog = it }, onExtraKeyClick = ::onExtraKeyClick)
+        Column(Modifier.fillMaxSize()) {
+            TerminalTopBar(
+                s = s, context = context, terminalMode = terminalMode, menuExpanded = menuExpanded,
+                connected = connected, deviceName = deviceName, isFastboot = isFastboot,
+                filteredLogs = filteredLogs, isCapturing = isCapturing, shellLines = shellLines,
+                onTerminalModeChange = { terminalMode = it }, onMenuExpandedChange = { menuExpanded = it },
+                onShowSettingsChange = { showSettingsDialog = it }, onExtraKeyClick = ::onExtraKeyClick
+            )
 
-            if (terminalMode == TerminalMode.SHELL && connected && !isFastboot && AdbManager.legacyTerminal.value) {
-                Text(s.completion.legacyMode, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                if (terminalMode == TerminalMode.SHELL && connected && !isFastboot && AdbManager.legacyTerminal.value) {
+                    Text(s.completion.legacyMode, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+
+                // 日志模式：类型快筛 + 搜索框
+                TerminalLogFilterBar(s = s, terminalMode = terminalMode, typeFilter = typeFilter, useRegex = useRegex, searchQuery = searchQuery)
+
+                // 主视窗
+                TerminalMainViewport(s = s, terminalMode = terminalMode, context = context, filteredLogs = filteredLogs, shellLines = shellLines, listState = listState, logListState = logListState, focusRequester = focusRequester, isCapturing = isCapturing, highlightSpecial = highlightSpecial, receivedCount = receivedCount, filteredDropCount = filteredDropCount, ringDropCount = ringDropCount)
+
+                // 底部控制栏（仅 Shell 模式显示按键辅助栏与命令输入框）
+                TerminalShellInputBar(s = s, terminalMode = terminalMode, connected = connected, isFastboot = isFastboot, commandInput = commandInput, isCtrlActive = isCtrlActive, isExecuting = isExecuting, extraSymbols = extraSymbols, focusRequester = focusRequester, submitCommand = ::submitCommand, onExtraKeyClick = ::onExtraKeyClick, onInputTextChange = ::onInputTextChange)
             }
-
-            // 日志模式：类型快筛 + 搜索框
-            TerminalLogFilterBar(s = s, terminalMode = terminalMode, typeFilter = typeFilter, useRegex = useRegex, searchQuery = searchQuery)
-
-            // 主视窗
-            TerminalMainViewport(s = s, terminalMode = terminalMode, context = context, filteredLogs = filteredLogs, shellLines = shellLines, listState = listState, logListState = logListState, focusRequester = focusRequester, isCapturing = isCapturing, highlightSpecial = highlightSpecial, receivedCount = receivedCount, filteredDropCount = filteredDropCount, ringDropCount = ringDropCount)
-
-            // 底部控制栏（仅 Shell 模式显示按键辅助栏与命令输入框）
-            TerminalShellInputBar(s = s, terminalMode = terminalMode, connected = connected, isFastboot = isFastboot, commandInput = commandInput, isCtrlActive = isCtrlActive, isExecuting = isExecuting, extraSymbols = extraSymbols, focusRequester = focusRequester, submitCommand = ::submitCommand, onExtraKeyClick = ::onExtraKeyClick, onInputTextChange = ::onInputTextChange)
         }
 
         // 日志模式：右下角播放/暂停悬浮按钮 (FAB)
@@ -819,13 +823,13 @@ private fun TerminalLogFilterBar(
 /**
  * 设置页分支视图：TerminalTopBar
  */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun TerminalTopBar(
     s: Strings,
     context: Context,
     terminalMode: TerminalMode,
     menuExpanded: Boolean,
-    showSettingsDialog: Boolean,
     connected: Boolean,
     deviceName: String,
     isFastboot: Boolean,
@@ -837,26 +841,12 @@ private fun TerminalTopBar(
     onShowSettingsChange: (Boolean) -> Unit,
     onExtraKeyClick: (String) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            // 左上角汉堡菜单（切换 Shell / 日志）
+    val hasActions = terminalMode == TerminalMode.SHELL || terminalMode == TerminalMode.LOG
+    TopAppBar(
+        navigationIcon = {
             Box {
-                IconButton(
-                    onClick = { onMenuExpandedChange(true) },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Filled.Menu,
-                        contentDescription = s.terminalSwitchTitle,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
+                IconButton(onClick = { onMenuExpandedChange(true) }) {
+                    Icon(Icons.Filled.Menu, contentDescription = s.terminalSwitchTitle)
                 }
 
                 DropdownMenu(
@@ -1065,99 +1055,61 @@ private fun TerminalTopBar(
                     )
                 }
             }
-
-            Spacer(Modifier.width(4.dp))
-
-            // 模式与状态标签
-            Column {
-                val modeLabel = when (terminalMode) {
-                    TerminalMode.SHELL -> s.terminalModeShell
-                    TerminalMode.LOG -> s.terminalModeAdb
-                    TerminalMode.CONTROL -> s.terminalModeControl
-                    TerminalMode.APP_MANAGER -> s.terminalModeAppManager
-                    TerminalMode.FILE_MANAGER -> s.terminalModeFileManager
-                }
-                val statusText = when (terminalMode) {
-                    TerminalMode.SHELL -> {
-                        if (connected) deviceName.ifBlank { s.statusConnected } else s.statusDisconnected
-                    }
-                    TerminalMode.LOG -> {
-                        when {
-                            isCapturing -> s.logStatusCapturing.format(filteredLogs.size)
-                            ShizukuManager.isAuthorized.value -> s.logStatusShizukuReady
-                            connected -> s.logStatusAdbReady
-                            else -> s.logStatusReady
-                        }
-                    }
-                    TerminalMode.CONTROL -> {
-                        when {
-                            isFastboot -> s.controlStatusFastboot
-                            connected -> s.controlStatusConnected.format(deviceName.ifBlank { s.statusConnected })
-                            else -> s.statusDisconnected
-                        }
-                    }
-                    TerminalMode.APP_MANAGER, TerminalMode.FILE_MANAGER -> {
-                        if (connected) deviceName.ifBlank { s.statusConnected } else s.statusDisconnected
-                    }
-                }
-                val statusColor = when (terminalMode) {
-                    TerminalMode.SHELL -> {
-                        if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    }
-                    TerminalMode.LOG -> {
-                        if (isCapturing) Color(0xFF4ADE80) else MaterialTheme.colorScheme.primary
-                    }
-                    TerminalMode.CONTROL -> {
-                        if (connected && !isFastboot) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    }
-                    TerminalMode.APP_MANAGER, TerminalMode.FILE_MANAGER -> {
-                        if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.padding(end = 6.dp)
-                    ) {
-                        Text(
-                            text = modeLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                        )
-                    }
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = statusColor,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                    )
-                }
+        },
+        title = {
+            val modeLabel = when (terminalMode) {
+                TerminalMode.SHELL -> s.terminalModeShell
+                TerminalMode.LOG -> s.terminalModeAdb
+                TerminalMode.CONTROL -> s.terminalModeControl
+                TerminalMode.APP_MANAGER -> s.terminalModeAppManager
+                TerminalMode.FILE_MANAGER -> s.terminalModeFileManager
             }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val statusText = when (terminalMode) {
+                TerminalMode.LOG -> when {
+                    isCapturing -> s.logStatusCapturing.format(filteredLogs.size)
+                    ShizukuManager.isAuthorized.value -> s.logStatusShizukuReady
+                    connected -> s.logStatusAdbReady
+                    else -> s.logStatusReady
+                }
+                TerminalMode.CONTROL -> when {
+                    isFastboot -> s.catFastboot
+                    connected -> s.statusConnected
+                    else -> s.statusDisconnected
+                }
+                else -> if (connected) deviceName.ifBlank { s.statusConnected } else s.statusDisconnected
+            }
+            val active = connected || (isCapturing && terminalMode == TerminalMode.LOG)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(end = if (hasActions) 4.dp else 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    modeLabel,
+                    modifier = Modifier.padding(end = 8.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    statusText,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        },
+        actions = {
             if (terminalMode == TerminalMode.LOG) {
-                IconButton(
-                    onClick = { onShowSettingsChange(true) },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Filled.Settings,
-                        contentDescription = s.logSettingsCd,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                IconButton(onClick = { onShowSettingsChange(true) }) {
+                    Icon(Icons.Filled.Settings, contentDescription = s.logSettingsCd)
                 }
             }
-            if (terminalMode == TerminalMode.SHELL || terminalMode == TerminalMode.LOG) {
+            if (hasActions) {
                 var actionsExpanded by remember(terminalMode) { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { actionsExpanded = true }) {
-                        Icon(Icons.Filled.Menu, contentDescription = s.terminalMoreOptions)
+                        Icon(Icons.Filled.MoreVert, contentDescription = s.terminalMoreOptions)
                     }
                     DropdownMenu(
                         expanded = actionsExpanded,
@@ -1192,5 +1144,5 @@ private fun TerminalTopBar(
                 }
             }
         }
-    }
+    )
 }

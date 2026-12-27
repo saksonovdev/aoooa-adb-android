@@ -155,9 +155,9 @@ fun CommandsScreen(
                 }
             },
             actions = {
-                // 右上角三条杠：收纳搜索、添加命令、添加分组、批量管理
+                // 右上角操作菜单：收纳搜索、添加命令、添加分组、批量管理
                 IconButton(onClick = { rightMenuExpanded = true }) {
-                    Icon(Icons.Filled.Menu, contentDescription = s.cmdManage)
+                    Icon(Icons.Filled.MoreVert, contentDescription = s.cmdManage)
                 }
                 DropdownMenu(
                     expanded = rightMenuExpanded,

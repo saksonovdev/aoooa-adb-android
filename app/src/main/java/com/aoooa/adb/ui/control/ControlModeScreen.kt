@@ -418,12 +418,6 @@ private fun ControlSetupPane(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = s.controlTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
@@ -435,14 +429,7 @@ private fun ControlSetupPane(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
-                    if (!connected || isFastboot) {
-                        Text(
-                            text = if (isFastboot) s.controlStatusFastboot else s.controlGoHomeConnect,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (statusHint.isNotBlank()) {
+                    if (statusHint.isNotBlank() && statusHint != statusText) {
                         Text(
                             text = statusHint,
                             style = MaterialTheme.typography.bodySmall,
@@ -645,19 +632,13 @@ private fun ControlSessionPane(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = s.controlTitle,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "$deviceLabel · ${maxSize}p · " +
-                                        if (controlEnabled) s.controlAllowControlLabel else s.controlReadonlyBadge,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Text(
+                                text = "$deviceLabel · ${maxSize}p · " +
+                                    if (controlEnabled) s.controlAllowControlLabel else s.controlReadonlyBadge,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             OutlinedButton(onClick = onDisconnect) {
                                 Text(s.controlDisconnectBtn)
                             }

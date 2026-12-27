@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,7 +51,7 @@ internal fun SettingsLogListPage(store: DiagnosticLogStore, d: DiagnosticsString
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (editing) exitEdit() else onBack() }) { Text(if (editing) d.cancel else d.back) }
             Text(d.list, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Box { IconButton(onClick = { menu = true }) { Icon(Icons.Filled.Menu, d.edit) }; DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { DropdownMenuItem(text = { Text(d.edit) }, onClick = { editing = true; menu = false }) } }
+            Box { IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, d.edit) }; DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { DropdownMenuItem(text = { Text(d.edit) }, onClick = { editing = true; menu = false }) } }
         }
         if (editing) Row {
             TextButton(onClick = { selected = VisibleSelection.toggle(files, selected) }) { Text(d.selectAll) }
