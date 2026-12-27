@@ -50,6 +50,7 @@ import com.aoooa.adb.adb.installStream
 import com.aoooa.adb.adb.shell
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
 import com.aoooa.adb.ui.ScrollableDialogText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -1051,12 +1052,13 @@ fun AppManagerScreen(
     pendingDanger?.let { (app, action, command) ->
         AlertDialog(
             onDismissRequest = { pendingDanger = null },
-            title = { Text(action + "？") },
-            text = { Text("${app.label}\n${app.packageName}\n\n" + when {
+            title = { Text(action + s.localized("？", "?", "?")) },
+            text = { ScrollableDialogText("${app.label}\n${app.packageName}\n\n" + when {
                 command.startsWith("pm trim-caches") -> s.appActionTrimCacheMsg
                 command.startsWith("pm uninstall -k") -> s.appActionUninstallSystemMsg
                 command.startsWith("pm uninstall") -> s.appActionUninstallMsg
                 command.startsWith("pm disable") -> s.appActionDisableMsg
+                command.startsWith("pm enable") -> s.appActionEnableMsg
                 else -> s.appActionForceStopMsg
             }) },
             confirmButton = {

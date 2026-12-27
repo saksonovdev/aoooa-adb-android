@@ -150,7 +150,7 @@ fun UpdateDownloadDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = s.updateVerifyFailedMessage,
+                            text = if (state.hashMismatch) s.updateVerifyFailedMessage else s.updateDownloadFailedMessage,
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.Center
                         )

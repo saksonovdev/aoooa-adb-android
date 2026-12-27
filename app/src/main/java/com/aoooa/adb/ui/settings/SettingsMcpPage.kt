@@ -591,7 +591,7 @@ internal fun SettingsMcpPage(
                                 )
                                 Spacer(Modifier.height(2.dp))
                                 Text(
-                                    text = "Port: $port · ${s.mcpSwitchAuth}: $authStatusText",
+                                    text = "${s.port}: $port · ${s.mcpSwitchAuth}: $authStatusText",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

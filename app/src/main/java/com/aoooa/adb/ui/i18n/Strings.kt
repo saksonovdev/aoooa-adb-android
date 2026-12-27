@@ -451,6 +451,7 @@ class Strings {
     var cmdRestoreDefault: String = ""
     var cmdRestoreDefaultConfirm: String = ""
     var cmdNoCommands: String = ""
+    var cmdNoMatches: String = ""
     var confirm: String = ""
     var cancel: String = ""
     var delete: String = ""
@@ -528,6 +529,7 @@ class Strings {
     var appActionUninstallMsg: String = ""
     var appActionUninstallSystemMsg: String = ""
     var appActionDisableMsg: String = ""
+    var appActionEnableMsg: String = ""
     var appActionTrimCacheMsg: String = ""
 
     // 文件管理
@@ -816,6 +818,7 @@ class Strings {
     var updateVerifyFailedTitle: String = ""
     var updateVerifyFailedMessage: String = ""
     var updateDownloadFailedTitle: String = ""
+    var updateDownloadFailedMessage: String = ""
     var updateDownloadRetry: String = ""
     var updateDownloadClose: String = ""
     var updateDownloadSizeUnknown: String = ""
@@ -1307,7 +1310,8 @@ object I18n {
         cmdDeselectAll = "取消全选"
         cmdRestoreDefault = "恢复默认预设"
         cmdRestoreDefaultConfirm = "确定要恢复默认预设指令吗？"
-        cmdNoCommands = "暂无快捷指令，点击右上角 + 添加"
+        cmdNoCommands = "暂无快捷指令。点击右上角 ⋮ → 新增快捷指令。"
+        cmdNoMatches = "未找到匹配的指令"
         confirm = "确定"
         cancel = "取消"
         delete = "删除"
@@ -1381,6 +1385,7 @@ object I18n {
         appActionUninstallMsg = "确认卸载该应用？所有应用数据将被永久删除且无法撤销。"
         appActionUninstallSystemMsg = "将为当前用户卸载该系统应用，保留数据。若影响系统功能可在已卸载列表中恢复。"
         appActionDisableMsg = "确认停用该应用？依赖它的系统功能或关联应用可能会出现异常。"
+        appActionEnableMsg = "启用后，该应用将可以再次运行。"
         appActionTrimCacheMsg = "该操作将清理全设备所有应用已释放的缓存文件，不仅限于当前所选应用。"
 
         // 文件管理
@@ -1668,6 +1673,7 @@ object I18n {
         updateVerifyFailedTitle = "安装包校验失败"
         updateVerifyFailedMessage = "下载的安装包可能已损坏或被篡改，已阻止安装。请重新下载。"
         updateDownloadFailedTitle = "下载失败"
+        updateDownloadFailedMessage = "无法下载更新。请检查网络连接和可用存储空间后重试。"
         updateDownloadRetry = "重试"
         updateDownloadClose = "关闭"
         updateDownloadSizeUnknown = "大小未知"
@@ -2125,7 +2131,8 @@ object I18n {
         cmdDeselectAll = "Deselect All"
         cmdRestoreDefault = "Restore Default Presets"
         cmdRestoreDefaultConfirm = "Reset to official default preset commands?"
-        cmdNoCommands = "No commands yet. Tap + to add."
+        cmdNoCommands = "No commands here yet. Tap ⋮ → Add Custom Command."
+        cmdNoMatches = "No matching commands"
         confirm = "Confirm"
         cancel = "Cancel"
         delete = "Delete"
@@ -2199,6 +2206,7 @@ object I18n {
         appActionUninstallMsg = "Uninstall this application? All application data will be permanently deleted and cannot be recovered."
         appActionUninstallSystemMsg = "Uninstall this system app for current user (user 0). Data will be retained and it can be restored from the uninstalled list."
         appActionDisableMsg = "Disable this application? Dependent system features or apps may malfunction."
+        appActionEnableMsg = "The application will be able to run again."
         appActionTrimCacheMsg = "This operation trims caches across the entire device, not just for the selected application."
 
         // File Manager
@@ -2486,6 +2494,7 @@ object I18n {
         updateVerifyFailedTitle = "Package Verification Failed"
         updateVerifyFailedMessage = "The downloaded package may be corrupted or tampered with. Installation has been blocked. Please download again."
         updateDownloadFailedTitle = "Download Failed"
+        updateDownloadFailedMessage = "Could not download the update. Check your connection and free storage, then try again."
         updateDownloadRetry = "Retry"
         updateDownloadClose = "Close"
         updateDownloadSizeUnknown = "Unknown size"

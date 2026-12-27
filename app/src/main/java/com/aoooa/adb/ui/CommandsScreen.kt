@@ -324,7 +324,10 @@ fun CommandsScreen(
                             .padding(vertical = 40.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(s.cmdNoCommands, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (isSearchActive && searchQuery.isNotBlank()) s.cmdNoMatches else s.cmdNoCommands,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             } else {
