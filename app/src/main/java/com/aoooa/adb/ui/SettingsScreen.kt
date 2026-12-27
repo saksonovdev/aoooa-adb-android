@@ -12,8 +12,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -674,13 +676,14 @@ internal fun SettingsAboutPage(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth()
             ) {
                 // 1. App 图标（彩蛋一：支持屏幕任意拖动）
                 Box(
@@ -738,6 +741,7 @@ internal fun SettingsAboutPage(
                     Text(
                         text = "${s.aboutCurrentVersion}: v$currentAppVersion (${currentVersionCode?.toString() ?: "—"})",
                         style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
@@ -748,6 +752,7 @@ internal fun SettingsAboutPage(
                 val displayRemote = remoteVerDisplay?.let { "v$it" } ?: s.aboutStatusNotChecked
                 Text(
                     text = "${s.aboutRemoteVersion}: $displayRemote",
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -768,6 +773,7 @@ internal fun SettingsAboutPage(
                 ) {
                     Text(
                         text = statusText + if (statusText == s.aboutStatusLatest) " ✓" else "",
+                        textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (statusText == s.aboutStatusLatest) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -778,6 +784,7 @@ internal fun SettingsAboutPage(
                 Spacer(Modifier.height(28.dp))
 
                 // 6. 最下方居中：检查更新大按钮
+                val actionModifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 Button(
                     onClick = {
                         checkingStatus = s.aboutStatusChecking
@@ -794,14 +801,12 @@ internal fun SettingsAboutPage(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth(0.68f)
-                        .height(46.dp),
+                    modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(s.checkUpdate, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(s.checkUpdate, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -820,10 +825,10 @@ internal fun SettingsAboutPage(
                             AdbManager.log(String.format(I18n.current.logOpenLinkFailed, e.message))
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(0.68f),
+                    modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(s.aboutGoToRepo, fontSize = 13.sp)
+                    Text(s.aboutGoToRepo, fontSize = 13.sp, textAlign = TextAlign.Center)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -842,10 +847,10 @@ internal fun SettingsAboutPage(
                             AdbManager.log(String.format(I18n.current.logOpenLinkFailed, e.message))
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(0.68f),
+                    modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(s.aboutHelpDocs, fontSize = 13.sp)
+                    Text(s.aboutHelpDocs, fontSize = 13.sp, textAlign = TextAlign.Center)
                 }
             }
         }

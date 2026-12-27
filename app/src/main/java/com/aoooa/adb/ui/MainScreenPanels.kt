@@ -192,6 +192,7 @@ internal fun FastbootDebugContent(
 
 private val wirelessAddressDraft = mutableStateOf("")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WirelessDebugContent(
     s: com.aoooa.adb.ui.i18n.Strings,
@@ -430,13 +431,14 @@ internal fun WirelessDebugContent(
             Text(s.pairingTitle, style = MaterialTheme.typography.titleSmall)
             Text(s.pairingHint, style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Button(
                     onClick = { onSelfPairing() },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).width(IntrinsicSize.Max),
                 ) {
                     Icon(Icons.Filled.NotificationsActive, null)
                     Spacer(Modifier.width(4.dp))
@@ -444,7 +446,7 @@ internal fun WirelessDebugContent(
                 }
                 OutlinedButton(
                     onClick = { showPairOtherDialog = true },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).width(IntrinsicSize.Max),
                 ) {
                     Icon(Icons.Filled.Devices, null)
                     Spacer(Modifier.width(4.dp))
@@ -527,6 +529,7 @@ internal fun WirelessDebugContent(
 /**
  * 连接日志面板，支持长按自由选取复制与全文复制
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LogPanel(
     s: com.aoooa.adb.ui.i18n.Strings,
@@ -538,13 +541,12 @@ internal fun LogPanel(
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(s.logTitle, style = MaterialTheme.typography.labelMedium)
-                Row {
+                Text(s.logTitle, style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.CenterVertically))
+                FlowRow {
                     TextButton(onClick = {
                         val text = logs.joinToString("\n")
                         if (text.isNotBlank()) {

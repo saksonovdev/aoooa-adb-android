@@ -428,6 +428,7 @@ fun MainScreen(
             }
         }
     ) { padding ->
+        val screenModifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (currentTab) {
             MainTab.HOME -> HomeScreen(
                 s = s, debugMode = debugMode,
@@ -444,12 +445,12 @@ fun MainScreen(
                 onConnectUsb = onConnectUsb,
                 onConnectFastboot = onConnectFastboot,
                 onSelfPairing = onSelfPairing,
-                modifier = Modifier.padding(padding),
+                modifier = screenModifier,
             )
             MainTab.TERMINAL -> TerminalScreen(
                 s = s,
                 lang = lang,
-                modifier = Modifier.padding(padding),
+                modifier = screenModifier,
             )
             MainTab.COMMANDS -> {
                 when (toolsSection) {
@@ -458,7 +459,7 @@ fun MainScreen(
                         lang = lang,
                         onNavigateToSection = { toolsSection = it },
                         onNavigateToHome = { currentTab = MainTab.HOME },
-                        modifier = Modifier.padding(padding),
+                        modifier = screenModifier,
                     )
                     ToolsSection.COMMANDS -> CommandsScreen(
                         s = s,
@@ -466,7 +467,7 @@ fun MainScreen(
                         onNavigateToSection = { toolsSection = it },
                         onExecuteCommand = { AdbManager.exec(it) },
                         onNavigateToHome = { currentTab = MainTab.HOME },
-                        modifier = Modifier.padding(padding),
+                        modifier = screenModifier,
                     )
                 }
             }
@@ -478,7 +479,7 @@ fun MainScreen(
                 onLangChange = onLangChange,
                 onShowUpdateDialog = onShowUpdateDialog,
                 onManualCheckUpdate = onManualCheckUpdate,
-                modifier = Modifier.padding(padding),
+                modifier = screenModifier,
             )
         }
     }

@@ -58,13 +58,25 @@ class StringsI18nTest {
         val lang = Prefs.resolveLanguage(null, system)
         assertEquals("ru", lang)
         assertEquals("Главная", I18n.forLanguage(lang).tabHome)
-        assertEquals("help_ru.md", I18n.helpFile(lang))
+        assertEquals("ru/help.md", I18n.helpFile(lang))
         assertEquals("en", Prefs.resolveLanguage("en", system))
         assertEquals("zh", Prefs.resolveLanguage("zh", system))
         assertEquals("ru", Prefs.resolveLanguage("ru", Locale.CHINA))
         assertEquals("en", Prefs.resolveLanguage(null, Locale.JAPAN))
         assertEquals("zh", Prefs.resolveLanguage(null, Locale.CHINA))
-        assertEquals("help_en.md", I18n.helpFile("unknown"))
+        assertEquals("en/help.md", I18n.helpFile("unknown"))
+        assertEquals(I18n.en, I18n.forLanguage("unknown"))
+    }
+
+    @Test
+    fun editedPresetsNeverReuseTranslationsForAnotherCommand() {
+        val battery = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
+        val reboot = battery.edited("en", "Reboot", "reboot", "power")
+        assertEquals("Reboot", reboot.displayName("ru"))
+        assertEquals("Reboot", reboot.displayName("zh"))
+        assertEquals("重启", battery.edited("zh", "重启", "reboot", "power").displayName("ru"))
+        assertEquals(battery.copy(category = "custom"),
+            battery.edited("en", battery.nameEn, battery.command, "custom"))
     }
 
     @Test

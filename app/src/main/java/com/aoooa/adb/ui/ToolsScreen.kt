@@ -247,7 +247,7 @@ val KNOWN_ADB_APPS = listOf(
 /**
  * 实用工具主页面：承载设备看板、5555端口开关、ADB特权应用授权、文件推送、Fastboot镜像刷写等卡片
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ToolsScreen(
     s: Strings,
@@ -450,18 +450,19 @@ fun ToolsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = s.deviceInfoTitle,
+                                modifier = Modifier.padding(end = 8.dp),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 text = if (connected) (if (isFastboot) s.fastbootConnected else s.statusConnected) else s.statusDisconnected,
+                                modifier = Modifier.align(Alignment.CenterVertically),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -1,0 +1,113 @@
+package com.aoooa.adb
+
+import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.aoooa.adb.ui.CommandsScreen
+import com.aoooa.adb.ui.SettingsAboutPage
+import com.aoooa.adb.ui.WirelessDebugContent
+import com.aoooa.adb.ui.app.AppManagerScreen
+import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.settings.SettingsPreferencesPage
+import com.aoooa.adb.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class RussianLayoutTest {
+    @get:Rule val compose = createComposeRule()
+    private val ru = I18n.ru
+
+    @Before fun init() {
+        Prefs.init(ApplicationProvider.getApplicationContext<Context>())
+    }
+
+    private fun visibleLabel(label: String): TextLayoutResult {
+        val text = compose.onNodeWithText(label, useUnmergedTree = true)
+        text.performScrollTo().assertIsDisplayed()
+        val results = mutableListOf<TextLayoutResult>()
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val layout = results.single()
+        assertFalse("$label: clipped vertically", layout.didOverflowHeight)
+        // Compose 1.7 reconstructs the semantics paragraph at the parent's maximum
+        // width. Compare the rendered lines, not that paragraph, with the text node.
+        for (line in 0 until layout.lineCount) {
+            val width = layout.getLineRight(line) - layout.getLineLeft(line)
+            assertTrue("$label: line width $width > ${layout.size.width}", width <= layout.size.width + 1f)
+        }
+        return layout
+    }
+
+    @Test fun aboutActionsAreReadableOnShortScreens() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.widthIn(max = 360.dp).heightIn(max = 440.dp)) {
+                    SettingsAboutPage(ru, LocalContext.current, "2.10.1", 308L, { _, _ -> }, onNavigate = {})
+                }
+            }
+        }
+        for (label in listOf(ru.checkUpdate, ru.aboutGoToRepo, ru.aboutHelpDocs)) {
+            visibleLabel(label)
+        }
+        for (label in listOf(ru.aboutGoToRepo, ru.aboutHelpDocs)) {
+            val button = compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot
+            val text = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertEquals(label, button.center.x, text.center.x, 1f)
+        }
+    }
+
+    @Test fun paletteKeepsLastOptionsVisible() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.widthIn(max = 360.dp)) {
+                    SettingsPreferencesPage(ru, "ru", ThemeMode.SYSTEM, 0xFF2563EBL, {}, {}, {}, {}, {})
+                }
+            }
+        }
+        for (color in listOf(ru.colorOrange, ru.colorCustom)) {
+            compose.onNodeWithText(color).performScrollTo().assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+        }
+    }
+
+    @Test fun wirelessActionsKeepWholeLabelsOnNarrowScreens() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.widthIn(max = 360.dp)) { WirelessDebugContent(ru) }
+            }
+        }
+        for (label in listOf(ru.pairingSelf, ru.pairingOther, ru.copyLog, ru.clear)) {
+            assertEquals(label, 1, visibleLabel(label).lineCount)
+        }
+    }
+
+    @Test fun deleteRemainsAvailableAfterSelectingAll() {
+        compose.setContent {
+            MaterialTheme { CommandsScreen(ru, "ru", modifier = Modifier.widthIn(max = 360.dp)) }
+        }
+        compose.onNodeWithContentDescription(ru.cmdManage).performClick()
+        compose.onNodeWithText(ru.cmdManage).performClick()
+        compose.onNodeWithText(ru.selectAll).performClick()
+        compose.onNodeWithText(ru.deselectAll).assertIsDisplayed()
+        compose.onNodeWithText(ru.cmdDeleteBatch).assertIsDisplayed().assertIsEnabled().assertWidthIsAtLeast(80.dp)
+    }
+
+    @Test fun installerCanSwitchToFilePicker() {
+        compose.setContent { MaterialTheme { AppManagerScreen(ru) } }
+        compose.onNodeWithContentDescription(ru.fileActionInstall).performClick()
+        compose.onNodeWithContentDescription(ru.appSwitchMode).assertIsDisplayed().performClick()
+        compose.onNodeWithText(ru.appInstallSwitchToFileHint).assertIsDisplayed()
+    }
+}

@@ -87,6 +87,11 @@ class PrefsTest {
         assertEquals(original.nameRu, Prefs.loadCommands().single().displayName("ru"))
         Prefs.saveCommands(listOf(legacy.copy(command = "id")))
         assertEquals(original.nameEn, Prefs.loadCommands().single().displayName("ru"))
+        val edited = original.copy(nameEn = "Identity", command = "id")
+        Prefs.saveCommands(listOf(edited))
+        assertEquals("Identity", Prefs.loadCommands().single().displayName("ru"))
+        Prefs.saveCommands(listOf(edited.copy(nameRu = "Идентификаторы")))
+        assertEquals("Идентификаторы", Prefs.loadCommands().single().displayName("ru"))
     }
 
     @Test

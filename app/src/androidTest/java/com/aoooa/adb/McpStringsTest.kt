@@ -12,10 +12,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * MCP 工具文案的双语完整性检查。
+ * MCP 工具文案的多语言完整性检查。
  *
  * McpStrings 通过 Prefs.lang 动态切换语言，因此需在真实 SharedPreferences 环境下
- * 逐条读取属性 getter，校验两种语言下均无空文案、英文分支不残留中文。
+ * 逐条读取属性 getter，校验各语言下均无空文案、英文分支不残留中文。
  */
 @RunWith(AndroidJUnit4::class)
 class McpStringsTest {
@@ -94,6 +94,12 @@ class McpStringsTest {
         assertTrue(McpStrings.shellUnknownTool("custom_tool").contains("custom_tool"))
         Prefs.lang = "en"
         assertTrue(McpStrings.shellEmptyCmd.contains("empty"))
+    }
+
+    @Test
+    fun unsupportedLanguageUsesEnglishResources() {
+        Prefs.lang = "ja"
+        assertEquals("Unknown tool: sample", McpStrings.shellUnknownTool("sample"))
     }
 
     @Test

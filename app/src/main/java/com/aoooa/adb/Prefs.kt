@@ -2,8 +2,11 @@ package com.aoooa.adb
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.content.res.Resources
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 设置持久化（主题 / 语言 / 免责声明）。
@@ -13,12 +16,16 @@ object Prefs {
     private const val NAME = "aoooa_adb_prefs"
     private const val OLD_NAME = "webadb_prefs"
     private lateinit var sp: SharedPreferences
+    private lateinit var appContext: Context
+    private val resourcesByLanguage = ConcurrentHashMap<String, Resources>()
 
     /** MCP 鉴权 Token 的内存缓存，避免每次请求都访问 SharedPreferences。 */
     @Volatile
     private var cachedMcpAuthToken: String? = null
 
     fun init(context: Context) {
+        appContext = context.applicationContext
+        resourcesByLanguage.clear()
         sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
         migrateFromOldPrefs(context)
         // Android recreates the activity when the system locale changes.
@@ -92,8 +99,16 @@ object Prefs {
             return resolved
         }
         set(value) {
-            cachedLang = value
-            sp.edit().putString("lang", value).apply()
+            val resolved = resolveLanguage(value, Locale.getDefault())
+            cachedLang = resolved
+            sp.edit().putString("lang", resolved).apply()
+        }
+
+    /** Follow the in-app language even if the device uses a different locale. */
+    internal val localizedResources: Resources
+        get() = resourcesByLanguage.computeIfAbsent(lang) { code ->
+            val config = Configuration().apply { setLocale(Locale.forLanguageTag(code)) }
+            appContext.createConfigurationContext(config).resources
         }
 
     /** 是否已同意免责声明（首次进入应用必须同意才能使用） */
@@ -177,18 +192,22 @@ object Prefs {
                     needUpgrade = true
                 }
 
+                val preset = if (obj.optBoolean("isBuiltin")) defaults[id] else null
+                val savedRu = obj.optString("nameRu", "")
+                val nameRu = when {
+                    preset == null -> savedRu
+                    // A backup may already contain the old catalog title for an edited command.
+                    preset.command != cmd && savedRu == preset.nameRu -> ""
+                    savedRu.isNotBlank() -> savedRu
+                    preset.command == cmd && preset.nameEn == obj.optString("nameEn") -> preset.nameRu
+                    else -> ""
+                }
                 list.add(
                     com.aoooa.adb.model.CommandItem(
                         id = if (id.isNotBlank()) id else java.util.UUID.randomUUID().toString(),
                         nameZh = obj.optString("nameZh", ""),
                         nameEn = obj.optString("nameEn", ""),
-                        nameRu = obj.optString("nameRu", "").ifBlank {
-                            // 旧备份没有俄文名称，只补全未修改的内置命令。
-                            if (obj.optBoolean("isBuiltin")) {
-                                defaults[id]?.takeIf { it.command == cmd && it.nameEn == obj.optString("nameEn") }
-                                    ?.nameRu.orEmpty()
-                            } else ""
-                        },
+                        nameRu = nameRu,
                         command = cmd,
                         category = obj.optString("category", "custom"),
                         isBuiltin = obj.optBoolean("isBuiltin", false)

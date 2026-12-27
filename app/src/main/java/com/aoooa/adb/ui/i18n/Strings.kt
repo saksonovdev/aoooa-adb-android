@@ -902,7 +902,7 @@ object I18n {
         else -> en
     }
 
-    internal fun helpFile(lang: String): String = forLanguage(lang).localized("help.md", "help_en.md", "help_ru.md")
+    internal fun helpFile(lang: String): String = forLanguage(lang).localized("help.md", "en/help.md", "ru/help.md")
 
     val current: Strings get() = forLanguage(Prefs.lang)
     val strings: Strings get() = current

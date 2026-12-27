@@ -85,25 +85,11 @@ internal fun SettingsPreferencesPage(
                             0xFF06B6D4L to s.colorCyan
                         )
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            presetColors.take(4).forEach { (colorVal, colorName) ->
-                                FilterChip(
-                                    selected = primaryColorLong == colorVal,
-                                    onClick = { onPrimaryColorChange(colorVal) },
-                                    label = { Text(colorName, fontSize = 12.sp) }
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            presetColors.drop(4).forEach { (colorVal, colorName) ->
+                            presetColors.forEach { (colorVal, colorName) ->
                                 FilterChip(
                                     selected = primaryColorLong == colorVal,
                                     onClick = { onPrimaryColorChange(colorVal) },
@@ -143,7 +129,7 @@ internal fun SettingsPreferencesPage(
                     Column(Modifier.padding(16.dp)) {
                         Text(s.lanScanActionPrefTitle, style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = scanAction == 0,
                                 onClick = {

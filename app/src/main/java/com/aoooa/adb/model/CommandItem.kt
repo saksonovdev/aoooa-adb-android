@@ -17,6 +17,20 @@ data class CommandItem(
         "ru" -> nameRu.ifBlank { nameEn.ifBlank { nameZh } }
         else -> nameEn
     }
+
+    fun edited(lang: String, name: String, command: String, category: String): CommandItem {
+        // A different command cannot safely inherit translations of the old action.
+        if (command != this.command) {
+            return copy(nameZh = name, nameEn = name, nameRu = if (lang == "ru") name else "",
+                command = command, category = category)
+        }
+        if (name == displayName(lang)) return copy(category = category)
+        return when (lang) {
+            "zh" -> copy(nameZh = name, category = category)
+            "ru" -> copy(nameRu = name, category = category)
+            else -> copy(nameEn = name, category = category)
+        }
+    }
 }
 
 private val lineIdGenerator = java.util.concurrent.atomic.AtomicLong(1L)
@@ -26,6 +40,13 @@ private val lineIdGenerator = java.util.concurrent.atomic.AtomicLong(1L)
  */
 data class TerminalLine(
     val id: Long = lineIdGenerator.getAndIncrement(),
-    val text: String
-)
+    val text: String,
+    val kind: Kind = Kind.OUTPUT
+) {
+    enum class Kind { OUTPUT, DISCONNECTED }
+
+    companion object {
+        fun disconnected(text: String) = TerminalLine(text = text, kind = Kind.DISCONNECTED)
+    }
+}
 

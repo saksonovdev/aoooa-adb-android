@@ -203,13 +203,13 @@ fun TerminalScreen(
     LaunchedEffect(terminalMode, connected) {
         if (terminalMode == TerminalMode.SHELL) {
             if (connected) {
-                shellLines.removeAll { it.text == s.termNotConnected || it.text == s.logCtrlDDisconnected }
+                shellLines.removeAll { it.kind == TerminalLine.Kind.DISCONNECTED }
                 if (shellLines.isEmpty()) {
                     shellLines.add(TerminalLine(text = s.terminalHint))
                 }
             } else {
                 if (shellLines.isEmpty()) {
-                    shellLines.add(TerminalLine(text = "[${s.statusDisconnected}] ${s.terminalNotConnected}"))
+                    shellLines.add(TerminalLine.disconnected("[${s.statusDisconnected}] ${s.terminalNotConnected}"))
                 }
             }
         }
@@ -234,7 +234,7 @@ fun TerminalScreen(
         }
 
         if (!connected) {
-            shellLines.add(TerminalLine(text = "[${s.statusDisconnected}] ${s.terminalNotConnected}"))
+            shellLines.add(TerminalLine.disconnected("[${s.statusDisconnected}] ${s.terminalNotConnected}"))
             return
         }
 
@@ -314,7 +314,7 @@ fun TerminalScreen(
                     historyIndex = -1
                     isCtrlActive = false
                     if (connected) {
-                        shellLines.add(TerminalLine(text = s.logCtrlDDisconnected))
+                        shellLines.add(TerminalLine.disconnected(s.logCtrlDDisconnected))
                         AdbManager.disconnect()
                     }
                     return
@@ -844,7 +844,7 @@ private fun TerminalTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             // 左上角汉堡菜单（切换 Shell / 日志）
             Box {
                 IconButton(

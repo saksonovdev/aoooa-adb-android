@@ -658,6 +658,7 @@ fun AppManagerScreen(
                     ) {
                         Text(
                             text = s.appInstallPickLocalAppTitle,
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

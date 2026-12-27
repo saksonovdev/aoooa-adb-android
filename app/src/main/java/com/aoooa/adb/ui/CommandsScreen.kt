@@ -26,7 +26,7 @@ import com.aoooa.adb.ui.i18n.Strings
 /**
  * 快捷指令页面：纯粹专注于快捷指令的浏览、搜索、执行、分组与编辑管理
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun CommandsScreen(
     s: Strings,
@@ -273,12 +273,11 @@ fun CommandsScreen(
                 tonalElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
             ) {
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TextButton(onClick = {
                         if (selectedIds.size == filteredCommands.size) {
@@ -291,21 +290,19 @@ fun CommandsScreen(
                         Text(if (selectedIds.size == filteredCommands.size) s.deselectAll else s.selectAll)
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(
-                            onClick = { showBatchMoveDialog = true },
-                            enabled = selectedIds.isNotEmpty()
-                        ) {
-                            Text(s.cmdMoveToCategory)
-                        }
+                    TextButton(
+                        onClick = { showBatchMoveDialog = true },
+                        enabled = selectedIds.isNotEmpty()
+                    ) {
+                        Text(s.cmdMoveToCategory)
+                    }
 
-                        Button(
-                            onClick = { showBatchDeleteConfirm = true },
-                            enabled = selectedIds.isNotEmpty(),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text(s.cmdDeleteBatch)
-                        }
+                    Button(
+                        onClick = { showBatchDeleteConfirm = true },
+                        enabled = selectedIds.isNotEmpty(),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text(s.cmdDeleteBatch)
                     }
                 }
             }
@@ -581,13 +578,7 @@ fun CommandsScreen(
                         if (name.isNotBlank() && cmd.isNotBlank()) {
                             val updated = commandList.map {
                                 if (it.id == item.id) {
-                                    it.copy(
-                                        nameZh = if (lang == "zh") name else it.nameZh,
-                                        nameEn = if (lang == "en") name else it.nameEn,
-                                        nameRu = if (lang == "ru") name else it.nameRu,
-                                        command = cmd,
-                                        category = editCat
-                                    )
+                                    it.edited(lang, name, cmd, editCat)
                                 } else it
                             }
                             Prefs.saveCommands(updated)
