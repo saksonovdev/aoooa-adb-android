@@ -13,4 +13,9 @@
     <string name="mcp_shell_cache_expired">[提示] 翻页缓存已过期或已释放，请重新执行该命令。</string>
     <string name="mcp_shell_blocked">[安全拦截] 命令已被安全规则引擎拦截。\n附加说明: %1$s</string>
     <string name="mcp_shell_unknown_tool">未知工具: %1$s</string>
+    <string name="mcp_exact_rule_reason">触发精准拦截规则</string>
+    <string name="mcp_verb_rule_reason">触发命令拦截规则: %1$s</string>
+    <string name="mcp_page_first">输出已截断: 当前显示第 1/%1$d 页 (共 %2$d 行)。可使用翻页参数 page=2 查看剩余内容</string>
+    <string name="mcp_page_next">当前显示第 %1$d/%2$d 页 (共 %3$d 行)。可传入 page=%4$d 继续查看</string>
+    <string name="mcp_page_last">已读至最后一页，翻页缓存已释放</string>
 </resources>

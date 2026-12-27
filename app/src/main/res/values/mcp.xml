@@ -13,4 +13,9 @@
     <string name="mcp_shell_cache_expired">[Notice] Page cache has expired or been released. Please re-run the command.</string>
     <string name="mcp_shell_blocked">[Security Blocked] Command blocked by security rule engine.\nReason: %1$s</string>
     <string name="mcp_shell_unknown_tool">Unknown tool: %1$s</string>
+    <string name="mcp_exact_rule_reason">The entire command matches a blocked command.</string>
+    <string name="mcp_verb_rule_reason">Blocked command name: %1$s</string>
+    <string name="mcp_page_first">Output truncated: page 1/%1$d (total lines: %2$d). Use page=2 to continue.</string>
+    <string name="mcp_page_next">Page %1$d/%2$d (total lines: %3$d). Use page=%4$d to continue.</string>
+    <string name="mcp_page_last">Last page reached. Page cache cleared.</string>
 </resources>

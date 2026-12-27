@@ -13,4 +13,9 @@
     <string name="mcp_shell_cache_expired">[Уведомление] Кеш страниц устарел или очищен. Повторите команду.</string>
     <string name="mcp_shell_blocked">[Блокировка] Команда заблокирована правилом безопасности.\nПричина: %1$s</string>
     <string name="mcp_shell_unknown_tool">Неизвестный инструмент: %1$s</string>
+    <string name="mcp_exact_rule_reason">Команда полностью совпадает с запрещённой.</string>
+    <string name="mcp_verb_rule_reason">Запрещено выполнять команду %1$s.</string>
+    <string name="mcp_page_first">Вывод сокращён: страница 1/%1$d (всего строк: %2$d). Для продолжения укажите page=2.</string>
+    <string name="mcp_page_next">Страница %1$d/%2$d (всего строк: %3$d). Для продолжения укажите page=%4$d.</string>
+    <string name="mcp_page_last">Последняя страница. Кеш страниц очищен.</string>
 </resources>

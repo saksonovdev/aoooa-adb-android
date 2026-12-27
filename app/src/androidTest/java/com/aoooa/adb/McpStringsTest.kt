@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.aoooa.adb.mcp.McpStrings
+import com.aoooa.adb.mcp.McpOutputCache
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -94,6 +95,30 @@ class McpStringsTest {
         assertTrue(McpStrings.shellUnknownTool("custom_tool").contains("custom_tool"))
         Prefs.lang = "en"
         assertTrue(McpStrings.shellEmptyCmd.contains("empty"))
+    }
+
+    @Test
+    fun pageHintsFollowLanguageWithoutChangingShellOutput() {
+        val cache = McpOutputCache()
+        try {
+            Prefs.lang = "ru"
+            assertEquals("one", McpStrings.outputPage(cache.registerOutput("test", "one")))
+            val first = cache.registerOutput("test", "one\ntwo\nthree", 1)
+            val text = McpStrings.outputPage(first)
+            assertTrue(text.startsWith("one\n\n[Вывод сокращён: страница 1/3"))
+            assertTrue(text.contains("page=2"))
+            val second = cache.readPage(2)!!
+            assertTrue(McpStrings.outputPage(second).contains("Страница 2/3"))
+            Prefs.lang = "en"
+            assertTrue(McpStrings.outputPage(second).contains("Use page=3"))
+            val last = cache.readPage(3)!!
+            Prefs.lang = "zh"
+            assertTrue(McpStrings.outputPage(last).contains("已读至最后一页"))
+            Prefs.lang = "ru"
+            assertTrue(McpStrings.outputPage(last).startsWith("three\n\n[Последняя страница"))
+        } finally {
+            cache.close()
+        }
     }
 
     @Test
