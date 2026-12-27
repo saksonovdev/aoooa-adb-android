@@ -2,7 +2,7 @@
 
 [简体中文](../help.md) | **English** | [Русский](../ru/help.md)
 
-Last updated: December 18, 2026.
+Last updated: December 27, 2026.
 
 ## Preface
 
@@ -10,6 +10,8 @@ If you are new to aoooa-adb, start with Getting Started to connect a device. The
 
 - **Controller**: The device running aoooa-adb and initiating connections and actions.
 - **Target**: The device that accepts the ADB connection and carries out those actions. When you pair and connect to the same device, it acts as both controller and target.
+
+On phones in landscape, the bottom navigation may move to the left to leave more room for content.
 
 This guide focuses on the controls and features of aoooa-adb. Android settings vary by version and manufacturer; follow the prompts on your device. The upstream references at the end cover system settings or third-party tools, not the app's controls.
 
@@ -163,8 +165,8 @@ Establish an ADB connection on the controller's Home tab. Open "Console" in the 
 
 After connecting to the target, open "Console" on the controller, tap the three-line icon at the top-left, and choose "File Manager". The directories shown belong to the target.
 
-- **Browse and organize files**: Use the "Device Path" field at the top to view or enter a path on the target, and the adjacent controls to search the current directory or refresh. Tap "Add" to create a folder. In a target file's action menu, choose "Rename", "Copy", "Move", "Properties", or "Delete" for the corresponding action. Pasting never overwrites a target with the same name.
-- **Upload a file**: Open the destination directory on the target, tap "Upload File", and select the file from the controller.
+- **Browse and organize files**: Use the "Device Path" field at the top to view or enter a path on the target, and the adjacent controls to search the current directory or refresh. Tap **+ → New Folder** to create a folder. In a target file's action menu, choose "Rename", "Copy", "Move", "Properties", or "Delete" for the corresponding action. Pasting never overwrites a target with the same name.
+- **Upload a file**: Open the destination directory on the target, tap **+ → Upload File**, and select the file from the controller.
 - **Download a file**: Choose "Download" from the target file's action menu, then choose where to save it on the controller.
 - **Install an app or run a script**: For an APK file, choose "Install APK" in the action menu. For a script file, choose "Run Script"; the script runs with ADB privileges, so make sure you trust its source.
 - **Edit file permissions**: For a regular file, choose "Permissions" in the action menu to view the current permissions and change them with "Change owner", "Change group", or "Permissions". The "Elevate (SU)" checkbox applies only to the current dialog and must be checked again after reopening. When unchecked, commands run as the ADB shell user (usually the shell user). When checked, they run as root through the device's su binary, which is useful for files the shell user cannot access; your phone may ask you to grant root access the first time.
@@ -173,7 +175,7 @@ After connecting to the target, open "Console" on the controller, tap the three-
 
 ### 5.2 App Manager
 
-Choose "App Manager" from the same menu to see the apps on the target. You can install an APK from the controller or select an app already installed on the controller. Check the device shown next to "Install target" before proceeding.
+Choose "App Manager" from the same menu to see the apps on the target. Tap **+** next to refresh to choose an APK or an installed app from the controller. "Install target" shows the app or APK name. Before installing, check the device model under **Tools → Connected Device Info**.
 
 - **ADB Streamed Install**: Sends the APK directly to the target's system installation session without staging a temporary APK file first.
 - **ADB Push Install**: Stages the APK in `/data/local/tmp` on the target before installing it. You can enable "Automatically delete temporary APK upon installation".
