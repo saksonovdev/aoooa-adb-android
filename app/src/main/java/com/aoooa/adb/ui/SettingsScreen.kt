@@ -478,7 +478,7 @@ internal fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showExportKeyConfirm = false },
             title = { Text(s.backupExportKeyConfirmTitle) },
-            text = { Text(s.backupExportKeyConfirmMsg) },
+            text = { ScrollableDialogText(s.backupExportKeyConfirmMsg) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -503,7 +503,7 @@ internal fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showImportKeyConfirm = false },
             title = { Text(s.backupImportKeyConfirmTitle) },
-            text = { Text(s.backupImportKeyConfirmMsg) },
+            text = { ScrollableDialogText(s.backupImportKeyConfirmMsg) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -533,7 +533,7 @@ internal fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showImportConfigConfirm = false },
             title = { Text(s.importBackupBtn) },
-            text = { Text(s.backupImportConfigConfirmMsg) },
+            text = { ScrollableDialogText(s.backupImportConfigConfirmMsg) },
             confirmButton = {
                 Button(
                     onClick = {

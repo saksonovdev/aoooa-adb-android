@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -433,7 +435,7 @@ fun CommandsScreen(
             onDismissRequest = { showAddDialog = false },
             title = { Text(s.cmdAddTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
@@ -450,6 +452,7 @@ fun CommandsScreen(
                         value = newCmd,
                         onValueChange = { newCmd = it },
                         label = { Text(s.cmdContentLabel) },
+                        maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
@@ -544,7 +547,7 @@ fun CommandsScreen(
             onDismissRequest = { editingItem = null },
             title = { Text(s.cmdEditTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = editName,
                         onValueChange = { editName = it },
@@ -555,6 +558,7 @@ fun CommandsScreen(
                         value = editCmd,
                         onValueChange = { editCmd = it },
                         label = { Text(s.cmdContentLabel) },
+                        maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)

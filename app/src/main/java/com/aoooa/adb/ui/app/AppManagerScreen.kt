@@ -20,6 +20,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -47,6 +50,7 @@ import com.aoooa.adb.adb.installStream
 import com.aoooa.adb.adb.shell
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.ScrollableDialogText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -802,7 +806,7 @@ fun AppManagerScreen(
             onDismissRequest = { showInstallModeDialog = false },
             title = { Text(s.appInstallChooseMethod) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(String.format(I18n.current.installTargetLabel, targetName), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
 
                     Card(
@@ -905,10 +909,12 @@ fun AppManagerScreen(
                         }
                     }
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val actionPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 启动
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     Thread {
@@ -923,6 +929,7 @@ fun AppManagerScreen(
                             }
                             // 停止
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     pendingDanger = Triple(app, s.appActionForceStopTitle, "am force-stop ${app.packageName}")
@@ -938,6 +945,7 @@ fun AppManagerScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 停用 / 启用
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     pendingDanger = Triple(app, if (app.isDisabled) s.appActionEnable else s.appActionDisable, if (app.isDisabled) "pm enable ${app.packageName}" else "pm disable-user --user 0 ${app.packageName}")
@@ -950,6 +958,7 @@ fun AppManagerScreen(
                             }
                             // 卸载
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     pendingDanger = Triple(app, s.appActionUninstallTitle, if (app.isSystem) "pm uninstall -k --user 0 ${app.packageName}" else "pm uninstall ${app.packageName}")
@@ -966,6 +975,7 @@ fun AppManagerScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 清除缓存
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     pendingDanger = Triple(app, s.appActionTrimCacheTitle, "pm trim-caches 999G")
@@ -974,10 +984,11 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.CleaningServices, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionClearCache, fontSize = 12.sp)
+                                Text(s.appActionClearCache, fontSize = 12.sp, textAlign = TextAlign.Center)
                             }
                             // 清除数据
                             OutlinedButton(
+                                contentPadding = actionPadding,
                                 onClick = {
                                     showActionDialog = false
                                     showClearDataConfirm = true
@@ -987,7 +998,7 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.DeleteSweep, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionClearData, fontSize = 12.sp)
+                                Text(s.appActionClearData, fontSize = 12.sp, textAlign = TextAlign.Center)
                             }
                         }
 
@@ -1076,7 +1087,7 @@ fun AppManagerScreen(
         AlertDialog(
             onDismissRequest = { showClearDataConfirm = false },
             title = { Text(s.appActionClearDataConfirmTitle) },
-            text = { Text("${app.label}\n${app.packageName}\n\n${s.appActionClearDataConfirmMsg}") },
+            text = { ScrollableDialogText("${app.label}\n${app.packageName}\n\n${s.appActionClearDataConfirmMsg}") },
             confirmButton = {
                 Button(
                     onClick = {

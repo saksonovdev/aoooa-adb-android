@@ -16,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -430,7 +432,7 @@ fun ToolsScreen(
             },
             actions = {
                 Text(
-                    text = if (connected) (if (isFastboot) s.fastbootConnected else s.statusConnected) else s.statusDisconnected,
+                    text = if (connected) s.statusConnected else s.statusDisconnected,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -485,20 +487,16 @@ fun ToolsScreen(
                                 Spacer(Modifier.height(10.dp))
                                 HorizontalDivider()
                                 Spacer(Modifier.height(10.dp))
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(s.tcpip5555StatusLabel, style = MaterialTheme.typography.bodySmall)
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            if (tcpip5555Enabled) s.statusOn else s.statusOff,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (tcpip5555Enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
+                                    Text(
+                                        "${s.tcpip5555StatusLabel}: ${if (tcpip5555Enabled) s.statusOn else s.statusOff}",
+                                        modifier = Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
                                     Button(
                                         onClick = { AdbManager.setTcpip5555(!tcpip5555Enabled) },
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
@@ -781,7 +779,7 @@ fun ToolsScreen(
             onDismissRequest = { showDpiDialog = false },
             title = { Text(s.toolDpiDialogTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = String.format(s.toolDpiPhysicalLabel, physicalDpi.ifBlank { "--" }),
                         style = MaterialTheme.typography.bodySmall,
@@ -801,10 +799,6 @@ fun ToolsScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                }
-            },
-            confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // 恢复默认按钮
                     TextButton(
                         onClick = {
@@ -827,33 +821,33 @@ fun ToolsScreen(
                     ) {
                         Text(s.toolDpiResetBtn)
                     }
-
-                    // 确定按钮
-                    Button(
-                        onClick = {
-                            val targetDpi = dpiInputText.trim()
-                            if (targetDpi.isNotBlank() && targetDpi.toIntOrNull() != null && targetDpi.toInt() in 72..1000) {
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    isDpiOperating = true
-                                    AdbManager.execCapture("wm density $targetDpi")
-                                    val densityOut = AdbManager.execCapture("wm density").trim()
-                                    val physMatch = Regex("""Physical density:\s*(\d+)""").find(densityOut)?.groupValues?.get(1) ?: ""
-                                    val overMatch = Regex("""Override density:\s*(\d+)""").find(densityOut)?.groupValues?.get(1) ?: ""
-                                    withContext(Dispatchers.Main) {
-                                        physicalDpi = physMatch
-                                        currentDpi = if (overMatch.isNotBlank()) overMatch else physMatch
-                                        isDpiOperating = false
-                                        showDpiDialog = false
-                                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val targetDpi = dpiInputText.trim()
+                        if (targetDpi.toIntOrNull() in 72..1000) {
+                            coroutineScope.launch(Dispatchers.IO) {
+                                isDpiOperating = true
+                                AdbManager.execCapture("wm density $targetDpi")
+                                val densityOut = AdbManager.execCapture("wm density").trim()
+                                val physMatch = Regex("""Physical density:\s*(\d+)""").find(densityOut)?.groupValues?.get(1) ?: ""
+                                val overMatch = Regex("""Override density:\s*(\d+)""").find(densityOut)?.groupValues?.get(1) ?: ""
+                                withContext(Dispatchers.Main) {
+                                    physicalDpi = physMatch
+                                    currentDpi = if (overMatch.isNotBlank()) overMatch else physMatch
+                                    isDpiOperating = false
+                                    showDpiDialog = false
                                 }
-                            } else {
-                                Toast.makeText(context, s.toolDpiInvalidToast, Toast.LENGTH_SHORT).show()
                             }
-                        },
-                        enabled = !isDpiOperating && dpiInputText.isNotBlank()
-                    ) {
-                        Text(s.confirm)
-                    }
+                        } else {
+                            Toast.makeText(context, s.toolDpiInvalidToast, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    enabled = !isDpiOperating && dpiInputText.isNotBlank()
+                ) {
+                    Text(s.confirm)
                 }
             },
             dismissButton = {
@@ -877,7 +871,7 @@ fun ToolsScreen(
             title = { Text(s.toolScreenshotTitle) },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -904,9 +898,9 @@ fun ToolsScreen(
                                 .padding(4.dp)
                         )
                     }
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // 保存到本机相册 (流式文件拷贝，完全不经堆内存解压，杜绝 OOM)
                         Button(
@@ -941,7 +935,7 @@ fun ToolsScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(s.toolScreenshotSaveLocal, fontSize = 12.sp)
                         }
@@ -959,7 +953,7 @@ fun ToolsScreen(
                                         }
                                     }
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(s.toolScreenshotDeleteRemote, fontSize = 12.sp)
                             }

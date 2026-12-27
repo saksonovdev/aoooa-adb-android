@@ -39,6 +39,7 @@ import java.util.Locale
 /**
  * 通用设置二级视图：更新提醒策略与出厂重置
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsGeneralPage(
     s: Strings,
@@ -209,7 +210,7 @@ internal fun SettingsGeneralPage(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.height(10.dp))
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {

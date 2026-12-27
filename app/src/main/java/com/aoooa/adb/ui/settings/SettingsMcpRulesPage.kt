@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -29,7 +31,7 @@ import com.aoooa.adb.ui.i18n.Strings
  * 3. 支持批量多选模式、全选/反选与一键批量删除二次确认；
  * 4. 支持手动新增动词拦截或精准拦截规则并即时持久化。
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsMcpRulesPage(
     s: Strings,
@@ -48,7 +50,7 @@ internal fun SettingsMcpRulesPage(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (isBatchMode) "${s.mcpRuleBatchDelete} (${selectedIds.size})" else s.mcpRulesPageTitle,
+                        text = if (isBatchMode) "${s.delete} (${selectedIds.size})" else s.mcpRulesPageTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -275,8 +277,8 @@ internal fun SettingsMcpRulesPage(
             onDismissRequest = { showAddDialog = false },
             title = { Text(s.mcpRuleAdd) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = ruleType == McpRuleType.VERB,
                             onClick = { ruleType = McpRuleType.VERB },
@@ -293,6 +295,7 @@ internal fun SettingsMcpRulesPage(
                         value = patternText,
                         onValueChange = { patternText = it },
                         label = { Text(s.mcpRulePatternHint) },
+                        placeholder = { Text("rm") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -342,8 +345,8 @@ internal fun SettingsMcpRulesPage(
             onDismissRequest = { editingRule = null },
             title = { Text(s.mcpRuleEditTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = editType == McpRuleType.VERB,
                             onClick = { editType = McpRuleType.VERB },
@@ -360,6 +363,7 @@ internal fun SettingsMcpRulesPage(
                         value = editPattern,
                         onValueChange = { editPattern = it },
                         label = { Text(s.mcpRulePatternHint) },
+                        placeholder = { Text("rm") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )

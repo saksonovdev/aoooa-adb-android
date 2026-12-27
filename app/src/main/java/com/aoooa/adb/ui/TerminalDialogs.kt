@@ -215,15 +215,14 @@ fun LogSettingsDialog(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(4.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = logSource == LogSource.FULL_DEVICE,
                         onClick = {
                             logSource = LogSource.FULL_DEVICE
                             LogManager.saveSettings()
                         },
-                        label = { Text(s.logSourceFullDevice, fontSize = 12.sp) },
-                        modifier = Modifier.weight(1f)
+                        label = { Text(s.logSourceFullDevice, fontSize = 12.sp) }
                     )
                     FilterChip(
                         selected = logSource == LogSource.TARGET_APPS,
@@ -235,8 +234,7 @@ fun LogSettingsDialog(
                             }
                             LogManager.saveSettings()
                         },
-                        label = { Text(s.logSourceTargetApps, fontSize = 12.sp) },
-                        modifier = Modifier.weight(1f)
+                        label = { Text(s.logSourceTargetApps, fontSize = 12.sp) }
                     )
                 }
                 if (logSource == LogSource.TARGET_APPS && whitelist.isEmpty() && filterMode != FilterMode.BLACKLIST) {
@@ -485,7 +483,7 @@ fun LogSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(s.logUseRegexLabel, fontSize = 13.sp)
+                    Text(s.logUseRegexLabel, modifier = Modifier.weight(1f), fontSize = 13.sp)
                     Switch(
                         checked = useRegex,
                         onCheckedChange = {
@@ -527,15 +525,14 @@ fun LogSettingsDialog(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(4.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = filterMode == FilterMode.NONE,
                         onClick = {
                             filterMode = FilterMode.NONE
                             LogManager.saveSettings()
                         },
-                        label = { Text(s.logFilterNone, fontSize = 11.sp) },
-                        modifier = Modifier.weight(1f)
+                        label = { Text(s.logFilterNone, fontSize = 12.sp) }
                     )
                     FilterChip(
                         selected = filterMode == FilterMode.WHITELIST,
@@ -543,8 +540,7 @@ fun LogSettingsDialog(
                             filterMode = FilterMode.WHITELIST
                             LogManager.saveSettings()
                         },
-                        label = { Text(s.logFilterWhitelist, fontSize = 11.sp) },
-                        modifier = Modifier.weight(1f)
+                        label = { Text(s.logFilterWhitelist, fontSize = 12.sp) }
                     )
                     FilterChip(
                         selected = filterMode == FilterMode.BLACKLIST,
@@ -552,8 +548,7 @@ fun LogSettingsDialog(
                             filterMode = FilterMode.BLACKLIST
                             LogManager.saveSettings()
                         },
-                        label = { Text(s.logFilterBlacklist, fontSize = 11.sp) },
-                        modifier = Modifier.weight(1f)
+                        label = { Text(s.logFilterBlacklist, fontSize = 12.sp) }
                     )
                 }
 
@@ -704,36 +699,30 @@ fun AddAppRuleDialog(
         onDismissRequest = onDismiss,
         title = { Text(modeTitle, fontWeight = FontWeight.Bold) },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(
                     text = s.logAddRuleHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(8.dp))
-
-                Row(
+                OutlinedTextField(
+                    value = pkgInput,
+                    onValueChange = { pkgInput = it },
+                    placeholder = { Text(s.logPkgPlaceholder, fontSize = 12.sp) },
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+                )
+                Button(
+                    onClick = { showAppPicker = true },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    OutlinedTextField(
-                        value = pkgInput,
-                        onValueChange = { pkgInput = it },
-                        placeholder = { Text(s.logPkgPlaceholder, fontSize = 12.sp) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-                    )
-
-                    Button(
-                        onClick = { showAppPicker = true },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Icon(Icons.Filled.Apps, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(s.logPickApp, fontSize = 12.sp)
-                    }
+                    Icon(Icons.Filled.Apps, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(s.logPickApp, fontSize = 12.sp)
                 }
             }
         },
@@ -819,7 +808,7 @@ fun AppPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(s.logPickAppTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(s.logPickAppTitle, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
                         Icon(Icons.Filled.Close, contentDescription = s.logCloseCd, modifier = Modifier.size(20.dp))
                     }

@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -125,7 +126,7 @@ internal fun AdbAuthorizationDialog(s: Strings, lang: String, connected: Boolean
                 OutlinedTextField(
                     value = authSearchQuery,
                     onValueChange = { authSearchQuery = it },
-                    placeholder = { Text(s.adbAuthSearchHint, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                    placeholder = { Text(s.adbAuthSearchHint, fontSize = 12.sp) },
                     leadingIcon = { Icon(Icons.Filled.Search, null, modifier = Modifier.size(16.dp)) },
                     trailingIcon = {
                         if (authSearchQuery.isNotEmpty()) {
@@ -351,7 +352,7 @@ internal fun AdbAuthorizationDialog(s: Strings, lang: String, connected: Boolean
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(String.format(s.adbAuthGrantBtn, visibleCount))
+                Text(String.format(s.adbAuthGrantBtn, visibleCount), textAlign = TextAlign.Center)
             }
         },
         dismissButton = {

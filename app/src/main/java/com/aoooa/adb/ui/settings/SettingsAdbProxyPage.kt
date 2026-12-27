@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.ScrollableDialogText
 import com.aoooa.adb.ui.i18n.proxy
 import com.aoooa.adb.adb.AdbServerProxy
 import com.aoooa.adb.adb.proxy.ProxyPreferences
@@ -49,7 +50,7 @@ internal fun SettingsAdbProxyPage(s: Strings, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showLanWarning = false },
             title = { Text(p.warningTitle) },
-            text = { Text(p.warningMessage) },
+            text = { ScrollableDialogText(p.warningMessage) },
             confirmButton = {
                 TextButton(onClick = {
                     changeLan(true)

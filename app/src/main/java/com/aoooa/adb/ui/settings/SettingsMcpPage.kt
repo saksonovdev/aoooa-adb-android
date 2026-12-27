@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aoooa.adb.AdbManager
@@ -25,6 +26,7 @@ import com.aoooa.adb.Prefs
 import com.aoooa.adb.mcp.AdbMcpServer
 import com.aoooa.adb.mcp.McpRuleEngine
 import com.aoooa.adb.ui.SettingsSubPage
+import com.aoooa.adb.ui.ScrollableDialogText
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 
@@ -626,7 +628,7 @@ internal fun SettingsMcpPage(
                     fontWeight = FontWeight.Bold
                 )
             },
-            text = { Text(s.mcpLanWarnMsg) },
+            text = { ScrollableDialogText(s.mcpLanWarnMsg) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -644,7 +646,10 @@ internal fun SettingsMcpPage(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text(if (authAlreadyOn) s.mcpLanWarnConfirm else s.mcpLanWarnEnableAuth)
+                    Text(
+                        if (authAlreadyOn) s.mcpLanWarnConfirm else s.mcpLanWarnEnableAuth,
+                        textAlign = TextAlign.Center
+                    )
                 }
             },
             dismissButton = {
@@ -668,6 +673,7 @@ internal fun SettingsMcpPage(
                     ) {
                         Text(
                             text = s.mcpLanWarnKeepOpen,
+                            textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.error
                         )
                     }

@@ -256,19 +256,20 @@ private fun IdentityList(options: List<FileIdentity>, selected: Long?, enabled: 
 private fun PermissionGrid(labels: FilePermissionStrings, mode: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     val columns = listOf(labels.read, labels.write, labels.execute)
     val rows = listOf(labels.owner, labels.group, labels.others)
+    val bits = "rwx"
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1.3f))
-            columns.forEach { label ->
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(label) }
+            Spacer(Modifier.weight(1f))
+            bits.forEach { bit ->
+                Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) { Text(bit.toString()) }
             }
         }
         rows.forEachIndexed { row, label ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, Modifier.weight(1.3f))
+                Text(label, Modifier.weight(1f))
                 columns.forEachIndexed { column, action ->
                     val bit = 1 shl (8 - row * 3 - column)
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
                         Checkbox(
                             checked = mode and bit != 0,
                             onCheckedChange = { onChange(mode xor bit) },
@@ -278,6 +279,10 @@ private fun PermissionGrid(labels: FilePermissionStrings, mode: Int, enabled: Bo
                     }
                 }
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        columns.forEachIndexed { index, label ->
+            Text("${bits[index]} — $label", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

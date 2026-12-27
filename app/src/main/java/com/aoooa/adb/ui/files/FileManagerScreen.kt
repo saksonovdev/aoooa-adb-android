@@ -353,7 +353,7 @@ fun FileManagerScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = (if (move) s.fileMovePrefix else s.fileCopyPrefix) + entry.name,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
@@ -603,6 +603,7 @@ fun FileManagerScreen(
             text = {
                 Text(
                     text = "${entry.name}\n${entry.path}\n\n${s.fileInstallRiskMsg}",
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -638,6 +639,7 @@ fun FileManagerScreen(
             text = {
                 Text(
                     text = "${entry.name}\n${entry.path}\n\n${s.fileRunScriptRiskMsg}",
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },

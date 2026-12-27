@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -397,34 +398,35 @@ fun MainScreen(
     Scaffold(
         bottomBar = {
             if (!fullscreenControl) {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = currentTab == MainTab.HOME,
-                    onClick = { currentTab = MainTab.HOME },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = s.tabHome) },
-                    label = { Text(s.tabHome) }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.TERMINAL,
-                    onClick = { currentTab = MainTab.TERMINAL },
-                    icon = { Icon(Icons.Filled.Terminal, contentDescription = s.tabTerminal) },
-                    label = { Text(s.tabTerminal) }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.COMMANDS,
-                    onClick = {
-                        currentTab = MainTab.COMMANDS
-                    },
-                    icon = { Icon(Icons.Filled.Build, contentDescription = s.tabTools) },
-                    label = { Text(s.tabTools) }
-                )
-                NavigationBarItem(
-                    selected = currentTab == MainTab.SETTINGS,
-                    onClick = { currentTab = MainTab.SETTINGS },
-                    icon = { Icon(Icons.Filled.Settings, contentDescription = s.tabSettings) },
-                    label = { Text(s.tabSettings) }
-                )
-            }
+                val configuration = LocalConfiguration.current
+                val compactLabels = configuration.screenWidthDp / configuration.fontScale < 320
+                val labelSize = if (compactLabels) 10.sp else MaterialTheme.typography.labelMedium.fontSize
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = currentTab == MainTab.HOME,
+                        onClick = { currentTab = MainTab.HOME },
+                        icon = { Icon(Icons.Filled.Home, contentDescription = s.tabHome) },
+                        label = { Text(s.tabHome, fontSize = labelSize) }
+                    )
+                    NavigationBarItem(
+                        selected = currentTab == MainTab.TERMINAL,
+                        onClick = { currentTab = MainTab.TERMINAL },
+                        icon = { Icon(Icons.Filled.Terminal, contentDescription = s.tabTerminal) },
+                        label = { Text(s.tabTerminal, fontSize = labelSize) }
+                    )
+                    NavigationBarItem(
+                        selected = currentTab == MainTab.COMMANDS,
+                        onClick = { currentTab = MainTab.COMMANDS },
+                        icon = { Icon(Icons.Filled.Build, contentDescription = s.tabTools) },
+                        label = { Text(s.tabTools, fontSize = labelSize) }
+                    )
+                    NavigationBarItem(
+                        selected = currentTab == MainTab.SETTINGS,
+                        onClick = { currentTab = MainTab.SETTINGS },
+                        icon = { Icon(Icons.Filled.Settings, contentDescription = s.tabSettings) },
+                        label = { Text(s.tabSettings, fontSize = labelSize) }
+                    )
+                }
             }
         }
     ) { padding ->
