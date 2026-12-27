@@ -27,6 +27,7 @@ import com.aoooa.adb.mcp.AdbMcpServer
 import com.aoooa.adb.mcp.McpRuleEngine
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.ScrollableDialogText
+import com.aoooa.adb.ui.StackedActionDialog
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 
@@ -144,7 +145,7 @@ internal fun SettingsMcpPage(
                             label = {
                                 Text(
                                     text = s.mcpSwitchEnable,
-                                    fontSize = 13.sp,
+                                    textAlign = TextAlign.Center,
                                     fontWeight = if (isRunning) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
@@ -179,7 +180,7 @@ internal fun SettingsMcpPage(
                             label = {
                                 Text(
                                     text = s.mcpSwitchLan,
-                                    fontSize = 13.sp,
+                                    textAlign = TextAlign.Center,
                                     fontWeight = if (allowLan) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
@@ -457,12 +458,12 @@ internal fun SettingsMcpPage(
                                 FilterChip(
                                     selected = selectedConfigMode == "SSE",
                                     onClick = { selectedConfigMode = "SSE" },
-                                    label = { Text("SSE", fontSize = 12.sp, fontWeight = if (selectedConfigMode == "SSE") FontWeight.Bold else FontWeight.Normal) }
+                                    label = { Text("SSE", fontWeight = if (selectedConfigMode == "SSE") FontWeight.Bold else FontWeight.Normal) }
                                 )
                                 FilterChip(
                                     selected = selectedConfigMode == "SHTTP",
                                     onClick = { selectedConfigMode = "SHTTP" },
-                                    label = { Text("SHTTP", fontSize = 12.sp, fontWeight = if (selectedConfigMode == "SHTTP") FontWeight.Bold else FontWeight.Normal) }
+                                    label = { Text("SHTTP", fontWeight = if (selectedConfigMode == "SHTTP") FontWeight.Bold else FontWeight.Normal) }
                                 )
                             }
 
@@ -612,7 +613,7 @@ internal fun SettingsMcpPage(
     // 开启局域网访问前的风险提示弹窗：由用户自行决定是否同时启用令牌鉴权
     if (showLanWarnDialog) {
         val authAlreadyOn = Prefs.mcpAuthEnabled
-        AlertDialog(
+        StackedActionDialog(
             onDismissRequest = { showLanWarnDialog = false },
             icon = {
                 Icon(

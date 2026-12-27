@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,6 +95,7 @@ enum class AppFilter {
     ALL, UNINSTALLED, RUNNING, DISABLED, USER, SYSTEM
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppManagerScreen(
     s: Strings,
@@ -906,13 +908,21 @@ fun AppManagerScreen(
                         ) {
                             Icon(Icons.Filled.Restore, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text(s.appActionRestore, fontWeight = FontWeight.Bold)
+                            Text(s.appActionRestore, textAlign = TextAlign.Center)
                         }
                     }
                 } else {
                     val actionPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                        // Leave room for icons and padding even when the font scale changes.
+                        val minActionWidth = 32.dp + 108.dp * LocalDensity.current.fontScale
+                        val columns = if (maxWidth < minActionWidth * 2 + 8.dp) 1 else 2
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            maxItemsInEachRow = columns,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             // 启动
                             OutlinedButton(
                                 contentPadding = actionPadding,
@@ -926,7 +936,7 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionLaunch, fontSize = 12.sp)
+                                Text(s.appActionLaunch, textAlign = TextAlign.Center)
                             }
                             // 停止
                             OutlinedButton(
@@ -939,11 +949,8 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.Stop, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionStop, fontSize = 12.sp)
+                                Text(s.appActionStop, textAlign = TextAlign.Center)
                             }
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 停用 / 启用
                             OutlinedButton(
                                 contentPadding = actionPadding,
@@ -955,7 +962,7 @@ fun AppManagerScreen(
                             ) {
                                 Icon(if (app.isDisabled) Icons.Filled.CheckCircle else Icons.Filled.Block, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(if (app.isDisabled) s.appActionEnable else s.appActionDisable, fontSize = 12.sp)
+                                Text(if (app.isDisabled) s.appActionEnable else s.appActionDisable, textAlign = TextAlign.Center)
                             }
                             // 卸载
                             OutlinedButton(
@@ -969,11 +976,8 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.Delete, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionUninstall, fontSize = 12.sp)
+                                Text(s.appActionUninstall, textAlign = TextAlign.Center)
                             }
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             // 清除缓存
                             OutlinedButton(
                                 contentPadding = actionPadding,
@@ -985,7 +989,7 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.CleaningServices, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionClearCache, fontSize = 12.sp, textAlign = TextAlign.Center)
+                                Text(s.appActionClearCache, textAlign = TextAlign.Center)
                             }
                             // 清除数据
                             OutlinedButton(
@@ -999,45 +1003,44 @@ fun AppManagerScreen(
                             ) {
                                 Icon(Icons.Filled.DeleteSweep, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(s.appActionClearData, fontSize = 12.sp, textAlign = TextAlign.Center)
+                                Text(s.appActionClearData, textAlign = TextAlign.Center)
                             }
-                        }
+                            // 提取 APK 安装包 (ADB Sync RECV)
+                            Button(
+                                onClick = {
+                                    showActionDialog = false
+                                    triggerExtractApp(app)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(Icons.Filled.Download, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.appActionDownload, textAlign = TextAlign.Center)
+                            }
 
-                        // 提取 APK 安装包 (ADB Sync RECV)
-                        Button(
-                            onClick = {
-                                showActionDialog = false
-                                triggerExtractApp(app)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Icon(Icons.Filled.Download, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(s.appActionDownload, fontWeight = FontWeight.Bold)
-                        }
-
-                        // 应用详情
-                        OutlinedButton(
-                            onClick = {
-                                showActionDialog = false
-                                Thread {
-                                    val conn = AdbManager.connection
-                                    if (conn != null) {
-                                        val path = conn.shell("pm path ${app.packageName}").trim()
-                                        val dump = conn.shell("dumpsys package ${app.packageName} | grep -E 'userId=|firstInstallTime|lastUpdateTime'").trim()
-                                        appInfoText = "=== APK Path ===\n$path\n\n=== Package Dumpsys ===\n$dump"
-                                        coroutineScope.launch(Dispatchers.Main) {
-                                            showAppInfoDialog = true
+                            // 应用详情
+                            OutlinedButton(
+                                onClick = {
+                                    showActionDialog = false
+                                    Thread {
+                                        val conn = AdbManager.connection
+                                        if (conn != null) {
+                                            val path = conn.shell("pm path ${app.packageName}").trim()
+                                            val dump = conn.shell("dumpsys package ${app.packageName} | grep -E 'userId=|firstInstallTime|lastUpdateTime'").trim()
+                                            appInfoText = "=== APK Path ===\n$path\n\n=== Package Dumpsys ===\n$dump"
+                                            coroutineScope.launch(Dispatchers.Main) {
+                                                showAppInfoDialog = true
+                                            }
                                         }
-                                    }
-                                }.start()
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Filled.Info, null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(s.appActionInfo, fontSize = 13.sp)
+                                    }.start()
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Filled.Info, null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(s.appActionInfo, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }

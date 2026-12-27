@@ -12,8 +12,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.aoooa.adb.adb.proxy.ProxyPreferences
 import com.aoooa.adb.ui.CommandsScreen
 import com.aoooa.adb.ui.PairOtherDeviceDialog
 import com.aoooa.adb.ui.SettingsAboutPage
@@ -21,9 +23,13 @@ import com.aoooa.adb.ui.UpdateDownloadDialog
 import com.aoooa.adb.ui.WirelessDebugContent
 import com.aoooa.adb.ui.app.AppManagerScreen
 import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.i18n.proxy
+import com.aoooa.adb.ui.settings.SettingsAdbProxyPage
 import com.aoooa.adb.ui.settings.SettingsGeneralPage
 import com.aoooa.adb.ui.settings.SettingsPreferencesPage
+import com.aoooa.adb.ui.settings.SettingsStoragePage
 import com.aoooa.adb.ui.theme.ThemeMode
+import com.aoooa.adb.ui.tools.AdbAuthorizationDialog
 import com.aoooa.adb.util.UpdateDownloadState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,8 +46,8 @@ class RussianLayoutTest {
         Prefs.init(ApplicationProvider.getApplicationContext<Context>())
     }
 
-    private fun visibleLabel(label: String): TextLayoutResult {
-        val text = compose.onNodeWithText(label, useUnmergedTree = true)
+    private fun visibleLabel(label: String, matcher: SemanticsMatcher = hasText(label)): TextLayoutResult {
+        val text = compose.onNode(matcher, useUnmergedTree = true)
         text.performScrollTo().assertIsDisplayed()
         val results = mutableListOf<TextLayoutResult>()
         text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
@@ -64,10 +70,9 @@ class RussianLayoutTest {
                 }
             }
         }
-        for (label in listOf(ru.checkUpdate, ru.aboutGoToRepo, ru.aboutHelpDocs)) {
-            visibleLabel(label)
-        }
+        val actionSize = visibleLabel(ru.checkUpdate).layoutInput.style.fontSize
         for (label in listOf(ru.aboutGoToRepo, ru.aboutHelpDocs)) {
+            assertEquals(label, actionSize, visibleLabel(label).layoutInput.style.fontSize)
             val button = compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot
             val text = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assertEquals(label, button.center.x, text.center.x, 1f)
@@ -82,9 +87,48 @@ class RussianLayoutTest {
                 }
             }
         }
+        val themeSize = visibleLabel(ThemeMode.SYSTEM.labelRu).layoutInput.style.fontSize
         for (color in listOf(ru.colorOrange, ru.colorCustom)) {
             compose.onNodeWithText(color).performScrollTo().assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            assertEquals(color, themeSize, visibleLabel(color).layoutInput.style.fontSize)
         }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(ru.langRu))
+        assertEquals(themeSize, visibleLabel(ru.langRu).layoutInput.style.fontSize)
+    }
+
+    @Test fun proxyPortActionIsCentered() {
+        val enabled = ProxyPreferences.enabled(ApplicationProvider.getApplicationContext())
+        compose.setContent {
+            MaterialTheme { Box(Modifier.widthIn(max = 300.dp)) { SettingsAdbProxyPage(ru) {} } }
+        }
+        val label = if (enabled) ru.proxy.savePortAndRestart else ru.proxy.savePort
+        assertEquals(TextAlign.Center, visibleLabel(label).layoutInput.style.textAlign)
+    }
+
+    @Test fun storageActionCentersWrappedLinesBesideTheIcon() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.widthIn(max = 300.dp)) {
+                    SettingsStoragePage(ru, LocalContext.current, "0 B", {}, {}, {}, {})
+                }
+            }
+        }
+        val label = ru.storageClearAllDataBtn
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label) and hasClickAction())
+        val layout = visibleLabel(label, hasText(label) and hasAnyAncestor(hasClickAction()))
+        assertTrue(layout.lineCount > 1)
+        assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
+    }
+
+    @Test fun authorizationActionsDoNotOverlap() {
+        compose.setContent {
+            MaterialTheme { AdbAuthorizationDialog(ru, "ru", false, {}, { _, _ -> }) }
+        }
+        val grant = compose.onNode(hasText(ru.adbAuthGrantBtn.substringBefore("%d"), substring = true) and hasClickAction())
+        val cancel = compose.onNodeWithText(ru.cancel)
+        val grantBounds = grant.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val cancelBounds = cancel.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue(grantBounds.bottom < cancelBounds.top)
     }
 
     @Test fun wirelessActionsKeepWholeLabelsOnNarrowScreens() {

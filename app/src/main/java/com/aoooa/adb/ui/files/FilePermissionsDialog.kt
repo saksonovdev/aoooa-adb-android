@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.files.FileIdentity
 import com.aoooa.adb.files.FilePermissionKind
@@ -143,14 +144,14 @@ internal fun FilePermissionsDialog(
                     if (snapshot == null) {
                         Text(labels.loading)
                     } else {
-                        TextButton(onClick = { open(FilePermissionKind.OWNER, snapshot) }) {
-                            Text(labels.field(labels.changeOwner, snapshot.owner.label))
+                        TextButton(onClick = { open(FilePermissionKind.OWNER, snapshot) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(labels.field(labels.changeOwner, snapshot.owner.label), textAlign = TextAlign.Center)
                         }
-                        TextButton(onClick = { open(FilePermissionKind.GROUP, snapshot) }) {
-                            Text(labels.field(labels.changeGroup, snapshot.group.label))
+                        TextButton(onClick = { open(FilePermissionKind.GROUP, snapshot) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(labels.field(labels.changeGroup, snapshot.group.label), textAlign = TextAlign.Center)
                         }
-                        TextButton(onClick = { open(FilePermissionKind.MODE, snapshot) }) {
-                            Text(labels.field(labels.permissions, snapshot.label))
+                        TextButton(onClick = { open(FilePermissionKind.MODE, snapshot) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(labels.field(labels.permissions, snapshot.label), textAlign = TextAlign.Center)
                         }
                     }
                     Row(

@@ -20,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -221,7 +221,7 @@ internal fun SettingsGeneralPage(
                                     pauseUntil = 0L
                                     AdbManager.log(s.pauseUpdateNormalStatus)
                                 },
-                                label = { Text(s.pauseUpdateNormal, fontSize = 12.sp) }
+                                label = { Text(s.pauseUpdateNormal) }
                             )
 
                             FilterChip(
@@ -233,7 +233,7 @@ internal fun SettingsGeneralPage(
                                     val df = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                                     AdbManager.log(String.format(s.pauseUpdateUntilDate, df.format(Date(target))))
                                 },
-                                label = { Text(s.pauseUpdate7Days, fontSize = 12.sp) }
+                                label = { Text(s.pauseUpdate7Days) }
                             )
 
                             FilterChip(
@@ -245,7 +245,7 @@ internal fun SettingsGeneralPage(
                                     val df = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                                     AdbManager.log(String.format(s.pauseUpdateUntilDate, df.format(Date(target))))
                                 },
-                                label = { Text(s.pauseUpdate14Days, fontSize = 12.sp) }
+                                label = { Text(s.pauseUpdate14Days) }
                             )
 
                             FilterChip(
@@ -255,7 +255,7 @@ internal fun SettingsGeneralPage(
                                     pauseUntil = -1L
                                     AdbManager.log(s.pauseUpdatePermanentStatus)
                                 },
-                                label = { Text(s.pauseUpdatePermanent, fontSize = 12.sp) }
+                                label = { Text(s.pauseUpdatePermanent) }
                             )
                         }
                     }
@@ -276,7 +276,7 @@ internal fun SettingsGeneralPage(
                         ) {
                             Icon(Icons.Filled.Restore, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text(s.cmdRestoreDefault)
+                            Text(s.cmdRestoreDefault, textAlign = TextAlign.Center)
                         }
                     }
                 }

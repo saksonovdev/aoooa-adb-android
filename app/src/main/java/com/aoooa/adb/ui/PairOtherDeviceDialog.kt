@@ -334,7 +334,7 @@ fun PairOtherDeviceDialog(
                                 ) {
                                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(s.refresh, style = MaterialTheme.typography.bodySmall)
+                                    Text(s.refresh, textAlign = TextAlign.Center)
                                 }
                             }
                         }
@@ -407,7 +407,7 @@ fun PairOtherDeviceDialog(
                         manualIp.trim().isNotEmpty() && (manualPort.trim().toIntOrNull() ?: 0) > 0 && manualCode.trim().length == 6
                     }
                 ) {
-                    Text(s.pairingStart)
+                    Text(s.pairingStart, textAlign = TextAlign.Center)
                 }
             }
         },

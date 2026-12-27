@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.i18n.Strings
@@ -93,14 +92,14 @@ internal fun SettingsPreferencesPage(
                                 FilterChip(
                                     selected = primaryColorLong == colorVal,
                                     onClick = { onPrimaryColorChange(colorVal) },
-                                    label = { Text(colorName, fontSize = 12.sp) }
+                                    label = { Text(colorName) }
                                 )
                             }
                             val isCustom = presetColors.none { it.first == primaryColorLong }
                             FilterChip(
                                 selected = isCustom,
                                 onClick = { onShowCustomColor(true) },
-                                label = { Text(s.colorCustom, fontSize = 12.sp) }
+                                label = { Text(s.colorCustom) }
                             )
                         }
                     }

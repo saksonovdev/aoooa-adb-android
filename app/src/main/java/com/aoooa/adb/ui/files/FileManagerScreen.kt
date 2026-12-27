@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -620,7 +621,7 @@ fun FileManagerScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(s.fileInstallConfirmBtn)
+                    Text(s.fileInstallConfirmBtn, textAlign = TextAlign.Center)
                 }
             },
             dismissButton = {
@@ -671,7 +672,7 @@ fun FileManagerScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(s.fileRunScriptConfirmBtn)
+                    Text(s.fileRunScriptConfirmBtn, textAlign = TextAlign.Center)
                 }
             },
             dismissButton = {

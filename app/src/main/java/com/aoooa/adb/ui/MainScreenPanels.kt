@@ -149,7 +149,7 @@ internal fun WiredDebugContent(
             ) {
                 Icon(if (connected) Icons.Filled.LinkOff else Icons.Filled.Usb, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (connected) s.disconnect else s.connectUsb)
+                Text(if (connected) s.disconnect else s.connectUsb, textAlign = TextAlign.Center)
             }
         }
         item { LogPanel(s) }
@@ -181,7 +181,7 @@ internal fun FastbootDebugContent(
                     ) {
                         Icon(if (connected) Icons.Filled.LinkOff else Icons.Filled.FlashOn, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(if (connected) s.disconnect else s.fastbootConnectBtn)
+                        Text(if (connected) s.disconnect else s.fastbootConnectBtn, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -442,7 +442,7 @@ internal fun WirelessDebugContent(
                 ) {
                     Icon(Icons.Filled.NotificationsActive, null)
                     Spacer(Modifier.width(4.dp))
-                    Text(s.pairingSelf)
+                    Text(s.pairingSelf, textAlign = TextAlign.Center)
                 }
                 OutlinedButton(
                     onClick = { showPairOtherDialog = true },
@@ -450,7 +450,7 @@ internal fun WirelessDebugContent(
                 ) {
                     Icon(Icons.Filled.Devices, null)
                     Spacer(Modifier.width(4.dp))
-                    Text(s.pairingOther)
+                    Text(s.pairingOther, textAlign = TextAlign.Center)
                 }
             }
         }

@@ -34,8 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aoooa.adb.AdbManager
 import com.aoooa.adb.adb.pullFile
 import com.aoooa.adb.adb.shell
@@ -609,7 +609,7 @@ fun ToolsScreen(
                         ) {
                             Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(s.toolDpiTitle)
+                            Text(s.toolDpiTitle, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -648,7 +648,7 @@ fun ToolsScreen(
                         ) {
                             Icon(Icons.Filled.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(if (isCapturingScreenshot) s.toolScreenshotCapturing else s.toolScreenshotTitle)
+                            Text(if (isCapturingScreenshot) s.toolScreenshotCapturing else s.toolScreenshotTitle, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -687,7 +687,7 @@ fun ToolsScreen(
                         ) {
                             Icon(Icons.Filled.Security, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(s.adbAuthBtn)
+                            Text(s.adbAuthBtn, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -726,7 +726,7 @@ fun ToolsScreen(
                         ) {
                             Icon(Icons.Filled.DriveFileMove, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(s.pushTitle)
+                            Text(s.pushTitle, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -765,7 +765,7 @@ fun ToolsScreen(
                         ) {
                             Icon(Icons.Filled.FlashOn, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(s.flashTitle)
+                            Text(s.flashTitle, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -819,7 +819,7 @@ fun ToolsScreen(
                         },
                         enabled = !isDpiOperating
                     ) {
-                        Text(s.toolDpiResetBtn)
+                        Text(s.toolDpiResetBtn, textAlign = TextAlign.Center)
                     }
                 }
             },
@@ -937,7 +937,7 @@ fun ToolsScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(s.toolScreenshotSaveLocal, fontSize = 12.sp)
+                            Text(s.toolScreenshotSaveLocal, textAlign = TextAlign.Center)
                         }
 
                         // 删除被控端截图文件
@@ -955,7 +955,7 @@ fun ToolsScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(s.toolScreenshotDeleteRemote, fontSize = 12.sp)
+                                Text(s.toolScreenshotDeleteRemote, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -993,7 +993,10 @@ fun ToolsScreen(
                         onClick = { pushPickerLauncher.launch("*/*") },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (selectedPushName.isBlank()) s.pushChooseFileBtn else String.format(I18n.current.pushSelectedFile, selectedPushName))
+                        Text(
+                            if (selectedPushName.isBlank()) s.pushChooseFileBtn else String.format(I18n.current.pushSelectedFile, selectedPushName),
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             },
@@ -1035,7 +1038,10 @@ fun ToolsScreen(
                         onClick = { flashPickerLauncher.launch("*/*") },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (selectedFlashName.isBlank()) s.flashChooseImgBtn else String.format(s.pushSelectedFile, selectedFlashName))
+                        Text(
+                            if (selectedFlashName.isBlank()) s.flashChooseImgBtn else String.format(s.pushSelectedFile, selectedFlashName),
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             },

@@ -445,7 +445,7 @@ internal fun SettingsScreen(
 
     // 清除应用全部数据高危二次确认弹窗（红色警告）
     if (showClearAllDataConfirm) {
-        AlertDialog(
+        StackedActionDialog(
             onDismissRequest = { showClearAllDataConfirm = false },
             title = { Text(s.storageClearAllDataBtn, color = MaterialTheme.colorScheme.error) },
             text = { ScrollableDialogText(s.storageClearAllDataWarning) },
@@ -462,7 +462,7 @@ internal fun SettingsScreen(
                         }
                     }
                 ) {
-                    Text(s.storageClearAllDataConfirmBtn)
+                    Text(s.storageClearAllDataConfirmBtn, textAlign = TextAlign.Center)
                 }
             },
             dismissButton = {
@@ -806,7 +806,7 @@ internal fun SettingsAboutPage(
                 ) {
                     Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(s.checkUpdate, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(s.checkUpdate, textAlign = TextAlign.Center)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -828,7 +828,7 @@ internal fun SettingsAboutPage(
                     modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(s.aboutGoToRepo, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    Text(s.aboutGoToRepo, textAlign = TextAlign.Center)
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -850,7 +850,7 @@ internal fun SettingsAboutPage(
                     modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(s.aboutHelpDocs, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    Text(s.aboutHelpDocs, textAlign = TextAlign.Center)
                 }
             }
         }

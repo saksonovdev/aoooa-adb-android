@@ -4,6 +4,7 @@ import com.aoooa.adb.ui.selection.VisibleSelection
 import com.aoooa.adb.ui.ADB_PRIVILEGED_PERMISSIONS
 import com.aoooa.adb.ui.AdbPrivilegedApp
 import com.aoooa.adb.ui.KNOWN_ADB_APPS
+import com.aoooa.adb.ui.StackedActionDialog
 import com.aoooa.adb.ui.buildDynamicGrantCommands
 import com.aoooa.adb.ui.loadAppIconBitmap
 import com.aoooa.adb.ui.scanPrivilegedAppsViaAdbSmart
@@ -104,7 +105,7 @@ internal fun AdbAuthorizationDialog(s: Strings, lang: String, connected: Boolean
     val visibleIds = remember(visibleApps) { visibleApps.map { it.id } }
     val visibleCount = VisibleSelection.count(visibleIds, selectedAppIds)
 
-    AlertDialog(
+    StackedActionDialog(
         onDismissRequest = { if (!isGranting) onDismiss() },
         title = {
             Column {
@@ -160,7 +161,7 @@ internal fun AdbAuthorizationDialog(s: Strings, lang: String, connected: Boolean
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text(if (isAllSelected) s.adbAuthDeselectAll else s.adbAuthSelectAll, fontSize = 11.sp)
+                        Text(if (isAllSelected) s.adbAuthDeselectAll else s.adbAuthSelectAll, textAlign = TextAlign.Center)
                     }
                 }
 

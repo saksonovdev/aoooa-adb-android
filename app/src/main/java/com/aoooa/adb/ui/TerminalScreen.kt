@@ -463,7 +463,7 @@ private fun TerminalShellInputBar(
                 FilterChip(
                     selected = isCtrlActive,
                     onClick = { onExtraKeyClick("Ctrl") },
-                    label = { Text("Ctrl", fontWeight = FontWeight.Bold, fontSize = 13.sp) },
+                    label = { TerminalChipLabel("Ctrl") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -473,45 +473,45 @@ private fun TerminalShellInputBar(
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("↑") },
-                    label = { Text("↑", fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    label = { TerminalChipLabel("↑") }
                 )
             }
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("↓") },
-                    label = { Text("↓", fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    label = { TerminalChipLabel("↓") }
                 )
             }
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("Enter") },
                     enabled = connected && !isFastboot,
-                    label = { Text(s.terminalKeyEnter, fontSize = 12.sp) }
+                    label = { TerminalChipLabel(s.terminalKeyEnter) }
                 )
             }
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("Tab") },
-                    label = { Text("Tab", fontSize = 12.sp) }
+                    label = { TerminalChipLabel("Tab") }
                 )
             }
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("Esc") },
-                    label = { Text("Esc", fontSize = 12.sp) }
+                    label = { TerminalChipLabel("Esc") }
                 )
             }
             item {
                 AssistChip(
                     onClick = { onExtraKeyClick("CLEAR") },
-                    label = { Text(s.terminalClear, fontSize = 12.sp) }
+                    label = { TerminalChipLabel(s.terminalClear) }
                 )
             }
 
             items(extraSymbols) { sym ->
                 AssistChip(
                     onClick = { onExtraKeyClick(sym) },
-                    label = { Text(sym, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    label = { TerminalChipLabel(sym) }
                 )
             }
         }
@@ -751,15 +751,14 @@ private fun TerminalLogFilterBar(
                         LogManager.saveSettings()
                     },
                     label = {
-                        Text(
+                        TerminalChipLabel(
                             when (tf) {
                                 LogTypeFilter.ALL -> s.logTypeAll
                                 LogTypeFilter.ERRORS -> s.logTypeErrors
                                 LogTypeFilter.CRASH_STACK -> s.logTypeCrashStack
                                 LogTypeFilter.ANR -> s.logTypeAnr
                                 LogTypeFilter.SYSTEM -> s.logTypeSystem
-                            },
-                            fontSize = 11.sp
+                            }
                         )
                     }
                 )
@@ -771,25 +770,25 @@ private fun TerminalLogFilterBar(
                         LogManager.useRegex.value = !useRegex
                         LogManager.saveSettings()
                     },
-                    label = { Text(if (useRegex) s.logRegexOn else s.logRegex, fontSize = 11.sp) }
+                    label = { TerminalChipLabel(if (useRegex) s.logRegexOn else s.logRegex) }
                 )
             }
             item {
                 AssistChip(
                     onClick = { LogManager.applyQuickPreset("crash") },
-                    label = { Text(s.logPresetCrash, fontSize = 11.sp) }
+                    label = { TerminalChipLabel(s.logPresetCrash) }
                 )
             }
             item {
                 AssistChip(
                     onClick = { LogManager.applyQuickPreset("errors") },
-                    label = { Text(s.logPresetError, fontSize = 11.sp) }
+                    label = { TerminalChipLabel(s.logPresetError) }
                 )
             }
             item {
                 AssistChip(
                     onClick = { LogManager.applyQuickPreset("all") },
-                    label = { Text(s.logResetFilter, fontSize = 11.sp) }
+                    label = { TerminalChipLabel(s.logResetFilter) }
                 )
             }
         }

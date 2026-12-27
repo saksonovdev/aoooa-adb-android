@@ -148,7 +148,7 @@ fun AoooaAdbApp(
                                 Prefs.hasAgreedDisclaimer = true
                                 showDisclaimer = false
                             }) {
-                                Text(s.disclaimerAgree)
+                                Text(s.disclaimerAgree, textAlign = TextAlign.Center)
                             }
                         },
                         dismissButton = {

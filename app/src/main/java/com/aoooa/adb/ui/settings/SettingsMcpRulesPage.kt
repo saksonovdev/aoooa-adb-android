@@ -15,8 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aoooa.adb.mcp.McpRule
 import com.aoooa.adb.mcp.McpRuleEngine
 import com.aoooa.adb.mcp.McpRuleType
@@ -77,7 +77,7 @@ internal fun SettingsMcpRulesPage(
                                 selectedIds.addAll(rules.map { it.id })
                             }
                         }) {
-                            Text(if (selectedIds.size == rules.size) s.mcpRuleDeselectAll else s.mcpRuleSelectAll, fontSize = 13.sp)
+                            Text(if (selectedIds.size == rules.size) s.mcpRuleDeselectAll else s.mcpRuleSelectAll, textAlign = TextAlign.Center)
                         }
                     } else {
                         if (rules.isNotEmpty()) {
@@ -115,7 +115,7 @@ internal fun SettingsMcpRulesPage(
                         ) {
                             Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("${s.mcpRuleBatchDelete} (${selectedIds.size})")
+                            Text("${s.mcpRuleBatchDelete} (${selectedIds.size})", textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -282,12 +282,12 @@ internal fun SettingsMcpRulesPage(
                         FilterChip(
                             selected = ruleType == McpRuleType.VERB,
                             onClick = { ruleType = McpRuleType.VERB },
-                            label = { Text(s.mcpRuleTypeVerb, fontSize = 12.sp) }
+                            label = { Text(s.mcpRuleTypeVerb, textAlign = TextAlign.Center) }
                         )
                         FilterChip(
                             selected = ruleType == McpRuleType.EXACT,
                             onClick = { ruleType = McpRuleType.EXACT },
-                            label = { Text(s.mcpRuleTypeExact, fontSize = 12.sp) }
+                            label = { Text(s.mcpRuleTypeExact, textAlign = TextAlign.Center) }
                         )
                     }
 
@@ -350,12 +350,12 @@ internal fun SettingsMcpRulesPage(
                         FilterChip(
                             selected = editType == McpRuleType.VERB,
                             onClick = { editType = McpRuleType.VERB },
-                            label = { Text(s.mcpRuleTypeVerb, fontSize = 12.sp) }
+                            label = { Text(s.mcpRuleTypeVerb, textAlign = TextAlign.Center) }
                         )
                         FilterChip(
                             selected = editType == McpRuleType.EXACT,
                             onClick = { editType = McpRuleType.EXACT },
-                            label = { Text(s.mcpRuleTypeExact, fontSize = 12.sp) }
+                            label = { Text(s.mcpRuleTypeExact, textAlign = TextAlign.Center) }
                         )
                     }
 
