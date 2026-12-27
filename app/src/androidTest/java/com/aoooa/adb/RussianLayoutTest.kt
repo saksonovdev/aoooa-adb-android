@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,12 +15,16 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.ui.CommandsScreen
+import com.aoooa.adb.ui.PairOtherDeviceDialog
 import com.aoooa.adb.ui.SettingsAboutPage
+import com.aoooa.adb.ui.UpdateDownloadDialog
 import com.aoooa.adb.ui.WirelessDebugContent
 import com.aoooa.adb.ui.app.AppManagerScreen
 import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.settings.SettingsGeneralPage
 import com.aoooa.adb.ui.settings.SettingsPreferencesPage
 import com.aoooa.adb.ui.theme.ThemeMode
+import com.aoooa.adb.util.UpdateDownloadState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -109,5 +114,60 @@ class RussianLayoutTest {
         compose.onNodeWithContentDescription(ru.fileActionInstall).performClick()
         compose.onNodeWithContentDescription(ru.appSwitchMode).assertIsDisplayed().performClick()
         compose.onNodeWithText(ru.appInstallSwitchToFileHint).assertIsDisplayed()
+    }
+
+    @Test fun manualPairingCodeIsReachable() {
+        compose.setContent { MaterialTheme { PairOtherDeviceDialog(ru) {} } }
+        assertEquals(1, visibleLabel(ru.pairingSmartTab).lineCount)
+        compose.onNodeWithText(ru.pairingManualTab).performClick()
+        assertEquals(1, visibleLabel(ru.pairingCodeLabel).lineCount)
+        compose.onAllNodes(hasSetTextAction()).onLast().performScrollTo()
+            .assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test fun updateNotificationOptionsKeepWholeLabels() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.widthIn(max = 360.dp)) { SettingsGeneralPage(ru, {}, {}) }
+            }
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(ru.pauseUpdatePermanent))
+        for (label in listOf(ru.pauseUpdateNormal, ru.pauseUpdate7Days, ru.pauseUpdate14Days, ru.pauseUpdatePermanent)) {
+            assertEquals(label, 1, visibleLabel(label).lineCount)
+        }
+    }
+
+    @Test fun failedDownloadOnlyWarnsAboutCorruptionForHashMismatch() {
+        val mismatch = mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme {
+                UpdateDownloadDialog(ru, UpdateDownloadState.Failed("", mismatch.value), {}, {}, {})
+            }
+        }
+        compose.onNodeWithText(ru.updateDownloadFailedMessage).assertIsDisplayed()
+        compose.onNodeWithText(ru.updateVerifyFailedMessage).assertDoesNotExist()
+        compose.runOnIdle { mismatch.value = true }
+        compose.onNodeWithText(ru.updateVerifyFailedMessage).assertIsDisplayed()
+        compose.onNodeWithText(ru.updateDownloadFailedMessage).assertDoesNotExist()
+    }
+
+    @Test fun emptySearchDoesNotSuggestAddingACommand() {
+        compose.setContent { MaterialTheme { CommandsScreen(ru, "ru") } }
+        compose.onNodeWithContentDescription(ru.cmdManage).performClick()
+        compose.onNodeWithText(ru.searchCommands).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("no-match-6598aaac")
+        compose.onNodeWithText(ru.cmdNoMatches).assertIsDisplayed()
+        compose.onNodeWithText(ru.cmdNoCommands).assertDoesNotExist()
+    }
+
+    @Test fun longCommandLeavesCategorySelectable() {
+        compose.setContent { MaterialTheme { CommandsScreen(ru, "ru") } }
+        compose.onNodeWithContentDescription(ru.cmdManage).performClick()
+        compose.onNodeWithText(ru.cmdAddTitle).performClick()
+        compose.onNode(hasSetTextAction() and hasText(ru.cmdContentLabel))
+            .performTextReplacement("echo example\n".repeat(20))
+        visibleLabel(ru.cmdCategoryNameLabel)
+        val category = compose.onNode(hasText(ru.catFramework) and hasAnyAncestor(isDialog()))
+        category.performScrollTo().assertIsDisplayed().performClick().assertIsSelected()
     }
 }
