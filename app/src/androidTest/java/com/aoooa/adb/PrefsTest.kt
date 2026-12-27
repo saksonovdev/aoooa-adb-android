@@ -80,13 +80,44 @@ class PrefsTest {
     }
 
     @Test
+    fun customCommandEditsPreserveIndependentNamesAfterReload() {
+        val original = CommandItem("custom", "列出软件包", "List packages", "pm list package",
+            category = "custom", isBuiltin = false, nameRu = "Список пакетов")
+        for (lang in listOf("ru", "en", "zh")) {
+            val updated = original.edited(lang, original.displayName(lang), "pm list packages", "system")
+            Prefs.saveCommands(listOf(updated))
+            assertEquals(original.copy(command = "pm list packages", category = "system"), Prefs.loadCommands().single())
+        }
+        Prefs.saveCommands(listOf(original.edited("ru", "Пакеты", "pm list packages", "custom")))
+        assertEquals(original.copy(nameRu = "Пакеты", command = "pm list packages"), Prefs.loadCommands().single())
+    }
+
+    @Test
+    fun chineseOnlyLegacyEditTakesPrecedenceOverCatalogEnglish() {
+        val legacy = org.json.JSONObject().apply {
+            put("id", "cmd_battery")
+            put("isBuiltin", true)
+            put("command", "reboot")
+            put("nameZh", "重启")
+            put("nameEn", "Dump battery health & status")
+        }
+        ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("aoooa_adb_prefs", Context.MODE_PRIVATE)
+            .edit().putString("custom_commands_json", org.json.JSONArray().put(legacy).toString()).apply()
+        val loaded = Prefs.loadCommands().single()
+        assertEquals("重启", loaded.displayName("ru"))
+        Prefs.saveCommands(listOf(loaded))
+        assertEquals("重启", Prefs.loadCommands().single().displayName("ru"))
+    }
+
+    @Test
     fun russianLabelsForLegacyPresetsDoNotMislabelEditedCommands() {
         val original = Prefs.getDefaultCommands().first { it.id == "cmd_battery" }
         val legacy = original.copy(nameRu = "")
         Prefs.saveCommands(listOf(legacy))
         assertEquals(original.nameRu, Prefs.loadCommands().single().displayName("ru"))
         Prefs.saveCommands(listOf(legacy.copy(command = "id")))
-        assertEquals(original.nameEn, Prefs.loadCommands().single().displayName("ru"))
+        assertEquals("id", Prefs.loadCommands().single().displayName("ru"))
         val edited = original.copy(nameEn = "Identity", command = "id")
         Prefs.saveCommands(listOf(edited))
         assertEquals("Identity", Prefs.loadCommands().single().displayName("ru"))

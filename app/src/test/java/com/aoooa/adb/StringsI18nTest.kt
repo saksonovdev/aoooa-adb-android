@@ -75,6 +75,7 @@ class StringsI18nTest {
         assertEquals("Reboot", reboot.displayName("ru"))
         assertEquals("Reboot", reboot.displayName("zh"))
         assertEquals("重启", battery.edited("zh", "重启", "reboot", "power").displayName("ru"))
+        assertEquals("reboot", battery.edited("en", battery.nameEn, "reboot", "power").displayName("ru"))
         assertEquals(battery.copy(category = "custom"),
             battery.edited("en", battery.nameEn, battery.command, "custom"))
     }

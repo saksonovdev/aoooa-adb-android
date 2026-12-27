@@ -19,16 +19,18 @@ data class CommandItem(
     }
 
     fun edited(lang: String, name: String, command: String, category: String): CommandItem {
-        // A different command cannot safely inherit translations of the old action.
-        if (command != this.command) {
-            return copy(nameZh = name, nameEn = name, nameRu = if (lang == "ru") name else "",
+        // Only built-in commands inherit translations from the preset catalog.
+        if (isBuiltin && command != this.command) {
+            val title = if (name == displayName(lang)) command else name
+            return copy(nameZh = title, nameEn = title, nameRu = if (lang == "ru") title else "",
                 command = command, category = category)
         }
-        if (name == displayName(lang)) return copy(category = category)
+        val updated = copy(command = command, category = category)
+        if (name == displayName(lang)) return updated
         return when (lang) {
-            "zh" -> copy(nameZh = name, category = category)
-            "ru" -> copy(nameRu = name, category = category)
-            else -> copy(nameEn = name, category = category)
+            "zh" -> updated.copy(nameZh = name)
+            "ru" -> updated.copy(nameRu = name)
+            else -> updated.copy(nameEn = name)
         }
     }
 }

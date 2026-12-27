@@ -193,20 +193,28 @@ object Prefs {
                 }
 
                 val preset = if (obj.optBoolean("isBuiltin")) defaults[id] else null
+                val nameZh = obj.optString("nameZh", "")
+                val nameEn = obj.optString("nameEn", "")
                 val savedRu = obj.optString("nameRu", "")
                 val nameRu = when {
                     preset == null -> savedRu
-                    // A backup may already contain the old catalog title for an edited command.
-                    preset.command != cmd && savedRu == preset.nameRu -> ""
+                    // Legacy editors changed only the active language. Never describe
+                    // a different command using an untouched catalog translation.
+                    preset.command != cmd -> when {
+                        savedRu.isNotBlank() && savedRu != preset.nameRu -> savedRu
+                        nameEn.isNotBlank() && nameEn != preset.nameEn -> nameEn
+                        nameZh.isNotBlank() && nameZh != preset.nameZh -> nameZh
+                        else -> cmd
+                    }
                     savedRu.isNotBlank() -> savedRu
-                    preset.command == cmd && preset.nameEn == obj.optString("nameEn") -> preset.nameRu
+                    preset.nameEn == nameEn -> preset.nameRu
                     else -> ""
                 }
                 list.add(
                     com.aoooa.adb.model.CommandItem(
                         id = if (id.isNotBlank()) id else java.util.UUID.randomUUID().toString(),
-                        nameZh = obj.optString("nameZh", ""),
-                        nameEn = obj.optString("nameEn", ""),
+                        nameZh = nameZh,
+                        nameEn = nameEn,
                         nameRu = nameRu,
                         command = cmd,
                         category = obj.optString("category", "custom"),
