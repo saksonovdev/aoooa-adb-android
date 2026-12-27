@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.aoooa.adb.mcp.McpRule
 import com.aoooa.adb.mcp.McpRuleEngine
 import com.aoooa.adb.mcp.McpRuleType
+import com.aoooa.adb.ui.AdaptiveActionDialog
+import com.aoooa.adb.ui.AdaptiveTopBar
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
@@ -47,7 +49,7 @@ internal fun SettingsMcpRulesPage(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            AdaptiveTopBar(
                 title = {
                     Text(
                         text = if (isBatchMode) "${s.delete} (${selectedIds.size})" else s.mcpRulesPageTitle,
@@ -69,7 +71,7 @@ internal fun SettingsMcpRulesPage(
                 },
                 actions = {
                     if (isBatchMode) {
-                        TextButton(onClick = {
+                        IconButton(onClick = {
                             if (selectedIds.size == rules.size) {
                                 selectedIds.clear()
                             } else {
@@ -77,7 +79,11 @@ internal fun SettingsMcpRulesPage(
                                 selectedIds.addAll(rules.map { it.id })
                             }
                         }) {
-                            Text(if (selectedIds.size == rules.size) s.mcpRuleDeselectAll else s.mcpRuleSelectAll, textAlign = TextAlign.Center)
+                            val allSelected = selectedIds.size == rules.size
+                            Icon(
+                                if (allSelected) Icons.Filled.Deselect else Icons.Filled.SelectAll,
+                                contentDescription = if (allSelected) s.mcpRuleDeselectAll else s.mcpRuleSelectAll
+                            )
                         }
                     } else {
                         if (rules.isNotEmpty()) {
@@ -241,7 +247,7 @@ internal fun SettingsMcpRulesPage(
 
     // 批量删除二次确认弹窗
     if (showBatchDeleteConfirm) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showBatchDeleteConfirm = false },
             title = { Text(s.mcpRuleDeleteConfirmTitle) },
             text = { Text(String.format(s.mcpRuleDeleteConfirmMsg, selectedIds.size)) },

@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +46,9 @@ import com.aoooa.adb.files.FilePermissions
 import com.aoooa.adb.files.RemoteEntry
 import com.aoooa.adb.files.RemoteFiles
 import com.aoooa.adb.adb.shell
+import com.aoooa.adb.ui.AdaptiveActionDialog
 import com.aoooa.adb.ui.CommandResultDialog
+import com.aoooa.adb.ui.ScrollableDialogText
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.emptyFilePreview
@@ -99,8 +102,50 @@ private fun getFileVisuals(entry: RemoteEntry): Pair<ImageVector, Color> {
 
 private data class FilePropertyDetails(val entry: RemoteEntry, val raw: String, val permissions: FilePermissions?)
 
-/** 文件管理界面：支持目录浏览、搜索、文本与图片预览、脚本执行、属性与传输。 */
+// Short screens need the controls to scroll out of the way with the entries.
 @OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun DirectoryList(
+    s: Strings,
+    entries: List<RemoteEntry>,
+    state: LazyListState,
+    busy: Boolean,
+    onOpen: (RemoteEntry) -> Unit,
+    onMore: (RemoteEntry) -> Unit,
+    modifier: Modifier = Modifier,
+    controls: @Composable () -> Unit
+) {
+    LazyColumn(modifier.fillMaxSize(), state = state) {
+        item { controls() }
+        items(entries, key = { it.path }) { entry ->
+            val (icon, tint) = getFileVisuals(entry)
+            ListItem(
+                headlineContent = { Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                supportingContent = {
+                    Text(
+                        if (entry.isDirectory) s.fileFolder
+                        else "${formatFileSize(entry.size)}  ·  ${DateFormat.getDateTimeInstance().format(Date(entry.modified * 1000))}"
+                    )
+                },
+                leadingContent = { Icon(icon, contentDescription = null, tint = tint) },
+                trailingContent = {
+                    IconButton(onClick = { onMore(entry) }, enabled = !busy) {
+                        Icon(Icons.Filled.MoreVert, s.fileMore)
+                    }
+                },
+                modifier = Modifier.combinedClickable(
+                    enabled = !busy,
+                    onClick = { onOpen(entry) },
+                    onLongClick = { onMore(entry) }
+                )
+            )
+            HorizontalDivider()
+        }
+    }
+}
+
+/** 文件管理界面：支持目录浏览、搜索、文本与图片预览、脚本执行、属性与传输。 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FileManagerScreen(
     s: Strings,
@@ -312,9 +357,18 @@ fun FileManagerScreen(
         }
     }
 
-    Box(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val visible = if (available) entries.filter { it.name.contains(query, ignoreCase = true) } else emptyList()
+    DirectoryList(
+        s = s,
+        entries = visible,
+        state = directoryListState,
+        busy = busy,
+        onOpen = ::onItemClick,
+        onMore = { selected = it },
+        modifier = modifier
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                 OutlinedTextField(
                     value = pathInput,
                     onValueChange = { pathInput = it.filterNot { c -> c == '\n' || c == '\r' } },
@@ -329,15 +383,38 @@ fun FileManagerScreen(
                 IconButton(onClick = { navigate(path) }, enabled = available && !busy) {
                     Icon(Icons.Filled.Refresh, s.refresh)
                 }
+                Box {
+                    IconButton(onClick = { addMenu = true }, enabled = available && !busy) {
+                        Icon(Icons.Filled.Add, s.fileAdd)
+                    }
+                    DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(s.fileUpload) },
+                            onClick = {
+                                addMenu = false
+                                uploadDirectory = path
+                                uploadLauncher.launch(arrayOf("*/*"))
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(s.fileNewFolder) },
+                            onClick = {
+                                addMenu = false
+                                editEntry = null
+                                name = ""
+                                editing = true
+                            }
+                        )
+                    }
+                }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { navigate(RemoteFiles.parent(path)) }, enabled = available && !busy && path != "/") {
                     Icon(Icons.Filled.ArrowUpward, null)
                     Spacer(Modifier.width(4.dp))
                     Text(s.fileParentDir)
                 }
-                Text(String.format(s.fileItemCount, entries.size), style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.weight(1f))
+                Text(String.format(s.fileItemCount, entries.size), Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { navigate("/sdcard") }, enabled = available && !busy) {
                     Text(s.fileStorage)
                 }
@@ -351,18 +428,20 @@ fun FileManagerScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             clipboard?.let { (entry, move) ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         text = (if (move) s.fileMovePrefix else s.fileCopyPrefix) + entry.name,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
-                    TextButton(onClick = { pasteConfirm = true }, enabled = available && !busy) {
-                        Text(s.filePasteHere)
-                    }
-                    IconButton(onClick = { clipboard = null }, enabled = !busy) {
-                        Icon(Icons.Filled.Close, s.cancel)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { pasteConfirm = true }, enabled = available && !busy) {
+                            Text(s.filePasteHere, textAlign = TextAlign.Center)
+                        }
+                        IconButton(onClick = { clipboard = null }, enabled = !busy) {
+                            Icon(Icons.Filled.Close, s.cancel)
+                        }
                     }
                 }
             }
@@ -377,70 +456,15 @@ fun FileManagerScreen(
             }
             if (!available) {
                 Text(s.fileConnectDeviceHint, modifier = Modifier.padding(16.dp))
-            } else {
-                val visible = entries.filter { it.name.contains(query, ignoreCase = true) }
-                if (!busy && visible.isEmpty() && error == null) {
-                    Text(s.fileEmpty, modifier = Modifier.padding(16.dp))
-                }
-                LazyColumn(Modifier.weight(1f), state = directoryListState, contentPadding = PaddingValues(bottom = 90.dp)) {
-                    items(visible, key = { it.path }) { entry ->
-                        val (icon, tint) = getFileVisuals(entry)
-                        ListItem(
-                            headlineContent = { Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                            supportingContent = {
-                                Text(
-                                    if (entry.isDirectory) s.fileFolder
-                                    else "${formatFileSize(entry.size)}  ·  ${DateFormat.getDateTimeInstance().format(Date(entry.modified * 1000))}"
-                                )
-                            },
-                            leadingContent = {
-                                Icon(icon, contentDescription = null, tint = tint)
-                            },
-                            trailingContent = {
-                                IconButton(onClick = { selected = entry }, enabled = !busy) {
-                                    Icon(Icons.Filled.MoreVert, s.fileMore)
-                                }
-                            },
-                            modifier = Modifier.combinedClickable(
-                                enabled = !busy,
-                                onClick = { onItemClick(entry) },
-                                onLongClick = { selected = entry }
-                            )
-                        )
-                        HorizontalDivider()
-                    }
-                }
-            }
-        }
-        Box(Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
-            FloatingActionButton(onClick = { if (available && !busy) addMenu = true }) {
-                Icon(Icons.Filled.Add, s.fileAdd)
-            }
-            DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
-                DropdownMenuItem(
-                    text = { Text(s.fileUpload) },
-                    onClick = {
-                        addMenu = false
-                        uploadDirectory = path
-                        uploadLauncher.launch(arrayOf("*/*"))
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(s.fileNewFolder) },
-                    onClick = {
-                        addMenu = false
-                        editEntry = null
-                        name = ""
-                        editing = true
-                    }
-                )
+            } else if (!busy && visible.isEmpty() && error == null) {
+                Text(s.fileEmpty, modifier = Modifier.padding(16.dp))
             }
         }
     }
 
     selected?.let { entry ->
         val ext = entry.name.substringAfterLast('.', "").lowercase()
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { selected = null },
             title = { Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             text = {
@@ -536,7 +560,7 @@ fun FileManagerScreen(
     }
 
     if (editing) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { editing = false },
             title = { Text(if (editEntry == null) s.fileNewFolder else s.rename) },
             text = {
@@ -573,11 +597,11 @@ fun FileManagerScreen(
     }
 
     deleteEntry?.let { entry ->
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { deleteEntry = null },
             title = { Text(s.fileDeleteConfirmTitle) },
             text = {
-                Text(entry.path + "\n\n" + if (entry.isDirectory) s.fileDeleteDirMsg else s.fileDeleteFileMsg)
+                ScrollableDialogText(entry.path + "\n\n" + if (entry.isDirectory) s.fileDeleteDirMsg else s.fileDeleteFileMsg)
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -598,7 +622,7 @@ fun FileManagerScreen(
 
     // 安装未知应用风险提示弹窗
     installApkEntry?.let { entry ->
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { installApkEntry = null },
             title = { Text(s.fileInstallRiskTitle) },
             text = {
@@ -634,7 +658,7 @@ fun FileManagerScreen(
 
     // 运行脚本安全风险提示弹窗
     runScriptEntry?.let { entry ->
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { runScriptEntry = null },
             title = { Text(s.fileRunScriptRiskTitle) },
             text = {
@@ -705,11 +729,11 @@ fun FileManagerScreen(
 
     if (pasteConfirm) {
         clipboard?.let { (entry, move) ->
-            AlertDialog(
+            AdaptiveActionDialog(
                 onDismissRequest = { pasteConfirm = false },
                 title = { Text(if (move) s.fileActionMove else s.copy) },
                 text = {
-                    Text("${entry.path}\n→ $path\n\n" + s.filePasteConfirmMsg)
+                    ScrollableDialogText("${entry.path}\n→ $path\n\n" + s.filePasteConfirmMsg)
                 },
                 confirmButton = {
                     TextButton(onClick = {

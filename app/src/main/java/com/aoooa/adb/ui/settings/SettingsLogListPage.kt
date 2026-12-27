@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SettingsLogListPage(store: DiagnosticLogStore, d: DiagnosticsStrings, onBack: () -> Unit, onExport: (List<File>, Boolean) -> Unit) {
     val ctx = LocalContext.current
@@ -53,7 +54,7 @@ internal fun SettingsLogListPage(store: DiagnosticLogStore, d: DiagnosticsString
             Text(d.list, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Box { IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, d.edit) }; DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { DropdownMenuItem(text = { Text(d.edit) }, onClick = { editing = true; menu = false }) } }
         }
-        if (editing) Row {
+        if (editing) FlowRow(Modifier.fillMaxWidth()) {
             TextButton(onClick = { selected = VisibleSelection.toggle(files, selected) }) { Text(d.selectAll) }
             TextButton(enabled = selected.isNotEmpty(), onClick = { onExport(files.filter { it in selected }, true) }) { Text(d.export) }
             TextButton(enabled = selected.isNotEmpty(), onClick = { confirm = true }) { Text(d.delete) }

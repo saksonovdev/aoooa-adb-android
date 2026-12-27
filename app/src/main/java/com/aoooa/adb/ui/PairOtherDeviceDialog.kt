@@ -162,7 +162,7 @@ fun PairOtherDeviceDialog(
         }
     }
 
-    AlertDialog(
+    AdaptiveActionDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(s.pairingOther)

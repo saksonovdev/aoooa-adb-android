@@ -84,13 +84,14 @@ internal fun HomeScreen(
     val connected by AdbManager.connected
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
+        AdaptiveTopBar(
             title = {
-                Text(when (debugMode) {
+                val mode = when (debugMode) {
                     DebugMode.WIRED -> s.wiredDebug
                     DebugMode.WIRELESS -> s.wirelessDebug
                     DebugMode.FASTBOOT -> s.fastbootDebug
-                })
+                }
+                StatusTitle(mode, if (connected) s.statusConnected else s.statusDisconnected, connected)
             },
             navigationIcon = {
                 IconButton(onClick = { menuExpanded = true }) {
@@ -113,12 +114,6 @@ internal fun HomeScreen(
                         leadingIcon = { Icon(Icons.Filled.FlashOn, null) },
                     )
                 }
-            },
-            actions = {
-                Text(if (connected) s.statusConnected else s.statusDisconnected,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(12.dp))
             },
         )
 

@@ -405,8 +405,8 @@ fun ToolsScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(s.tabTools) },
+        AdaptiveTopBar(
+            title = { StatusTitle(s.tabTools, if (connected) s.statusConnected else s.statusDisconnected, connected) },
             navigationIcon = {
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(Icons.Filled.Menu, contentDescription = s.tabTools)
@@ -429,14 +429,6 @@ fun ToolsScreen(
                         leadingIcon = { Icon(Icons.Filled.Code, null) }
                     )
                 }
-            },
-            actions = {
-                Text(
-                    text = if (connected) s.statusConnected else s.statusDisconnected,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.width(12.dp))
             }
         )
 
@@ -978,11 +970,11 @@ fun ToolsScreen(
 
     // 弹窗 A：ADB 文件推送 (Push)
     if (showPushDialog) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showPushDialog = false },
             title = { Text(s.pushTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = pushTargetDir,
                         onValueChange = { pushTargetDir = it },
@@ -1023,11 +1015,11 @@ fun ToolsScreen(
 
     // 弹窗 C：Fastboot 镜像刷写 (Flash)
     if (showFlashDialog) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showFlashDialog = false },
             title = { Text(s.flashTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = flashPartition,
                         onValueChange = { flashPartition = it },

@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -42,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.documentfile.provider.DocumentFile
 import com.aoooa.adb.AdbManager
 import com.aoooa.adb.Prefs
@@ -52,6 +50,8 @@ import com.aoooa.adb.adb.shell
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
+import com.aoooa.adb.ui.AdaptiveActionDialog
+import com.aoooa.adb.ui.AppListDialog
 import com.aoooa.adb.ui.ScrollableDialogText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -360,13 +360,7 @@ fun AppManagerScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // 主界面内容（带高斯模糊响应）
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (isProgressModalVisible) Modifier.blur(16.dp) else Modifier)
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
+        val controls: @Composable ColumnScope.() -> Unit = {
             // 1. 顶部搜索框 + 右上角三条杠筛选菜单
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -516,85 +510,57 @@ fun AppManagerScreen(
                         AppFilter.USER -> s.appFilterUser
                         AppFilter.SYSTEM -> s.appFilterSystem
                     } + " (${filteredList.size})",
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 IconButton(
                     onClick = {
                         coroutineScope.launch { refreshApps(true) }
-                    },
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(Icons.Filled.Refresh, contentDescription = s.refresh, modifier = Modifier.size(16.dp))
-                }
-            }
-
-            Spacer(Modifier.height(4.dp))
-
-            // 3. 应用列表视窗
-            if (isLoading && appList.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(36.dp))
-                }
-            } else if (!connected) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(s.terminalNotConnected, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else if (filteredList.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                        Text(I18n.current.appNoMatchingApp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
-                ) {
-                    items(filteredList, key = { it.packageName }) { app ->
-                        AppListItem(
-                            context = context,
-                            app = app,
-                            s = s,
-                            onClick = {
-                                selectedApp = app
-                                showActionDialog = true
-                            }
-                        )
                     }
+                ) {
+                    Icon(Icons.Filled.Refresh, contentDescription = s.refresh)
+                }
+                FilledIconButton(onClick = { showLocalAppPickerDialog = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = s.fileActionInstall)
                 }
             }
         }
 
-        // 4. 右下角圆圈加号悬浮安装按钮 (FAB)：默认弹本机应用选择
-        FloatingActionButton(
-            onClick = { showLocalAppPickerDialog = true },
-            shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(20.dp)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize()
                 .then(if (isProgressModalVisible) Modifier.blur(16.dp) else Modifier)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(Icons.Filled.Add, contentDescription = s.fileActionInstall)
+            item { Column(content = controls) }
+            when {
+                isLoading && appList.isEmpty() -> item {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(36.dp))
+                    }
+                }
+                !connected || filteredList.isEmpty() -> item {
+                    Text(
+                        if (!connected) s.terminalNotConnected else s.appNoMatchingApp,
+                        Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                else -> items(filteredList, key = { it.packageName }) { app ->
+                    AppListItem(
+                        context = context,
+                        app = app,
+                        s = s,
+                        onClick = {
+                            selectedApp = app
+                            showActionDialog = true
+                        }
+                    )
+                }
+            }
         }
 
         // 5. 居中全屏毛玻璃百分比进度弹窗 (模糊遮罩)
@@ -647,12 +613,9 @@ fun AppManagerScreen(
 
     // 弹窗 1：【选择要安装的本机应用】（右上角带切换图标）
     if (showLocalAppPickerDialog) {
-        Dialog(onDismissRequest = { showLocalAppPickerDialog = false }) {
+        AppListDialog(onDismissRequest = { showLocalAppPickerDialog = false }) { dialogModifier ->
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.82f)
-                    .padding(8.dp),
+                modifier = dialogModifier,
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
@@ -872,7 +835,7 @@ fun AppManagerScreen(
     if (showActionDialog && selectedApp != null) {
         val app = selectedApp!!
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showActionDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -887,7 +850,7 @@ fun AppManagerScreen(
             text = {
                 if (app.isUninstalled) {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(s.appUninstalledRestoreHint, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1136,11 +1099,11 @@ fun AppManagerScreen(
 
     // 弹窗 7：首次导出目录配置引导
     if (showExportGuideDialog) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showExportGuideDialog = false },
             title = { Text(s.appDownloadDirGuideTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.appDownloadDirGuideMsg, style = MaterialTheme.typography.bodyMedium)
 
                     Card(

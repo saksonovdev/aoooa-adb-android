@@ -36,7 +36,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -637,7 +636,10 @@ private fun ColumnScope.TerminalMainViewport(
             // 日志列表
             if (filteredLogs.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.padding(end = 72.dp).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
                             text = if (isCapturing) s.logEmptyCapturing else s.logEmptyIdle,
                             color = Color(0xFF64748B),
@@ -822,7 +824,7 @@ private fun TerminalLogFilterBar(
 /**
  * 设置页分支视图：TerminalTopBar
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TerminalTopBar(
     s: Strings,
@@ -841,7 +843,7 @@ private fun TerminalTopBar(
     onExtraKeyClick: (String) -> Unit,
 ) {
     val hasActions = terminalMode == TerminalMode.SHELL || terminalMode == TerminalMode.LOG
-    TopAppBar(
+    AdaptiveTopBar(
         navigationIcon = {
             Box {
                 IconButton(onClick = { onMenuExpandedChange(true) }) {
@@ -1078,25 +1080,7 @@ private fun TerminalTopBar(
                 else -> if (connected) deviceName.ifBlank { s.statusConnected } else s.statusDisconnected
             }
             val active = connected || (isCapturing && terminalMode == TerminalMode.LOG)
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(end = if (hasActions) 4.dp else 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    modeLabel,
-                    modifier = Modifier.padding(end = 8.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    statusText,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            StatusTitle(modeLabel, statusText, active, hasActions)
         },
         actions = {
             if (terminalMode == TerminalMode.LOG) {

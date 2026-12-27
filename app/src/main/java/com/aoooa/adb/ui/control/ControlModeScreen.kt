@@ -572,7 +572,7 @@ private fun ControlSetupPane(
             enabled = canStart && !preparing,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .heightIn(min = 48.dp)
         ) {
             // 按钮内容区用 Row+spacedBy 排布，避免 Spacer 命名参数在 CI 上编译翻车
             if (preparing) {
@@ -585,7 +585,7 @@ private fun ControlSetupPane(
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary
                     )
-                    Text(s.controlConnecting)
+                    Text(s.controlConnecting, textAlign = TextAlign.Center)
                 }
             } else {
                 Row(
@@ -597,7 +597,7 @@ private fun ControlSetupPane(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Text(s.controlConnectBtn)
+                    Text(s.controlConnectBtn, textAlign = TextAlign.Center)
                 }
             }
         }

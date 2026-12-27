@@ -139,7 +139,7 @@ fun AoooaAdbApp(
                 SplashScreen(s = s)
             } else {
                 if (showDisclaimer) {
-                    AlertDialog(
+                    AdaptiveActionDialog(
                         onDismissRequest = {},
                         title = { Text(s.disclaimerTitle) },
                         text = { ScrollableDialogText(s.disclaimerContent) },
@@ -395,41 +395,7 @@ fun MainScreen(
         controlConfig?.displayMode == ControlDisplayMode.FULL_COMPAT
 
     Box(modifier = Modifier.fillMaxSize()) {
-    Scaffold(
-        bottomBar = {
-            if (!fullscreenControl) {
-                val configuration = LocalConfiguration.current
-                val compactLabels = configuration.screenWidthDp / configuration.fontScale < 320
-                val labelSize = if (compactLabels) 10.sp else MaterialTheme.typography.labelMedium.fontSize
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = currentTab == MainTab.HOME,
-                        onClick = { currentTab = MainTab.HOME },
-                        icon = { Icon(Icons.Filled.Home, contentDescription = s.tabHome) },
-                        label = { Text(s.tabHome, fontSize = labelSize) }
-                    )
-                    NavigationBarItem(
-                        selected = currentTab == MainTab.TERMINAL,
-                        onClick = { currentTab = MainTab.TERMINAL },
-                        icon = { Icon(Icons.Filled.Terminal, contentDescription = s.tabTerminal) },
-                        label = { Text(s.tabTerminal, fontSize = labelSize) }
-                    )
-                    NavigationBarItem(
-                        selected = currentTab == MainTab.COMMANDS,
-                        onClick = { currentTab = MainTab.COMMANDS },
-                        icon = { Icon(Icons.Filled.Build, contentDescription = s.tabTools) },
-                        label = { Text(s.tabTools, fontSize = labelSize) }
-                    )
-                    NavigationBarItem(
-                        selected = currentTab == MainTab.SETTINGS,
-                        onClick = { currentTab = MainTab.SETTINGS },
-                        icon = { Icon(Icons.Filled.Settings, contentDescription = s.tabSettings) },
-                        label = { Text(s.tabSettings, fontSize = labelSize) }
-                    )
-                }
-            }
-        }
-    ) { padding ->
+    MainNavigation(s, currentTab, fullscreenControl, onSelect = { currentTab = it }) { padding ->
         val screenModifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (currentTab) {
             MainTab.HOME -> HomeScreen(
@@ -488,6 +454,59 @@ fun MainScreen(
     if (fullscreenControl) {
         ControlFullscreenSession(s = s, modifier = Modifier.fillMaxSize())
     }
+    }
+}
+
+@Composable
+private fun MainNavigation(
+    s: com.aoooa.adb.ui.i18n.Strings,
+    current: MainTab,
+    fullscreen: Boolean,
+    onSelect: (MainTab) -> Unit,
+    content: @Composable (PaddingValues) -> Unit
+) {
+    val config = LocalConfiguration.current
+    val rail = config.screenWidthDp >= 600 && config.screenHeightDp < 480
+    val tabs = listOf(
+        Triple(MainTab.HOME, Icons.Filled.Home, s.tabHome),
+        Triple(MainTab.TERMINAL, Icons.Filled.Terminal, s.tabTerminal),
+        Triple(MainTab.COMMANDS, Icons.Filled.Build, s.tabTools),
+        Triple(MainTab.SETTINGS, Icons.Filled.Settings, s.tabSettings)
+    )
+    Row(Modifier.fillMaxSize()) {
+        if (rail && !fullscreen) {
+            NavigationRail(Modifier.width(88.dp * config.fontScale.coerceIn(1f, 1.8f))) {
+                tabs.forEach { (tab, icon, label) ->
+                    NavigationRailItem(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        selected = current == tab,
+                        onClick = { onSelect(tab) },
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label, textAlign = TextAlign.Center) }
+                    )
+                }
+            }
+        }
+        Scaffold(
+            modifier = Modifier.weight(1f),
+            bottomBar = {
+                if (!rail && !fullscreen) {
+                    val compact = config.screenWidthDp / config.fontScale < 320
+                    val size = if (compact) 10.sp else MaterialTheme.typography.labelMedium.fontSize
+                    NavigationBar {
+                        tabs.forEach { (tab, icon, label) ->
+                            NavigationBarItem(
+                                selected = current == tab,
+                                onClick = { onSelect(tab) },
+                                icon = { Icon(icon, contentDescription = label) },
+                                label = { Text(label, fontSize = size, textAlign = TextAlign.Center) }
+                            )
+                        }
+                    }
+                }
+            },
+            content = content
+        )
     }
 }
 

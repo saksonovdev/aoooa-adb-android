@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.AdaptiveActionDialog
 import com.aoooa.adb.ui.ScrollableDialogText
 import com.aoooa.adb.ui.i18n.proxy
 import com.aoooa.adb.adb.AdbServerProxy
@@ -49,7 +50,7 @@ internal fun SettingsAdbProxyPage(s: Strings, onBack: () -> Unit) {
         }
     }
     if (showLanWarning) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showLanWarning = false },
             title = { Text(p.warningTitle) },
             text = { ScrollableDialogText(p.warningMessage) },

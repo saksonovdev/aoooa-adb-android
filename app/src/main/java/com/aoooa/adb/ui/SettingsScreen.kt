@@ -341,11 +341,11 @@ internal fun SettingsScreen(
         var bVal by remember { mutableFloatStateOf(Color(primaryColorLong).blue * 255f) }
         val previewColor = Color(rVal.toInt(), gVal.toInt(), bVal.toInt())
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showCustomColorDialog = false },
             title = { Text(s.colorCustomDialogTitle) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -419,7 +419,7 @@ internal fun SettingsScreen(
 
     // 恢复出厂设置二次确认弹窗
     if (showResetConfirm) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showResetConfirm = false },
             title = { Text(s.cmdRestoreDefault) },
             text = { Text(s.cmdRestoreDefaultConfirm) },
@@ -445,7 +445,7 @@ internal fun SettingsScreen(
 
     // 清除应用全部数据高危二次确认弹窗（红色警告）
     if (showClearAllDataConfirm) {
-        StackedActionDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showClearAllDataConfirm = false },
             title = { Text(s.storageClearAllDataBtn, color = MaterialTheme.colorScheme.error) },
             text = { ScrollableDialogText(s.storageClearAllDataWarning) },

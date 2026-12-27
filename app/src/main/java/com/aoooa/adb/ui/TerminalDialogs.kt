@@ -788,17 +788,14 @@ fun AppPickerDialog(
         else appList.filter { it.packageName.contains(searchKey, ignoreCase = true) || it.label.contains(searchKey, ignoreCase = true) }
     }
 
-    Dialog(
+    AppListDialog(
         onDismissRequest = {
             LogManager.saveSettings()
             onDismiss()
         }
-    ) {
+    ) { dialogModifier ->
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.8f)
-                .padding(12.dp),
+            modifier = dialogModifier,
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {

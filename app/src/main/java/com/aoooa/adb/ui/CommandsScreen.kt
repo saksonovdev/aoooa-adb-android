@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aoooa.adb.AdbManager
@@ -434,7 +435,7 @@ fun CommandsScreen(
         var newCmd by remember { mutableStateOf("") }
         var newCat by remember { mutableStateOf("custom") }
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showAddDialog = false },
             title = { Text(s.cmdAddTitle) },
             text = {
@@ -494,7 +495,7 @@ fun CommandsScreen(
                         }
                     }
                 ) {
-                    Text(s.cmdAddBtn)
+                    Text(s.cmdAddBtn, textAlign = TextAlign.Center)
                 }
             },
             dismissButton = {
@@ -507,7 +508,7 @@ fun CommandsScreen(
     if (showAddCatDialog) {
         var catName by remember { mutableStateOf("") }
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showAddCatDialog = false },
             title = { Text(s.cmdAddCategory) },
             text = {
@@ -546,7 +547,7 @@ fun CommandsScreen(
         var editCmd by remember { mutableStateOf(item.command) }
         var editCat by remember { mutableStateOf(item.category) }
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { editingItem = null },
             title = { Text(s.cmdEditTitle) },
             text = {
@@ -617,7 +618,7 @@ fun CommandsScreen(
 
     // 弹窗 4：单条删除二次确认
     itemPendingDelete?.let { item ->
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { itemPendingDelete = null },
             title = { Text(s.cmdDeleteSingle) },
             text = { Text(s.cmdDeleteSingleConfirm) },
@@ -644,7 +645,7 @@ fun CommandsScreen(
 
     // 弹窗 5：批量删除二次确认
     if (showBatchDeleteConfirm) {
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showBatchDeleteConfirm = false },
             title = { Text(s.cmdDeleteBatch) },
             text = { Text(String.format(s.cmdDeleteBatchConfirm, selectedIds.size)) },
@@ -675,11 +676,11 @@ fun CommandsScreen(
     if (showBatchMoveDialog) {
         var targetCat by remember { mutableStateOf("custom") }
 
-        AlertDialog(
+        AdaptiveActionDialog(
             onDismissRequest = { showBatchMoveDialog = false },
             title = { Text(s.cmdMoveToCategory) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories

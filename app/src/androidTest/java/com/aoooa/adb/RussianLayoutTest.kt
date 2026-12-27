@@ -2,8 +2,11 @@ package com.aoooa.adb
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -16,12 +19,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.adb.proxy.ProxyPreferences
+import com.aoooa.adb.files.RemoteEntry
 import com.aoooa.adb.ui.CommandsScreen
+import com.aoooa.adb.ui.KNOWN_ADB_APPS
 import com.aoooa.adb.ui.PairOtherDeviceDialog
 import com.aoooa.adb.ui.SettingsAboutPage
 import com.aoooa.adb.ui.UpdateDownloadDialog
 import com.aoooa.adb.ui.WirelessDebugContent
 import com.aoooa.adb.ui.app.AppManagerScreen
+import com.aoooa.adb.ui.files.DirectoryList
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.proxy
 import com.aoooa.adb.ui.settings.SettingsAdbProxyPage
@@ -30,6 +36,7 @@ import com.aoooa.adb.ui.settings.SettingsPreferencesPage
 import com.aoooa.adb.ui.settings.SettingsStoragePage
 import com.aoooa.adb.ui.theme.ThemeMode
 import com.aoooa.adb.ui.tools.AdbAuthorizationDialog
+import com.aoooa.adb.ui.tools.AuthorizationCandidates
 import com.aoooa.adb.util.UpdateDownloadState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,13 +129,52 @@ class RussianLayoutTest {
 
     @Test fun authorizationActionsDoNotOverlap() {
         compose.setContent {
-            MaterialTheme { AdbAuthorizationDialog(ru, "ru", false, {}, { _, _ -> }) }
+            MaterialTheme { AdbAuthorizationDialog(ru, "ru", false, onDismiss = {}) { _, _ -> } }
         }
         val grant = compose.onNode(hasText(ru.adbAuthGrantBtn.substringBefore("%d"), substring = true) and hasClickAction())
         val cancel = compose.onNodeWithText(ru.cancel)
         val grantBounds = grant.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val cancelBounds = cancel.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertTrue(grantBounds.bottom < cancelBounds.top)
+        assertTrue(grantBounds.bottom < cancelBounds.top || cancelBounds.right < grantBounds.left)
+    }
+
+    @Test fun authorizationListCanInspectAndDeselectApps() {
+        val apps = KNOWN_ADB_APPS.take(3)
+        val candidates = AuthorizationCandidates(apps.map { it.packageName }.toSet(), apps)
+        compose.setContent {
+            MaterialTheme {
+                AdbAuthorizationDialog(ru, "ru", false, scan = { _, _ -> candidates }, onDismiss = {}) { _, _ -> }
+            }
+        }
+        fun grant(count: Int) = compose.onNodeWithText(ru.adbAuthGrantBtn.format(count))
+        compose.waitUntil(5000) {
+            compose.onAllNodesWithText(ru.adbAuthGrantBtn.format(apps.size)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasText(apps.first().packageName))
+        compose.onNodeWithText(apps.first().packageName).assertIsDisplayed().performClick()
+        grant(apps.size - 1).assertIsDisplayed()
+        list.performScrollToNode(hasText(ru.adbAuthSelectAll))
+        compose.onNodeWithText(ru.adbAuthSelectAll).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText(ru.adbAuthDeselectAll).performScrollTo().assertIsDisplayed().performClick()
+        grant(0).assertIsDisplayed().assertIsNotEnabled()
+    }
+
+    @Test fun shortDirectoryListCanScrollPastControlsAndOpenFirstMenu() {
+        val entry = RemoteEntry("example.txt", "/sdcard/example.txt", "-rw-r--r--", 120, 0)
+        var selected: RemoteEntry? = null
+        compose.setContent {
+            MaterialTheme {
+                DirectoryList(
+                    ru, listOf(entry), rememberLazyListState(), busy = false,
+                    onOpen = {}, onMore = { selected = it }, modifier = Modifier.height(144.dp)
+                ) { Spacer(Modifier.height(220.dp)) }
+            }
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(entry.name))
+        compose.onNodeWithText(entry.name).assertIsDisplayed()
+        compose.onNodeWithContentDescription(ru.fileMore).assertIsDisplayed().performTouchInput { click() }
+        compose.runOnIdle { assertEquals(entry, selected) }
     }
 
     @Test fun wirelessActionsKeepWholeLabelsOnNarrowScreens() {
@@ -154,8 +200,11 @@ class RussianLayoutTest {
     }
 
     @Test fun installerCanSwitchToFilePicker() {
-        compose.setContent { MaterialTheme { AppManagerScreen(ru) } }
-        compose.onNodeWithContentDescription(ru.fileActionInstall).performClick()
+        compose.setContent {
+            MaterialTheme { Box(Modifier.height(144.dp)) { AppManagerScreen(ru) } }
+        }
+        compose.onNodeWithContentDescription(ru.fileActionInstall).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNode(hasText(ru.appSearchHint) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         compose.onNodeWithContentDescription(ru.appSwitchMode).assertIsDisplayed().performClick()
         compose.onNodeWithText(ru.appInstallSwitchToFileHint).assertIsDisplayed()
     }
