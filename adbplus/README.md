@@ -2,43 +2,43 @@
 
 Неофициальный форк [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
 Изменения © 2026 saksonovdev от 28.12.2026: русский перевод, адаптация интерфейса, отдельный пакет, иконка и ручное обновление.
-Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../../LICENSE). Гарантии не предоставляются.
-См. также [уведомления о сторонних компонентах](../../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
+Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../LICENSE). Гарантии не предоставляются.
+См. также [уведомления о сторонних компонентах](../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
 
-Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adb-android](https://github.com/saksonovdev/aoooa-adb-android/tree/adb-plus).
+Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adb-android](https://github.com/saksonovdev/aoooa-adb-android/tree/adbplus).
 Она задаёт название **Aoooa ADB+** под иконкой и идентификатор `com.github.saksonovdev.aoooa.adb`.
 Приложение можно установить рядом с оригинальным `com.aoooa.adb`.
 
 ## Сборка
 
-В ветке `adb-plus` из корня проекта выполните:
+В ветке `adbplus` из корня проекта выполните:
 
 ```sh
-./gradlew -I adb/plus/plus.gradle :app:assembleDebug
+./gradlew -I adbplus/adbplus.gradle :app:assembleDebug
 ```
 
-Универсальный APK для ARM64 и ARM32: `app/build/adb-plus/outputs/apk/debug/*universal.apk`.
+Универсальный APK для ARM64 и ARM32: `app/build/adbplus/outputs/apk/debug/*universal.apk`.
 Для обновления поверх RU Test нужен тот же ключ подписи. Gradle использует локальный отладочный ключ, который не хранится в репозитории.
 
 Обычная команда `./gradlew :app:assembleDebug` сохраняет исходные название, иконку и идентификатор.
 
 ### Иконка
 
-<img src="icon/adb-plus.svg" width="128" height="128" alt="Робот Android с терминалом и шестерёнкой">
+<img src="icon/adbplus.svg" width="128" height="128" alt="Робот Android с терминалом и шестерёнкой">
 
-После правки [SVG](icon/adb-plus.svg) выполните `sh adb/plus/icon/render.sh` из корня проекта.
-Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `plus-res`, поэтому для сборки APK
+После правки [SVG](icon/adbplus.svg) выполните `sh adbplus/icon/render.sh` из корня проекта.
+Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `adbplus-res`, поэтому для сборки APK
 эти инструменты не нужны. В Android 8 и новее форму иконки задаёт лаунчер.
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.
 
 ## Ветки
 
-- `adb-plus` — основная ветка форка. Здесь находятся настройки сборки, атрибуция и изменения интерфейса ADB+.
-- `main` — копия `aoooa101/aoooa-adb-android:main`. [Синхронизация](../../.github/workflows/sync-upstream.yml)
+- `adbplus` — основная ветка форка. Здесь находятся настройки сборки, атрибуция и изменения интерфейса ADB+.
+- `main` — копия `aoooa101/aoooa-adb-android:main`. [Синхронизация](../.github/workflows/sync-upstream.yml)
   запускается ежедневно в 04:17 UTC и вручную через GitHub Actions. При расхождении истории она останавливается.
 - Для PR в оригинальный проект создавайте отдельные ветки от актуального `main`. Изменения ADB+ в них не включайте.
-  Перебазируйте `adb-plus` на актуальный `main` отдельно, проверяя, какие изменения уже приняты в оригинал.
+  Перебазируйте `adbplus` на актуальный `main` отдельно, проверяя, какие изменения уже приняты в оригинал.
 
 ### Настройка клона
 
@@ -62,7 +62,7 @@ git rev-list --left-right --count upstream/main...fork/main
 ```
 
 Ожидаемый результат — `0 0`. Если форк отстаёт, запустите [Sync main with upstream](https://github.com/saksonovdev/aoooa-adb-android/actions/workflows/sync-upstream.yml)
-через **Run workflow** из `adb-plus`, затем повторите проверку. Если в `fork/main` есть собственные коммиты,
+через **Run workflow** из `adbplus`, затем повторите проверку. Если в `fork/main` есть собственные коммиты,
 сначала разберите расхождение через `git log --left-right --oneline upstream/main...fork/main`.
 
 Создайте ветку для одного исправления. Например:
@@ -76,39 +76,39 @@ git push -u fork fix/example
 gh pr create --repo aoooa101/aoooa-adb-android --base main --head saksonovdev:fix/example
 ```
 
-Если исправление уже сделано в `adb-plus`, перенесите в новую ветку только относящиеся к upstream коммиты через `git cherry-pick`.
-Если в одном коммите смешаны изменения, отделите общую часть перед отправкой. Ветки открытых PR обновляйте независимо от `adb-plus`.
+Если исправление уже сделано в `adbplus`, перенесите в новую ветку только относящиеся к upstream коммиты через `git cherry-pick`.
+Если в одном коммите смешаны изменения, отделите общую часть перед отправкой. Ветки открытых PR обновляйте независимо от `adbplus`.
 
 ### Исправления и тестовые сборки
 
-После отправки исправления в upstream включите его и в `adb-plus`. Ждать принятия PR не нужно.
+После отправки исправления в upstream включите его и в `adbplus`. Ждать принятия PR не нужно.
 Проверьте, что при слиянии попадут только нужные изменения:
 
 ```sh
-git switch adb-plus
+git switch adbplus
 git log --oneline HEAD..fix/example
 git diff --stat HEAD...fix/example
 git merge --no-ff fix/example
 ```
 
 Если ветка содержит посторонние коммиты, перенесите только проверенные исправления через `git cherry-pick`.
-После каждого завершённого исправления, включая изменения только для форка, проверьте `adb-plus`,
+После каждого завершённого исправления, включая изменения только для форка, проверьте `adbplus`,
 отправьте её в форк и [опубликуйте тестовую сборку](#публикация) с пометкой **Pre-release**.
 Учитывайте также номера уже переданных пользователям локальных APK, чтобы их можно было обновить.
 
-### Обновление adb-plus
+### Обновление adbplus
 
 После синхронизации `main` убедитесь, что рабочее дерево чистое, а выпущенные версии закреплены тегами.
 Перед rebase сохраните исходный коммит и проверьте, что локальная ветка совпадает с опубликованной:
 
 ```sh
 git fetch fork
-git switch adb-plus
+git switch adbplus
 git status -sb
-git rev-list --left-right --count HEAD...fork/adb-plus
-before=$(git rev-parse fork/adb-plus)
+git rev-list --left-right --count HEAD...fork/adbplus
+before=$(git rev-parse fork/adbplus)
 base=$(git merge-base "$before" fork/main)
-git branch "backup/adb-plus-$(git rev-parse --short HEAD)" HEAD
+git branch "backup/adbplus-$(git rev-parse --short HEAD)" HEAD
 ```
 
 Продолжайте при результате `0 0`. Если upstream принял PR одним общим коммитом (squash),
@@ -118,14 +118,14 @@ git branch "backup/adb-plus-$(git rev-parse --short HEAD)" HEAD
 ```sh
 git rebase fork/main
 git range-diff "$base..$before" fork/main..HEAD
-./gradlew -I adb/plus/plus.gradle :app:test :app:lint :app:assembleDebug :app:assembleDebugAndroidTest
+./gradlew -I adbplus/adbplus.gradle :app:test :app:lint :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
 При конфликте разрешите его и выполните `git rebase --continue` или отмените операцию через `git rebase --abort`.
 После проверки истории, сборки и интерфейса опубликуйте обновлённую ветку в той же сессии терминала:
 
 ```sh
-git push --force-with-lease="refs/heads/adb-plus:$before" fork HEAD:refs/heads/adb-plus
+git push --force-with-lease="refs/heads/adbplus:$before" fork HEAD:refs/heads/adbplus
 ```
 
 Если кто-то обновил ветку за время проверки, Git отклонит отправку. Сначала изучите новые коммиты.
@@ -148,12 +148,12 @@ git push --force-with-lease="refs/heads/adb-plus:$before" fork HEAD:refs/heads/a
 Для повторной сборки используйте ту же дату и номер. Например, для второго выпуска за 28 декабря:
 
 ```sh
-./gradlew -I adb/plus/plus.gradle -PplusDate=2026-12-28 -PplusRevision=2 :app:testDebugUnitTest :app:assembleDebug
+./gradlew -I adbplus/adbplus.gradle -PplusDate=2026-12-28 -PplusRevision=2 :app:testDebugUnitTest :app:assembleDebug
 ```
 
 В ADB+ при запуске отключены проверка обновлений оригинала и возобновление установки старого APK.
 Дополнительно `UpdatePolicy` пропускает версии с суффиксом в скобках даже при разных SHA-256.
-Перед публикацией запускайте тесты с `-I adb/plus/plus.gradle`: `PlusVersionTest` проверяет это поведение после обновления исходного кода.
+Перед публикацией запускайте тесты с `-I adbplus/adbplus.gradle`: `PlusVersionTest` проверяет это поведение после обновления исходного кода.
 
 ### Обновление через Obtainium
 
