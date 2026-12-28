@@ -11,7 +11,7 @@ gradle.beforeProject { p ->
                 workingDir p.rootDir
                 commandLine 'git', 'rev-parse', '--verify', 'HEAD'
                 ignoreExitValue = true
-            }.standardOutput.asText.map { it.trim() ?: 'build/adb-plus' })
+            }.standardOutput.asText.map { it.trim() ?: 'adb-plus' })
             def assets = p.layout.buildDirectory.dir('generated/plusAssets')
             def notices = p.tasks.register('preparePlusNotices', Sync) {
                 from(p.rootDir) { include 'LICENSE', 'THIRD_PARTY_NOTICES' }

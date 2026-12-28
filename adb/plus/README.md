@@ -1,0 +1,133 @@
+# Aoooa ADB+
+
+Неофициальный форк [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
+Изменения © 2026 saksonovdev от 28.12.2026: русский перевод, адаптация интерфейса, отдельный пакет и ручное обновление.
+Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../../LICENSE). Гарантии не предоставляются.
+См. также [уведомления о сторонних компонентах](../../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
+
+Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adb-android](https://github.com/saksonovdev/aoooa-adb-android/tree/adb-plus).
+Она задаёт название **Aoooa ADB+** под иконкой и идентификатор `com.github.saksonovdev.aoooa.adb`.
+Приложение можно установить рядом с оригинальным `com.aoooa.adb`.
+
+## Сборка
+
+В ветке `adb-plus` из корня проекта выполните:
+
+```sh
+./gradlew -I adb/plus/plus.gradle :app:assembleDebug
+```
+
+Универсальный APK для ARM64 и ARM32: `app/build/adb-plus/outputs/apk/debug/*universal.apk`.
+Для обновления поверх RU Test нужен тот же ключ подписи. Gradle использует локальный отладочный ключ, который не хранится в репозитории.
+
+Обычная команда `./gradlew :app:assembleDebug` сохраняет исходные название и идентификатор.
+
+## Ветки
+
+- `adb-plus` — основная ветка форка. Здесь находятся настройки сборки, атрибуция и изменения интерфейса ADB+.
+- `main` — копия `aoooa101/aoooa-adb-android:main`. [Синхронизация](../../.github/workflows/sync-upstream.yml)
+  запускается ежедневно в 04:17 UTC и вручную через GitHub Actions. При расхождении истории она останавливается.
+- Для PR в оригинальный проект создавайте отдельные ветки от актуального `main`. Изменения ADB+ в них не включайте.
+  Перебазируйте `adb-plus` на актуальный `main` отдельно, проверяя, какие изменения уже приняты в оригинал.
+
+### Настройка клона
+
+В примерах `fork` указывает на репозиторий saksonovdev, `upstream` — на оригинал. Для нового клона:
+
+```sh
+git clone -o fork https://github.com/saksonovdev/aoooa-adb-android.git
+cd aoooa-adb-android
+git remote add upstream https://github.com/aoooa101/aoooa-adb-android.git
+```
+
+Для существующего клона проверьте `git remote -v` и подставьте соответствующие имена.
+Если `origin` указывает на оригинал, используйте `origin` вместо `upstream`.
+
+### PR в оригинальный проект
+
+```sh
+git fetch upstream main
+git fetch fork
+git rev-list --left-right --count upstream/main...fork/main
+```
+
+Ожидаемый результат — `0 0`. Если форк отстаёт, запустите [Sync main with upstream](https://github.com/saksonovdev/aoooa-adb-android/actions/workflows/sync-upstream.yml)
+через **Run workflow** из `adb-plus`, затем повторите проверку. Если в `fork/main` есть собственные коммиты,
+сначала разберите расхождение через `git log --left-right --oneline upstream/main...fork/main`.
+
+Создайте ветку для одного исправления. Например:
+
+```sh
+git switch -c fix/example fork/main --no-track
+# Внесите изменения, проверьте и закоммитьте их.
+git diff --check upstream/main...HEAD
+git diff --stat upstream/main...HEAD
+git push -u fork fix/example
+gh pr create --repo aoooa101/aoooa-adb-android --base main --head saksonovdev:fix/example
+```
+
+Если исправление уже сделано в `adb-plus`, перенесите в новую ветку только относящиеся к upstream коммиты через `git cherry-pick`.
+Если в одном коммите смешаны изменения, отделите общую часть перед отправкой. Ветки открытых PR обновляйте независимо от `adb-plus`.
+
+### Обновление adb-plus
+
+После синхронизации `main` убедитесь, что рабочее дерево чистое, а выпущенные версии закреплены тегами.
+Перед rebase сохраните исходный коммит и проверьте, что локальная ветка совпадает с опубликованной:
+
+```sh
+git fetch fork
+git switch adb-plus
+git status -sb
+git rev-list --left-right --count HEAD...fork/adb-plus
+before=$(git rev-parse fork/adb-plus)
+base=$(git merge-base "$before" fork/main)
+git branch "backup/adb-plus-$(git rev-parse --short HEAD)" HEAD
+```
+
+Продолжайте при результате `0 0`. Если upstream принял PR одним общим коммитом (squash),
+перед rebase сверьте изменения и исключите уже принятые патчи через `git rebase -i fork/main`.
+В остальных случаях:
+
+```sh
+git rebase fork/main
+git range-diff "$base..$before" fork/main..HEAD
+./gradlew -I adb/plus/plus.gradle :app:test :app:lint :app:assembleDebug :app:assembleDebugAndroidTest
+```
+
+При конфликте разрешите его и выполните `git rebase --continue` или отмените операцию через `git rebase --abort`.
+После проверки истории, сборки и интерфейса опубликуйте обновлённую ветку в той же сессии терминала:
+
+```sh
+git push --force-with-lease="refs/heads/adb-plus:$before" fork HEAD:refs/heads/adb-plus
+```
+
+Если кто-то обновил ветку за время проверки, Git отклонит отправку. Сначала изучите новые коммиты.
+
+## Версии и обновления
+
+Пример версии форка: **`v2026.12.28(v2.10.1)`**. Дата берётся по UTC, версия в скобках — из `app/build.gradle.kts`.
+Экран «О приложении» сам добавляет начальную `v`, поэтому `versionName` в APK равен `2026.12.28(v2.10.1)`.
+Исходная версия приложения не меняется.
+
+Код версии Android состоит из даты `ГГГГММДД` и номера выпуска за день (от 1 до 9).
+У первого выпуска за 28 декабря 2026 года код `202612281`.
+Для второго выпуска в тот же день укажите `-PplusRevision=2`: версия станет `v2026.12.28.2(v2.10.1)`, код — `202612282`.
+Чтобы повторить сборку позднее, явно укажите дату:
+
+```sh
+./gradlew -I adb/plus/plus.gradle -PplusDate=2026-12-28 -PplusRevision=2 :app:testDebugUnitTest :app:assembleDebug
+```
+
+В ADB+ при запуске отключены проверка обновлений оригинала и возобновление установки старого APK.
+Дополнительно `UpdatePolicy` пропускает версии с суффиксом в скобках даже при разных SHA-256.
+Перед публикацией запускайте тесты с `-I adb/plus/plus.gradle`: `PlusVersionTest` проверяет это поведение после обновления исходного кода.
+Сборки ADB+ обновляются вручную из [релизов форка](https://github.com/saksonovdev/aoooa-adb-android/releases).
+
+## Публикация
+
+Собирайте APK из чистой рабочей копии опубликованного коммита. Закрепите его тегом выпуска до следующего rebase.
+Сборка включает `LICENSE`, `THIRD_PARTY_NOTICES`
+и хеш текущего коммита для ссылок на исходники в разделе «О приложении».
+При сборке из архива без `.git` укажите `-PplusSourceRef=<полный хеш коммита>`.
+Рядом с APK опубликуйте ссылку на архив соответствующего коммита вместе со скриптами сборки,
+дату, номер выпуска за день и условия лицензии.
