@@ -2,6 +2,14 @@
 
 本项目（aoooa-adb - Android 客户端）在构建与运行时依赖以下第三方开源库。所有依赖库均以其各自的开源许可证授权，版权归原作者所有。
 
+## Aoooa ADB+ icon
+
+The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+https://creativecommons.org/licenses/by/3.0/
+
+Android is a trademark of Google LLC.
+The Aoooa ADB+ adaptation adds a shoulder gear and a terminal based on the aoooa-adb icon by aoooa.
+
 ## Third-Party Libraries
 
 ### Conscrypt (Android)

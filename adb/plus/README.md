@@ -1,7 +1,7 @@
 # Aoooa ADB+
 
 Неофициальный форк [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
-Изменения © 2026 saksonovdev от 28.12.2026: русский перевод, адаптация интерфейса, отдельный пакет и ручное обновление.
+Изменения © 2026 saksonovdev от 28.12.2026: русский перевод, адаптация интерфейса, отдельный пакет, иконка и ручное обновление.
 Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../../LICENSE). Гарантии не предоставляются.
 См. также [уведомления о сторонних компонентах](../../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
 
@@ -20,7 +20,17 @@
 Универсальный APK для ARM64 и ARM32: `app/build/adb-plus/outputs/apk/debug/*universal.apk`.
 Для обновления поверх RU Test нужен тот же ключ подписи. Gradle использует локальный отладочный ключ, который не хранится в репозитории.
 
-Обычная команда `./gradlew :app:assembleDebug` сохраняет исходные название и идентификатор.
+Обычная команда `./gradlew :app:assembleDebug` сохраняет исходные название, иконку и идентификатор.
+
+### Иконка
+
+<img src="icon/adb-plus.svg" width="128" height="128" alt="Робот Android с терминалом и шестерёнкой">
+
+После правки [SVG](icon/adb-plus.svg) выполните `sh adb/plus/icon/render.sh` из корня проекта.
+Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `plus-res`, поэтому для сборки APK
+эти инструменты не нужны. В Android 8 и новее форму иконки задаёт лаунчер.
+
+The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.
 
 ## Ветки
 

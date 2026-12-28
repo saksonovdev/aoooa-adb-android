@@ -42,7 +42,9 @@ gradle.beforeProject { p ->
                 }
                 config.versionName = "${day}-${revision}(v${config.versionName})"
                 config.versionCode = code.toInteger()
-                dsl.sourceSets.getByName('debug').res.srcDir(new File(plusDir, 'plus-res'))
+                dsl.buildTypes.each { type ->
+                    dsl.sourceSets.getByName(type.name).res.srcDir(new File(plusDir, 'plus-res'))
+                }
                 dsl.sourceSets.getByName('main').assets.srcDir(assets)
                 dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))
                 dsl.sourceSets.getByName('androidTest').java.srcDir(new File(plusDir, 'androidTest'))

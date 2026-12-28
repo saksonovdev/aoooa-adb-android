@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+  <title>Aoooa ADB+ — Fastboot robot with the aoooa-adb terminal</title>
+  <desc>The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License. https://creativecommons.org/licenses/by/3.0/</desc>
+  <rect id="background" width="100" height="100" rx="22" fill="#282a3a"/>
+  <g id="robot" transform="translate(4 0)" fill="#a6e3a1">
+    <!-- Feet and far arm -->
+    <rect x="30" y="71" width="12" height="16" rx="6"/>
+    <rect x="51" y="74" width="12" height="18" rx="6"/>
+    <rect x="5.4" y="35" width="15" height="31" rx="7.5"/>
+    <!-- The curved waist follows the same perspective as the head. -->
+    <path d="M19 38H73V69C73 87 19 86 19 66Z" stroke="#282a3a" stroke-width="2.2"/>
+    <path d="M19 34C19 21 31 13 45 13C61 13 73 24 73 37C73 50 19 48 19 34Z"
+          stroke="#282a3a" stroke-width="2.2"/>
+    <path d="M28 10 34 21M56 21 62 10" fill="none" stroke="#a6e3a1" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="27.8" cy="29.7" r="2.8" fill="#282a3a"/>
+    <circle cx="46.4" cy="33.5" r="3" fill="#282a3a"/>
+    <!-- A recessed terminal follows the curvature of the torso. -->
+    <g>
+      <path d="M23 48Q23 45 26 46.5C33 49.4 45 50.8 55 49.9Q59 49.6 59 53V72Q59 75.6 55 76C42 77 31 74 25.5 69.5Q23 67.5 23 64Z" fill="#1e1e2e"/>
+      <circle cx="27.3" cy="51.7" r="1.7" fill="#f38ba8"/>
+      <circle cx="32.5" cy="53.3" r="1.8" fill="#f9e2af"/>
+      <circle cx="38.2" cy="54.3" r="1.85" fill="#a6e3a1"/>
+      <path d="M25.5 55Q37 60 56 58.5" stroke="#45485e" stroke-width="1.3" fill="none"/>
+      <path d="M31.5 61 37.5 66 31.5 69.3" fill="none" stroke="#89dceb" stroke-width="3.2"/>
+      <path d="M41.5 70.2Q47 71 52.5 70.5" stroke="#a6e3a1" stroke-width="2.7" fill="none"/>
+    </g>
+    <!-- The shoulder socket and the arm share one continuous outline. -->
+    <path d="M66 61A12 12 0 1 1 82 61V70A8 8 0 0 1 66 70Z" stroke="#282a3a" stroke-width="2.2"/>
+    <g transform="translate(74 52)">
+      <circle r="10.2" fill="#282a3a"/>
+      <path fill="#89dceb" transform="rotate(12) scale(.6)" stroke="#89dceb" stroke-width=".6" stroke-linejoin="round"
+            d="M-2.5-14H2.5L3.2-10.6 5.3-9.7 8.3-11.6 11.6-8.3 9.7-5.3 10.6-3.2 14-2.5V2.5L10.6 3.2 9.7 5.3 11.6 8.3 8.3 11.6 5.3 9.7 3.2 10.6 2.5 14H-2.5L-3.2 10.6-5.3 9.7-8.3 11.6-11.6 8.3-9.7 5.3-10.6 3.2-14 2.5V-2.5L-10.6-3.2-9.7-5.3-11.6-8.3-8.3-11.6-5.3-9.7-3.2-10.6Z"/>
+      <circle r="3.4" fill="#282a3a"/>
+    </g>
+  </g>
+</svg>
