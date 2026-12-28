@@ -30,6 +30,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.aoooa.adb.AdbManager
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.ui.SettingsSubPage
+import com.aoooa.adb.ui.isPlusBuild
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.proxy
 import java.text.SimpleDateFormat
@@ -187,7 +188,7 @@ internal fun SettingsGeneralPage(
             }
 
             // 更新提醒设置
-            item {
+            if (!isPlusBuild) item {
                 var pauseUntil by remember { mutableLongStateOf(Prefs.pauseUpdateUntil) }
                 val statusText = when {
                     pauseUntil == -1L -> s.pauseUpdatePermanentStatus

@@ -1,0 +1,114 @@
+package com.aoooa.adb.ui
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.aoooa.adb.BuildConfig
+import com.aoooa.adb.Prefs
+import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
+
+internal val isPlusBuild = BuildConfig.APPLICATION_ID == "com.github.saksonovdev.aoooa.adb"
+private const val FORK = "https://github.com/saksonovdev/aoooa-adb-android"
+private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
+
+@Composable
+internal fun PlusAbout(s: Strings) {
+    val context = LocalContext.current
+    val browser = LocalUriHandler.current
+    val ref = remember { context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() } }
+    val source = s.localized("此版本的源代码", "Source for this build", "Исходный код этой сборки")
+    val gpl = s.localized("GNU GPL 第 3 版", "GNU GPL version 3", "Лицензия GNU GPL v3")
+    val notices = s.localized("第三方声明", "Third-party notices", "Сторонние компоненты")
+    var document by remember { mutableStateOf<String?>(null) }
+
+    fun open(url: String) {
+        try {
+            browser.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            Toast.makeText(context, String.format(s.logOpenLinkFailed, url), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            s.localized(
+                "aoooa-adb 的非官方分支",
+                "Unofficial fork of aoooa-adb",
+                "Неофициальный форк aoooa-adb"
+            ),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
+        )
+        TextButton(onClick = { open("https://orcid.org/0009-0006-1511-466X") }) {
+            Text("© 2026 aoooa · ORCID 0009-0006-1511-466X", textAlign = TextAlign.Center)
+        }
+        Text(
+            s.localized(
+                "修改 © 2026 saksonovdev\n2026-12-28：俄语本地化、界面调整和独立安装包。",
+                "Changes © 2026 saksonovdev\n2026-12-28: Russian localization, layout fixes and a separate Android package.",
+                "Изменения © 2026 saksonovdev\n28.12.2026: русский перевод, адаптация интерфейса и отдельная сборка."
+            ),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
+        )
+        val action = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        Button(onClick = { open("$FORK/tree/$ref") }, modifier = action) {
+            Text(source, textAlign = TextAlign.Center)
+        }
+        OutlinedButton(onClick = { open("$FORK/archive/$ref.zip") }, modifier = action) {
+            Text(s.localized("下载源代码 (ZIP)", "Download source (ZIP)", "Скачать исходники (ZIP)"), textAlign = TextAlign.Center)
+        }
+        OutlinedButton(onClick = { open("$FORK/releases") }, modifier = action) {
+            Text(s.localized("Aoooa ADB+ 版本", "Aoooa ADB+ releases", "Релизы Aoooa ADB+"), textAlign = TextAlign.Center)
+        }
+        OutlinedButton(onClick = { open(ORIGINAL) }, modifier = action) {
+            Text(s.localized("原项目 aoooa-adb", "Original aoooa-adb project", "Оригинальный проект aoooa-adb"), textAlign = TextAlign.Center)
+        }
+        OutlinedButton(onClick = { open("$FORK/blob/$ref/docs/${I18n.helpFile(Prefs.lang)}") }, modifier = action) {
+            Text(s.aboutHelpDocs, textAlign = TextAlign.Center)
+        }
+        HorizontalDivider()
+        Text(
+            s.localized(
+                "您可以根据 GNU GPL 第 3 版或任何更高版本修改并重新分发此程序。本程序不提供任何担保。",
+                "You may modify and redistribute this program under GNU GPL version 3 or any later version. It comes without warranty.",
+                "Программу можно изменять и распространять на условиях GNU GPL версии 3 или любой более поздней версии. Гарантии не предоставляются."
+            ),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
+        )
+        OutlinedButton(onClick = { document = "LICENSE" }, modifier = action) {
+            Text(gpl, textAlign = TextAlign.Center)
+        }
+        OutlinedButton(onClick = { document = "THIRD_PARTY_NOTICES" }, modifier = action) {
+            Text(notices, textAlign = TextAlign.Center)
+        }
+    }
+
+    document?.let { file ->
+        val paragraphs = remember(file) {
+            context.assets.open(file).bufferedReader().use { it.readText() }.split("\n\n")
+        }
+        AdaptiveActionDialog(
+            onDismissRequest = { document = null },
+            title = { Text(if (file == "LICENSE") gpl else notices) },
+            text = {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(paragraphs) { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { document = null }) { Text(s.close) } }
+        )
+    }
+}

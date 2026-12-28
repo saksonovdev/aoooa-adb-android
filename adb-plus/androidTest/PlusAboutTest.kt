@@ -1,0 +1,62 @@
+package com.aoooa.adb
+
+import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.aoooa.adb.ui.SettingsAboutPage
+import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.theme.AoooaAdbTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class PlusAboutTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun attributionSourcesAndLocalLicensesAreAccessible() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val ref = context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() }
+        val fork = "https://github.com/saksonovdev/aoooa-adb-android"
+        val opened = mutableListOf<String>()
+        val browser = object : UriHandler {
+            override fun openUri(uri: String) { opened.add(uri) }
+        }
+        compose.setContent {
+            AoooaAdbTheme {
+                CompositionLocalProvider(LocalUriHandler provides browser) {
+                    SettingsAboutPage(I18n.ru, context, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(),
+                        { _, _ -> }, onNavigate = {})
+                }
+            }
+        }
+        fun click(label: String) = compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText("Aoooa ADB+").assertIsDisplayed()
+        compose.onNodeWithText("v${BuildConfig.VERSION_NAME}", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(I18n.ru.checkUpdate).assertDoesNotExist()
+        click("© 2026 aoooa · ORCID 0009-0006-1511-466X")
+        compose.onNodeWithText("saksonovdev", substring = true).performScrollTo().assertIsDisplayed()
+        click("Исходный код этой сборки")
+        click("Скачать исходники (ZIP)")
+        click("Релизы Aoooa ADB+")
+        click("Оригинальный проект aoooa-adb")
+        compose.runOnIdle {
+            assertEquals(listOf("https://orcid.org/0009-0006-1511-466X", "$fork/tree/$ref",
+                "$fork/archive/$ref.zip", "$fork/releases", "https://github.com/aoooa101/aoooa-adb-android"), opened)
+        }
+        for ((label, start, end) in listOf(
+            Triple("Лицензия GNU GPL v3", "GNU GENERAL PUBLIC LICENSE", "Copyright (C) 2026 aoooa"),
+            Triple("Сторонние компоненты", "THIRD PARTY NOTICES", "END OF TERMS AND CONDITIONS")
+        )) {
+            click(label)
+            compose.onNodeWithText(start, substring = true).assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(end, substring = true))
+            compose.onNodeWithText(end, substring = true).assertIsDisplayed()
+            compose.onNodeWithText(I18n.ru.close).assertIsDisplayed().performClick()
+        }
+    }
+}
