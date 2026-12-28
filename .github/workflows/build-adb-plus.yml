@@ -29,6 +29,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
       - if: env.VARIANT == 'debug'
         run: ./gradlew --no-daemon -I adb/plus/plus.gradle "-PplusRevision=$REV" :app:assembleDebug
