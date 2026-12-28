@@ -2,6 +2,7 @@ package com.aoooa.adb
 
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.*
@@ -16,6 +17,23 @@ import org.junit.Test
 
 class PlusAboutTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun versionMatchesApkWithoutAnExtraPrefix() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val strings = mutableStateOf(I18n.ru)
+        compose.setContent {
+            AoooaAdbTheme {
+                SettingsAboutPage(strings.value, context, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(),
+                    { _, _ -> }, onNavigate = {})
+            }
+        }
+        for (s in listOf(I18n.ru, I18n.en, I18n.zh)) {
+            compose.runOnIdle { strings.value = s }
+            compose.onNodeWithText("${s.aboutCurrentVersion}: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                .performScrollTo().assertIsDisplayed()
+        }
+    }
 
     @Test fun attributionSourcesAndLocalLicensesAreAccessible() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -36,7 +54,6 @@ class PlusAboutTest {
         }
         fun click(label: String) = compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithText("Aoooa ADB+").assertIsDisplayed()
-        compose.onNodeWithText("v${BuildConfig.VERSION_NAME}", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(I18n.ru.checkUpdate).assertDoesNotExist()
         click("© 2026 aoooa · ORCID 0009-0006-1511-466X")
         compose.onNodeWithText("saksonovdev", substring = true).performScrollTo().assertIsDisplayed()
