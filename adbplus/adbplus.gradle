@@ -5,13 +5,13 @@ import java.time.format.DateTimeFormatter
 def plusDir = initscript.sourceFile.parentFile
 gradle.beforeProject { p ->
     if (p.path == ':app') {
-        p.layout.buildDirectory.set(p.layout.projectDirectory.dir('build/adb-plus'))
+        p.layout.buildDirectory.set(p.layout.projectDirectory.dir('build/adbplus'))
         p.pluginManager.withPlugin('com.android.application') {
             def sourceRef = p.providers.gradleProperty('plusSourceRef').orElse(p.providers.exec {
                 workingDir p.rootDir
                 commandLine 'git', 'rev-parse', '--verify', 'HEAD'
                 ignoreExitValue = true
-            }.standardOutput.asText.map { it.trim() ?: 'adb-plus' })
+            }.standardOutput.asText.map { it.trim() ?: 'adbplus' })
             def assets = p.layout.buildDirectory.dir('generated/plusAssets')
             def notices = p.tasks.register('preparePlusNotices', Sync) {
                 from(p.rootDir) { include 'LICENSE', 'THIRD_PARTY_NOTICES' }
@@ -43,7 +43,7 @@ gradle.beforeProject { p ->
                 config.versionName = "${day}-${revision}(v${config.versionName})"
                 config.versionCode = code.toInteger()
                 dsl.buildTypes.each { type ->
-                    dsl.sourceSets.getByName(type.name).res.srcDir(new File(plusDir, 'plus-res'))
+                    dsl.sourceSets.getByName(type.name).res.srcDir(new File(plusDir, 'adbplus-res'))
                 }
                 dsl.sourceSets.getByName('main').assets.srcDir(assets)
                 dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))
