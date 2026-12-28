@@ -1,0 +1,30 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+def plusDir = initscript.sourceFile.parentFile
+gradle.beforeProject { p ->
+    if (p.path == ':app') {
+        p.layout.buildDirectory.set(p.layout.projectDirectory.dir('build/adb-plus'))
+        p.pluginManager.withPlugin('com.android.application') {
+            p.androidComponents.finalizeDsl { dsl ->
+                def config = dsl.defaultConfig
+                config.applicationId = 'com.github.saksonovdev.aoooa.adb'
+                // The About page adds the leading "v". Keep the original version
+                // in parentheses so the upstream updater skips this separate channel.
+                def date = p.providers.gradleProperty('plusDate').map { LocalDate.parse(it) }
+                    .getOrElse(LocalDate.now(ZoneOffset.UTC))
+                def revision = p.providers.gradleProperty('plusRevision').getOrElse('1').toInteger()
+                if (!(revision in 1..9)) {
+                    throw new GradleException('plusRevision must be between 1 and 9')
+                }
+                def day = date.format(DateTimeFormatter.ofPattern('uuuu.MM.dd'))
+                def suffix = revision == 1 ? '' : ".${revision}"
+                config.versionName = "${day}${suffix}(v${config.versionName})"
+                config.versionCode = day.replace('.', '').toInteger() * 10 + revision
+                dsl.sourceSets.getByName('debug').res.srcDir(new File(plusDir, 'plus-res'))
+                dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))
+            }
+        }
+    }
+}
