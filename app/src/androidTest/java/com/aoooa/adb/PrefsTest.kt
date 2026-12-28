@@ -93,6 +93,23 @@ class PrefsTest {
     }
 
     @Test
+    fun renamedPresetKeepsItsTitleWhenOnlyTheCommandChangesLater() {
+        val battery = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
+        for ((lang, title) in mapOf("ru" to "Мой отчёт", "en" to "My report", "zh" to "我的报告")) {
+            Prefs.saveCommands(listOf(battery.edited(lang, title, battery.command, battery.category)))
+            val renamed = Prefs.loadCommands().single()
+            val command = "dumpsys battery -h"
+            Prefs.saveCommands(listOf(renamed.edited(lang, renamed.displayName(lang), command, renamed.category)))
+            val restored = Prefs.loadCommands().single()
+            assertEquals(command, restored.command)
+            assertEquals(title, restored.displayName(lang))
+            assertEquals(title, restored.displayName("ru"))
+            assertNotEquals(battery.nameZh, restored.nameZh)
+            assertNotEquals(battery.nameEn, restored.nameEn)
+        }
+    }
+
+    @Test
     fun chineseOnlyLegacyEditTakesPrecedenceOverCatalogEnglish() {
         val legacy = org.json.JSONObject().apply {
             put("id", "cmd_battery")

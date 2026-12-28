@@ -5,6 +5,7 @@ import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.model.CommandItem
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -78,6 +79,19 @@ class StringsI18nTest {
         assertEquals("reboot", battery.edited("en", battery.nameEn, "reboot", "power").displayName("ru"))
         assertEquals(battery.copy(category = "custom"),
             battery.edited("en", battery.nameEn, battery.command, "custom"))
+    }
+
+    @Test
+    fun presetEditsOnlyReplaceInheritedTitles() {
+        val battery = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
+        val renamed = battery.copy(nameRu = "Мой отчёт", nameEn = "My report")
+        val updated = renamed.edited("zh", renamed.nameZh, "dumpsys battery -h", "custom")
+        assertEquals(renamed.nameRu, updated.nameRu)
+        assertEquals(renamed.nameEn, updated.nameEn)
+        assertNotEquals(battery.nameZh, updated.nameZh)
+
+        val fallback = battery.edited("ru", battery.nameRu, "id", "custom")
+        assertEquals("pwd", fallback.edited("ru", fallback.displayName("ru"), "pwd", "custom").displayName("ru"))
     }
 
     @Test
