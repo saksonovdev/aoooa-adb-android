@@ -511,6 +511,7 @@ internal fun russianStrings() = Strings().apply {
     fileNewFolder = "Новая папка"
     fileUpload = "Отправить файл"
     fileNameLabel = "Имя"
+    fileInvalidName = "Недопустимое имя. Нельзя использовать «.» и «..» или включать в имя символы / и NUL."
     fileDeleteConfirmTitle = "Удалить безвозвратно?"
     fileDeleteDirMsg = "Папка и всё её содержимое будут удалены. Отменить это действие нельзя."
     fileDeleteFileMsg = "Файл будет удалён. Отменить это действие нельзя."

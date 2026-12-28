@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.aoooa.adb.AdbManager
 import com.aoooa.adb.files.FilePermissions
+import com.aoooa.adb.files.InvalidFileNameException
 import com.aoooa.adb.files.RemoteEntry
 import com.aoooa.adb.files.RemoteFiles
 import com.aoooa.adb.adb.shell
@@ -174,7 +175,7 @@ fun FileManagerScreen(
     var status by remember { mutableStateOf("") }
     var progress by remember { mutableFloatStateOf(0f) }
     var transferActive by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember(cache) { mutableStateOf<String?>(null) }
     var addMenu by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<RemoteEntry?>(null) }
     var editEntry by remember { mutableStateOf<RemoteEntry?>(null) }
@@ -224,8 +225,10 @@ fun FileManagerScreen(
                 block()
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: InvalidFileNameException) {
+                error = s.fileInvalidName
             } catch (e: Exception) {
-                error = e.message ?: s.fileOpFailed
+                error = e.message?.takeIf { it.isNotBlank() } ?: s.fileOpFailed
             } finally {
                 busy = false
                 transferActive = false
@@ -451,15 +454,22 @@ fun FileManagerScreen(
                     Text(status, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            error?.let { message ->
-                Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp))
-            }
             if (!available) {
                 Text(s.fileConnectDeviceHint, modifier = Modifier.padding(16.dp))
             } else if (!busy && visible.isEmpty() && error == null) {
                 Text(s.fileEmpty, modifier = Modifier.padding(16.dp))
             }
         }
+    }
+
+    // The controls may be far above the viewport when a file action fails.
+    error?.let { message ->
+        AdaptiveActionDialog(
+            onDismissRequest = { error = null },
+            title = { Text(s.fileOpFailed) },
+            text = { if (message != s.fileOpFailed) ScrollableDialogText(message) },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(s.close) } }
+        )
     }
 
     selected?.let { entry ->

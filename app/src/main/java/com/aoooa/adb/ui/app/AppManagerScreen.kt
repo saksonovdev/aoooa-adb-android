@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -109,16 +110,19 @@ fun AppManagerScreen(
     val cache = session?.managerCache
     val snapshot = cache?.apps?.state?.value
     var visibleResult by remember(session) { mutableStateOf<com.aoooa.adb.ui.AppListing?>(null) }
-    val appList = (visibleResult ?: snapshot)?.apps.orEmpty()
-    val ramUsage = (visibleResult ?: snapshot)?.ram
+    val listing = visibleResult ?: snapshot
+    val appList = listing?.apps.orEmpty()
+    val ramUsage = listing?.ram
     val isLoading = cache?.apps?.loading?.value == true
     val searchQueryState: MutableState<String> = cache?.appQuery ?: remember { mutableStateOf("") }
     val filterState: MutableState<AppFilter> = cache?.appFilter ?: remember { mutableStateOf(AppFilter.ALL) }
     val searchQuery = searchQueryState.value
     val currentFilter = filterState.value
     var filterMenuExpanded by remember { mutableStateOf(false) }
-    val position = cache?.appScroll?.value ?: (0 to 0)
-    val listState = androidx.compose.runtime.key(session) { androidx.compose.foundation.lazy.rememberLazyListState(position.first, position.second) }
+    val listState = key(session) {
+        val position = remember { cache?.appScroll?.value ?: (0 to 0) }
+        rememberLazyListState(position.first, position.second)
+    }
 
     suspend fun refreshApps(force: Boolean) {
         val current = session ?: return
@@ -528,7 +532,8 @@ fun AppManagerScreen(
         }
 
         LazyColumn(
-            state = listState,
+            // A loading placeholder would clamp the restored position to its two rows.
+            state = if (listing == null) rememberLazyListState() else listState,
             modifier = Modifier.fillMaxSize()
                 .then(if (isProgressModalVisible) Modifier.blur(16.dp) else Modifier)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
