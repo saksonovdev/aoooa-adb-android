@@ -79,7 +79,7 @@ internal fun PlusAbout(s: Strings) {
         OutlinedButton(onClick = { open("$FORK/blob/$ref/docs/${I18n.helpFile(Prefs.lang)}") }, modifier = action) {
             Text(s.aboutHelpDocs, textAlign = TextAlign.Center)
         }
-        HorizontalDivider()
+        Spacer(Modifier.height(4.dp))
         Text(
             s.localized(
                 "您可以根据 GNU GPL 第 3 版或任何更高版本修改并重新分发此程序。本程序不提供任何担保。",
