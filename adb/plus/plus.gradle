@@ -25,8 +25,8 @@ gradle.beforeProject { p ->
             p.androidComponents.finalizeDsl { dsl ->
                 def config = dsl.defaultConfig
                 config.applicationId = 'com.github.saksonovdev.aoooa.adb'
-                // The About page adds the leading "v". Keep the original version
-                // in parentheses so the upstream updater skips this separate channel.
+                // Use versionName verbatim for the GitHub tag and About page.
+                // The upstream updater skips versions with a parenthesized suffix.
                 def date = p.providers.gradleProperty('plusDate').map { LocalDate.parse(it) }
                     .getOrElse(LocalDate.now(ZoneOffset.UTC))
                 def revision = p.providers.gradleProperty('plusRevision').getOrElse('1').toInteger()

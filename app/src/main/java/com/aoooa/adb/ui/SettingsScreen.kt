@@ -651,6 +651,7 @@ internal fun SettingsAboutPage(
     onNavigate: (SettingsSubPage) -> Unit,
 ) {
     val appName = androidx.compose.ui.res.stringResource(R.string.app_name)
+    val displayVersion = if (isPlusBuild) currentAppVersion else "v$currentAppVersion"
     var iconOffsetX by remember { mutableFloatStateOf(0f) }
     var iconOffsetY by remember { mutableFloatStateOf(0f) }
     var checkingStatus by remember { mutableStateOf<String?>(null) }
@@ -740,7 +741,7 @@ internal fun SettingsAboutPage(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                 ) {
                     Text(
-                        text = "${s.aboutCurrentVersion}: v$currentAppVersion (${currentVersionCode?.toString() ?: "—"})",
+                        text = "${s.aboutCurrentVersion}: $displayVersion (${currentVersionCode?.toString() ?: "—"})",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
