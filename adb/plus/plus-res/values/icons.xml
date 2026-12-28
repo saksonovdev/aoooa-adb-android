@@ -1,0 +1,6 @@
+<resources>
+    <!-- The splash screen, About page and Android 7 use the complete icon. -->
+    <item type="drawable" name="ic_launcher">@drawable/plus_badge</item>
+    <item type="mipmap" name="ic_launcher">@drawable/plus_badge</item>
+    <drawable name="ic_launcher_background">#282A3A</drawable>
+</resources>

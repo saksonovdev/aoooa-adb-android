@@ -53,6 +53,7 @@ class PlusAboutTest {
             }
         }
         fun click(label: String) = compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Aoooa ADB+").assertIsDisplayed()
         compose.onNodeWithText("Aoooa ADB+").assertIsDisplayed()
         compose.onNodeWithText(I18n.ru.checkUpdate).assertDoesNotExist()
         click("© 2026 aoooa · ORCID 0009-0006-1511-466X")
