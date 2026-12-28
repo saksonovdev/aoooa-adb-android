@@ -7,13 +7,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlusVersionTest {
-    @Test fun upstreamReleasesDoNotPromptForAnIncompatibleApk() {
+    private val version = requireNotNull(
+        Regex("""(\d{4}\.\d{2}\.\d{2})-([1-9]\d?)\(v(.+)\)""").matchEntire(BuildConfig.VERSION_NAME)
+    ) { "Unexpected ADB+ version: ${BuildConfig.VERSION_NAME}" }
+
+    @Test fun dailyRevisionIsPresentInBothAndroidVersionFields() {
         assertEquals("com.github.saksonovdev.aoooa.adb", BuildConfig.APPLICATION_ID)
+        val (date, revision) = version.destructured
+        val expected = date.replace(".", "") + revision.padStart(2, '0')
+        assertEquals(expected.toInt(), BuildConfig.VERSION_CODE)
+        assertTrue(BuildConfig.VERSION_CODE > 202612281) // Last build without a revision suffix.
+        assertTrue(BuildConfig.VERSION_CODE <= 2_100_000_000)
+    }
+
+    @Test fun upstreamReleasesDoNotPromptForAnIncompatibleApk() {
         val local = BuildConfig.VERSION_NAME
-        val version = requireNotNull(Regex("""(\d{4}\.\d{2}\.\d{2})(?:\.([2-9]))?\(v(.+)\)""").matchEntire(local))
-        val (date, revision, base) = version.destructured
-        val code = date.replace(".", "") + revision.ifEmpty { "1" }
-        assertEquals(code.toInt(), BuildConfig.VERSION_CODE)
+        val base = version.groupValues[3]
 
         val newer = "${base.substringBefore('.').toInt() + 1}.0.0"
         for (remote in listOf(base, newer)) {

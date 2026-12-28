@@ -30,13 +30,18 @@ gradle.beforeProject { p ->
                 def date = p.providers.gradleProperty('plusDate').map { LocalDate.parse(it) }
                     .getOrElse(LocalDate.now(ZoneOffset.UTC))
                 def revision = p.providers.gradleProperty('plusRevision').getOrElse('1').toInteger()
-                if (!(revision in 1..9)) {
-                    throw new GradleException('plusRevision must be between 1 and 9')
+                if (!(revision in 1..99)) {
+                    throw new GradleException('plusRevision must be between 1 and 99')
                 }
                 def day = date.format(DateTimeFormatter.ofPattern('uuuu.MM.dd'))
-                def suffix = revision == 1 ? '' : ".${revision}"
-                config.versionName = "${day}${suffix}(v${config.versionName})"
-                config.versionCode = day.replace('.', '').toInteger() * 10 + revision
+                // Reserve two digits for the daily revision, including the first
+                // release. Check the Android publishing limit before narrowing to int.
+                def code = day.replace('.', '').toLong() * 100L + revision
+                if (code <= 202612281L || code > 2100000000L) {
+                    throw new GradleException('ADB+ versionCode must exceed 202612281 and be at most 2100000000')
+                }
+                config.versionName = "${day}-${revision}(v${config.versionName})"
+                config.versionCode = code.toInteger()
                 dsl.sourceSets.getByName('debug').res.srcDir(new File(plusDir, 'plus-res'))
                 dsl.sourceSets.getByName('main').assets.srcDir(assets)
                 dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))
