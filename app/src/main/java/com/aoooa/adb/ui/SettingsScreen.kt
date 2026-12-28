@@ -653,6 +653,7 @@ internal fun SettingsAboutPage(
     onShowUpdateDialog: (UpdateInfo) -> Unit = {},
     onNavigate: (SettingsSubPage) -> Unit,
 ) {
+    val appName = androidx.compose.ui.res.stringResource(R.string.app_name)
     var iconOffsetX by remember { mutableFloatStateOf(0f) }
     var iconOffsetY by remember { mutableFloatStateOf(0f) }
     var checkingStatus by remember { mutableStateOf<String?>(null) }
@@ -706,7 +707,7 @@ internal fun SettingsAboutPage(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_launcher),
-                            contentDescription = s.appName,
+                            contentDescription = appName,
                             modifier = Modifier
                                 .size(92.dp)
                                 .clip(RoundedCornerShape(22.dp))
@@ -727,7 +728,7 @@ internal fun SettingsAboutPage(
                     }
                 ) {
                     Text(
-                        text = s.appName,
+                        text = appName,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -750,6 +751,11 @@ internal fun SettingsAboutPage(
                 }
 
                 Spacer(Modifier.height(8.dp))
+
+                if (isPlusBuild) {
+                    PlusAbout(s)
+                    return@Column
+                }
 
                 // 4. 检测到的远端版本
                 val displayRemote = remoteVerDisplay?.let { "v$it" } ?: s.aboutStatusNotChecked

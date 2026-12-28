@@ -7,6 +7,21 @@ gradle.beforeProject { p ->
     if (p.path == ':app') {
         p.layout.buildDirectory.set(p.layout.projectDirectory.dir('build/adb-plus'))
         p.pluginManager.withPlugin('com.android.application') {
+            def sourceRef = p.providers.gradleProperty('plusSourceRef').orElse(p.providers.exec {
+                workingDir p.rootDir
+                commandLine 'git', 'rev-parse', '--verify', 'HEAD'
+                ignoreExitValue = true
+            }.standardOutput.asText.map { it.trim() ?: 'build/adb-plus' })
+            def assets = p.layout.buildDirectory.dir('generated/plusAssets')
+            def notices = p.tasks.register('preparePlusNotices', Sync) {
+                from(p.rootDir) { include 'LICENSE', 'THIRD_PARTY_NOTICES' }
+                into(assets)
+                inputs.property('sourceRef', sourceRef)
+                doLast {
+                    new File(destinationDir, 'plus-source.txt').setText(sourceRef.get(), 'UTF-8')
+                }
+            }
+            p.tasks.named('preBuild').configure { dependsOn(notices) }
             p.androidComponents.finalizeDsl { dsl ->
                 def config = dsl.defaultConfig
                 config.applicationId = 'com.github.saksonovdev.aoooa.adb'
@@ -23,7 +38,9 @@ gradle.beforeProject { p ->
                 config.versionName = "${day}${suffix}(v${config.versionName})"
                 config.versionCode = day.replace('.', '').toInteger() * 10 + revision
                 dsl.sourceSets.getByName('debug').res.srcDir(new File(plusDir, 'plus-res'))
+                dsl.sourceSets.getByName('main').assets.srcDir(assets)
                 dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))
+                dsl.sourceSets.getByName('androidTest').java.srcDir(new File(plusDir, 'androidTest'))
             }
         }
     }

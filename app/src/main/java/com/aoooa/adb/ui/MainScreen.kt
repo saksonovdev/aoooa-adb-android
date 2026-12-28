@@ -107,6 +107,9 @@ fun AoooaAdbApp(
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(650)
         isAppReady = true
+        // ADB+ is updated manually from its own releases. Do not resume a
+        // pending upstream installation left over from an older test build.
+        if (isPlusBuild) return@LaunchedEffect
 
         // 清理旧版本遗留的私有下载目录
         UpdateChecker.cleanupLegacyDownloadDir(context)

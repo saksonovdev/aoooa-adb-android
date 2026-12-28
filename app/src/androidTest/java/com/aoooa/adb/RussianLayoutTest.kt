@@ -30,6 +30,7 @@ import com.aoooa.adb.ui.app.AppManagerScreen
 import com.aoooa.adb.ui.files.DirectoryList
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.proxy
+import com.aoooa.adb.ui.isPlusBuild
 import com.aoooa.adb.ui.settings.SettingsAdbProxyPage
 import com.aoooa.adb.ui.settings.SettingsGeneralPage
 import com.aoooa.adb.ui.settings.SettingsPreferencesPage
@@ -78,8 +79,10 @@ class RussianLayoutTest {
                 }
             }
         }
-        val actionSize = visibleLabel(ru.checkUpdate).layoutInput.style.fontSize
-        for (label in listOf(ru.aboutGoToRepo, ru.aboutHelpDocs)) {
+        val mainAction = if (isPlusBuild) "Исходный код этой сборки" else ru.checkUpdate
+        val repo = if (isPlusBuild) "Оригинальный проект aoooa-adb" else ru.aboutGoToRepo
+        val actionSize = visibleLabel(mainAction).layoutInput.style.fontSize
+        for (label in listOf(repo, ru.aboutHelpDocs)) {
             assertEquals(label, actionSize, visibleLabel(label).layoutInput.style.fontSize)
             val button = compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot
             val text = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
@@ -242,6 +245,11 @@ class RussianLayoutTest {
             MaterialTheme {
                 Box(Modifier.widthIn(max = 360.dp)) { SettingsGeneralPage(ru, {}, {}) }
             }
+        }
+        if (isPlusBuild) {
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(ru.cmdRestoreDefault))
+            compose.onNodeWithText(ru.pauseUpdateSectionTitle).assertDoesNotExist()
+            return
         }
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(ru.pauseUpdatePermanent))
         for (label in listOf(ru.pauseUpdateNormal, ru.pauseUpdate7Days, ru.pauseUpdate14Days, ru.pauseUpdatePermanent)) {
