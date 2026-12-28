@@ -48,13 +48,14 @@ class PlusAboutTest {
             assertEquals(listOf("https://orcid.org/0009-0006-1511-466X", "$fork/tree/$ref",
                 "$fork/archive/$ref.zip", "$fork/releases", "https://github.com/aoooa101/aoooa-adb-android"), opened)
         }
-        for ((label, start, end) in listOf(
-            Triple("Лицензия GNU GPL v3", "GNU GENERAL PUBLIC LICENSE", "Copyright (C) 2026 aoooa"),
-            Triple("Сторонние компоненты", "THIRD PARTY NOTICES", "END OF TERMS AND CONDITIONS")
+        for ((label, file, end) in listOf(
+            Triple("Лицензия GNU GPL v3", "LICENSE", "Copyright (C) 2026 aoooa"),
+            Triple("Сторонние компоненты", "THIRD_PARTY_NOTICES", "END OF TERMS AND CONDITIONS")
         )) {
+            val paragraphs = context.assets.open(file).bufferedReader().use { it.readText() }.split("\n\n")
             click(label)
-            compose.onNodeWithText(start, substring = true).assertIsDisplayed()
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(end, substring = true))
+            compose.onNodeWithText(paragraphs.first()).assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(paragraphs.indexOfFirst { end in it })
             compose.onNodeWithText(end, substring = true).assertIsDisplayed()
             compose.onNodeWithText(I18n.ru.close).assertIsDisplayed().performClick()
         }
