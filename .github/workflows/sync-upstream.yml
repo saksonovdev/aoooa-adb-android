@@ -1,0 +1,39 @@
+name: Sync main with upstream
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-upstream-main
+
+jobs:
+  sync:
+    if: github.repository == 'saksonovdev/aoooa-adb-android' && github.ref == 'refs/heads/adb-plus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward main without checking out or running upstream code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --bare mirror.git
+          cd mirror.git
+          git remote add fork "https://github.com/${GITHUB_REPOSITORY}.git"
+          git remote add upstream https://github.com/aoooa101/aoooa-adb-android.git
+          git fetch --no-tags fork main
+          git fetch --no-tags upstream main
+          if ! git merge-base --is-ancestor fork/main upstream/main; then
+            echo "::error::main has commits outside upstream/main. Review the divergence manually."
+            exit 1
+          fi
+          if [[ $(git rev-parse fork/main) == $(git rev-parse upstream/main) ]]; then
+            echo "main is up to date."
+            exit 0
+          fi
+          gh auth setup-git
+          git push fork refs/remotes/upstream/main:refs/heads/main
