@@ -1,0 +1,54 @@
+name: Build ADB Plus
+on:
+  push:
+    branches: [adb-plus]
+  workflow_dispatch:
+    inputs:
+      variant:
+        type: choice
+        options: [debug, release]
+        default: debug
+      revision:
+        type: string
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/adb-plus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VARIANT: ${{ inputs.variant || 'debug' }}
+      REV: ${{ inputs.revision || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - if: env.VARIANT == 'debug'
+        run: ./gradlew --no-daemon -I adb/plus/plus.gradle "-PplusRevision=$REV" :app:assembleDebug
+      - if: env.VARIANT == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          : "${KEYSTORE_BASE64:?}" "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+          export KEYSTORE_PATH="$RUNNER_TEMP/plus.keystore"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          ./gradlew --no-daemon -I adb/plus/plus.gradle "-PplusRevision=$REV" :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adb-plus-${{ env.VARIANT }}
+          path: app/build/adb-plus/outputs/apk/${{ env.VARIANT }}/*.apk
+          if-no-files-found: error
+          retention-days: 7
