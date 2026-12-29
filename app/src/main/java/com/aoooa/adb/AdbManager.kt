@@ -47,6 +47,7 @@ object AdbManager {
 
     /** 连接状态 */
     val connected = mutableStateOf(false)
+    internal val sessionId = androidx.compose.runtime.mutableIntStateOf(0)
     val isFastbootMode = mutableStateOf(false)
     val deviceName = mutableStateOf("")
     val model = mutableStateOf("")
@@ -202,7 +203,7 @@ object AdbManager {
         val generation = synchronized(this) {
             if (connected.value || isConnecting) return
             isConnecting = true
-            connectGeneration.incrementAndGet()
+            connectGeneration.incrementAndGet().also { sessionId.intValue = it }
         }
         Thread {
             var connHolder: AdbConnection? = null
@@ -310,7 +311,7 @@ object AdbManager {
         val generation = synchronized(this) {
             if (connected.value || isConnecting) return
             isConnecting = true
-            connectGeneration.incrementAndGet()
+            connectGeneration.incrementAndGet().also { sessionId.intValue = it }
         }
         Thread {
             var connHolder: AdbConnection? = null
@@ -401,7 +402,7 @@ object AdbManager {
         val generation = synchronized(this) {
             if (connected.value || isConnecting) return
             isConnecting = true
-            connectGeneration.incrementAndGet()
+            connectGeneration.incrementAndGet().also { sessionId.intValue = it }
         }
         Thread {
             val client = com.aoooa.adb.fastboot.FastbootClient(
@@ -869,7 +870,7 @@ object AdbManager {
     fun disconnect() {
         // 递增代际：作废在途的握手流程，避免其握手成功后重新提交已连接状态
         val hadSession = synchronized(this) {
-            connectGeneration.incrementAndGet()
+            connectGeneration.incrementAndGet().also { sessionId.intValue = it }
             connected.value || connection != null || channel != null || fastbootClient != null
         }
         com.aoooa.adb.log.LogManager.pauseCapture()
