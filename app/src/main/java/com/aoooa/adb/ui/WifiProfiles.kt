@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.adb.TcpEndpoint
+import com.aoooa.adb.ui.connect.acceptsTcpAddressDraft
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
 import com.aoooa.adb.ui.i18n.tcpConnect
@@ -42,7 +43,7 @@ internal fun WifiProfiles(s: Strings, current: String, onSelect: (String) -> Uni
     if (original != null) {
         var name by remember(original) { mutableStateOf(original) }
         var address by remember(original) { mutableStateOf(profiles[original]?.display ?: current) }
-        val endpoint = TcpEndpoint.parse(address)
+        val endpoint = TcpEndpoint.parse(address)?.takeIf { acceptsTcpAddressDraft(it.display) }
         val duplicate = name.trim() != original && name.trim() in profiles
         AdaptiveActionDialog(
             onDismissRequest = { editing = null }, title = { Text(title) },
