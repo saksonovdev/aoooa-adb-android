@@ -6,8 +6,15 @@ on:
     inputs:
       variant:
         type: choice
-        options: [debug, release]
+        options: [debug, device-tests, release]
         default: debug
+      publish:
+        type: choice
+        options: [none, prerelease, stable]
+        default: none
+      changes:
+        type: string
+        description: 'Release notes (required for publication)'
       revision:
         type: string
         default: 'auto'
@@ -17,14 +24,27 @@ on:
         required: false
 permissions:
   contents: read
+concurrency:
+  group: adbplus-${{ inputs.variant == 'release' && 'publish' || github.run_id }}
+  cancel-in-progress: false
 jobs:
   apk:
     if: github.ref == 'refs/heads/adbplus'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       VARIANT: ${{ inputs.variant || 'debug' }}
     steps:
+      - name: Require explicit publication from a new release build
+        if: inputs.publish && inputs.publish != 'none'
+        env:
+          CHANNEL: ${{ inputs.publish }}
+          NOTES: ${{ inputs.changes }}
+          REVISION: ${{ inputs.revision }}
+          DAY: ${{ inputs.build_date }}
+        run: |
+          [[ "$VARIANT" == release && "$REVISION" == auto && -z "$DAY" && -n "$NOTES" ]]
+          [[ "$CHANNEL" == prerelease || "$CHANNEL" == stable ]]
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -50,8 +70,22 @@ jobs:
           packages: platform-tools
           accept-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: JVM and lint
+        run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:test :app:lint
       - if: env.VARIANT == 'debug'
-        run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable KVM
+        if: env.VARIANT != 'debug'
+        run: sudo chmod 666 /dev/kvm
+      - name: Android tests without signing credentials
+        if: env.VARIANT != 'debug'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" -PinstrumentedTestAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=com.aoooa.adb.PlusAboutTest,com.aoooa.adb.AdbNativeTest,com.aoooa.adb.PrefsTest,com.aoooa.adb.McpHandshakeTest :app:connectedDebugAndroidTest
       - if: env.VARIANT == 'release'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -80,8 +114,33 @@ jobs:
           fi
           python3 -B adbplus/verify_release.py "${args[@]}" app/build/adbplus/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
+        if: env.VARIANT != 'device-tests'
         with:
-          name: adbplus-${{ env.VARIANT }}${{ env.REBUILD_SUFFIX }}
+          name: adbplus-${{ env.VARIANT == 'debug' && 'debug-ci-only' || 'release' }}${{ env.REBUILD_SUFFIX }}
           path: app/build/adbplus/outputs/apk/${{ env.VARIANT }}/aoooa-adbplus-*.apk
           if-no-files-found: error
           retention-days: 7
+  publish:
+    needs: apk
+    if: github.event_name == 'workflow_dispatch' && inputs.variant == 'release' && (inputs.publish == 'prerelease' || inputs.publish == 'stable')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: adbplus-release
+          path: ${{ runner.temp }}/release
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - name: Recheck APK, reserve tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.publish }}
+          NOTES: ${{ inputs.changes }}
+        run: |
+          flags=()
+          if [[ "$CHANNEL" == stable ]]; then flags+=(--stable); fi
+          python3 -B adbplus/publish.py "${flags[@]}" --changes="$NOTES" "$RUNNER_TEMP"/release/*-universal.apk
