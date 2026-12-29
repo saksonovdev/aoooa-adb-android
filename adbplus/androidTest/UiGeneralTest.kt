@@ -23,6 +23,10 @@ class UiGeneralTest {
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(label)
             compose.onNode(label).assertIsDisplayed()
             compose.onNodeWithText(I18n.forLanguage(code).settingsGeneralDesc).assertDoesNotExist()
+            val about = hasText(I18n.forLanguage(code).settingsAboutTitle)
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(about)
+            compose.onNode(about).assertIsDisplayed()
+            compose.onNodeWithText(I18n.forLanguage(code).settingsAboutDesc).assertDoesNotExist()
         }
     }
 }
