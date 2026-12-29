@@ -33,23 +33,33 @@ data class CommandItem(
         if (!isBuiltin || (command == this.command && name == displayName(lang))) return renamed
         val preset = Prefs.getDefaultCommands().firstOrNull { it.id == id } ?: return renamed
         val language = if (lang == "ru" || lang == "zh") lang else "en"
-        val titles = explicitTitles ?: legacyTitles(preset, language)
+        val titles = explicitTitles ?: legacyTitles(preset)
         val changed = name != displayName(lang)
         val own = if (changed) titles + language else titles
         if (command == preset.command && this.command == preset.command) return renamed.copy(explicitTitles = own)
+        val translations = own.map { renamed.displayName(it) }
+        val previous = listOf("en", "ru", "zh").firstOrNull {
+            it !in own && displayName(it) in translations
+        }
         val fallback = when {
             changed -> name
             own.isEmpty() -> command
+            previous != null -> displayName(previous)
             else -> renamed.displayName(listOf("en", "ru", "zh").first { it in own })
         }
         fun title(code: String) = if (code in own) renamed.displayName(code) else fallback
         return renamed.copy(nameZh = title("zh"), nameEn = title("en"), nameRu = title("ru"), explicitTitles = own)
     }
 
-    private fun legacyTitles(preset: CommandItem, language: String): Set<String> {
-        // Old editors copied a single title to all three fields when replacing a preset.
-        if (command != preset.command && nameEn == nameZh && nameEn == nameRu && nameEn != command) {
-            return setOf(language)
+    internal fun legacyTitles(preset: CommandItem): Set<String> {
+        // Old copies lack provenance. Keep the shared title in its likely source
+        // language, with English as the fallback for ambiguous scripts.
+        if (command != preset.command && nameEn == nameZh && nameEn == nameRu && nameEn.isNotBlank() && nameEn != command) {
+            return setOf(when {
+                nameEn.any { it in '\u0400'..'\u04ff' } -> "ru"
+                nameEn.any { it in '\u4e00'..'\u9fff' } -> "zh"
+                else -> "en"
+            })
         }
         return buildSet {
             if (nameEn.isNotBlank() && nameEn != preset.nameEn && nameEn != command) add("en")

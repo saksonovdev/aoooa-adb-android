@@ -93,6 +93,19 @@ class PrefsTest {
     }
 
     @Test
+    fun legacyAndCurrentFallbacksKeepTheirSourceLanguage() {
+        val preset = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
+        Prefs.saveCommands(listOf(preset.copy(nameEn = "Model", command = "id", nameRu = "")))
+        val updated = Prefs.loadCommands().single().edited("en", "Version", "uname", "system")
+        assertEquals("Version", updated.nameRu)
+        val legacy = updated.copy(explicitTitles = null)
+        val translated = legacy.edited("ru", "Версия", "pwd", "system")
+        assertEquals("Version", translated.nameEn)
+        Prefs.saveCommands(listOf(translated))
+        assertEquals("Версия", Prefs.loadCommands().single().edited("en", "Version", "id", "custom").nameZh)
+    }
+
+    @Test
     fun repeatedEditsKeepOnlyExplicitTranslationsAcrossBackupAndStorage() {
         val preset = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
         val first = preset.edited("en", "Device model", "getprop ro.product.model", "system")
