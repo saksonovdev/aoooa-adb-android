@@ -19,7 +19,7 @@ This guide focuses on the controls and features of aoooa-adb. Android settings v
 
 **To use all features, grant all permissions and system authorizations requested by the app. Missing permissions may prevent the related features from working. Available permission settings vary by Android version; follow the prompts shown on your device.**
 
-Permissions and authorizations are used for the following purposes:
+The permissions and network requests for in-app update checks, downloads and installation below apply only to the original app. For ADB+ updates, see section 7.2.
 
 - **Notifications**: Enter pairing codes from the notification shade and view service status and download progress. Enable app notifications before pairing this device.
 - **Network and nearby devices**: Connect through wireless debugging and discover devices on the local network. Network access is also used to check for updates and download APKs. Some permissions are granted automatically by Android without a separate prompt.
@@ -139,13 +139,15 @@ The "Security Rules" section blocks high-risk commands requested by clients and 
 
 ## 3 Feedback
 
+For **Aoooa ADB+**, use [the fork's issue tracker](https://github.com/saksonovdev/aoooa-adbplus/issues) or Feedback in App diagnostics.
+
 If something goes wrong, retry the feature first. If you see an error message you do not understand, try searching for it online. If that does not resolve the problem, save the logs, then restart the app and try again; if the problem persists, you can also restart your phone after saving the logs. Do not clear the logs or app data first, as this may remove information needed to investigate.
 
 - **Home screen logs**: Tap "Copy Log" in the home screen's log panel, then paste the text into a file or note and save it. Do not rely on the clipboard alone to keep your logs.
 - **App diagnostics**: On the controller, open "Settings > App diagnostics" and tap "Export all logs" to save a ZIP. To export a single log, tap "View all logs", open the log, and tap "Export". To export several, choose "Edit" from the menu in the top-right, select the logs, and export them as a ZIP. You can also open "Usage guide" and "Feedback" from App diagnostics.
-- **Find the app log files manually**: They are usually stored in `/sdcard/Android/data/com.aoooa.adb/files/logs/`. Some systems restrict access to `Android/data`, and the app uses an internal directory if external storage is unavailable. Try exporting through "App diagnostics" first. These are the app's runtime logs, not live Logcat.
+- **Find the app log files manually**: Look in `/sdcard/Android/data/com.github.saksonovdev.aoooa.adb/files/logs/` for ADB+ or `/sdcard/Android/data/com.aoooa.adb/files/logs/` for the original app. Some systems restrict access to `Android/data`, and the app uses an internal directory if external storage is unavailable. Try exporting through "App diagnostics" first. These are the app's runtime logs, not live Logcat.
 
-If restarting does not resolve the problem, open an issue on the [GitHub issues page](https://github.com/aoooa101/aoooa-adb-android/issues). Include the saved logs, the time of the problem, steps to reproduce it, your phone model, Android version, and app version. A GitHub account is required to submit an issue.
+For the original app, use [aoooa-adb issues](https://github.com/aoooa101/aoooa-adb-android/issues). Include the saved logs, the time of the problem, steps to reproduce it, your phone model, Android version, and app version. A GitHub account is required to submit an issue.
 
 Logs may contain sensitive information. Redact it before submitting, and do not attach passwords, tokens, pairing codes, or ADB private keys.
 
@@ -205,6 +207,16 @@ On the controller, open "Settings > Backup & Restore". App settings and ADB keys
 
 ### 7.2 Check for Updates
 
+**Aoooa ADB+.** Download the universal APK from [Releases](https://github.com/saksonovdev/aoooa-adbplus/releases).
+Install over the previous ADB+ version without uninstalling to keep settings and commands. The original app installs separately.
+ADB+ has no built-in updater.
+
+In Obtainium, add `https://github.com/saksonovdev/aoooa-adbplus`, use the full release tag and sort by publication date.
+Keep the revision: `2026.12.29-8(v2.10.1)` and `2026.12.29-9(v2.10.1)` are separate releases.
+Enable **Include prereleases** if you want test builds.
+
+**Original aoooa-adb only:**
+
 On the controller, open "Settings > About" and tap "Check for Updates". If an update is available, follow the app's prompts to download it and install it using the system package installer. If Android blocks installation from this source, follow the system prompt to grant permission. This updates aoooa-adb on the controller; it does not install an APK on the target.
 
 ## 8 Feature Notes
@@ -254,7 +266,7 @@ In Shell Terminal, enter a command and send it to run. Above the input are quick
 Open "Settings" in the bottom navigation. The main pages are:
 
 - **Preferences**: Change "Theme", "Theme Color", "Language", and "LAN Device Tap Action" (whether tapping a discovered LAN device will "Connect Directly" or "Fill Input Only").
-- **General**: "ADB Proxy" enable switch, listening port, and "Allow LAN Access" (a risk warning appears before enabling LAN access); "Notification Permission" status and "Grant"; "Update Notification Settings" with "Normal", "7 Days", "14 Days", or "Never"; and "Restore Default Presets".
+- **General**: ADB Proxy, port, LAN access, notification permission and restoring default presets. Only the original app has "Update Notification Settings" with "Normal", "7 Days", "14 Days", or "Never".
 - **MCP Settings**, **Backup & Restore**, **Storage Management** (app size statistics and cache cleanup), **App diagnostics**, and **About**.
 
 **ADB Proxy supports only a subset of ADB services, is not a full official ADB server, and provides no additional authentication. Enable "Allow LAN Access" only on a trusted network and turn it off when done.**
