@@ -41,6 +41,8 @@ class UiProfilesTest {
             }
             action("${I18n.ru.edit}: One")
             compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Two")
+            compose.onAllNodes(hasSetTextAction())[1].performTextReplacement("[fe80::1%${"x".repeat(98)}]:5555")
+            compose.onNodeWithText(I18n.ru.save).assertIsNotEnabled()
             compose.onAllNodes(hasSetTextAction())[1].performTextReplacement("[2001:db8::1]:4321")
             click(I18n.ru.save)
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Two"))
