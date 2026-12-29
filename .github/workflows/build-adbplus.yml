@@ -71,13 +71,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_REV: ${{ inputs.revision || 'auto' }}
+          REQUESTED_DATE: ${{ inputs.build_date }}
         run: |
           args=()
-          if [[ "$REQUESTED_REV" != auto ]]; then args+=(--rebuild); fi
+          if [[ "$REQUESTED_REV" != auto && -n "$REQUESTED_DATE" ]]; then
+            args+=(--rebuild)
+            echo 'REBUILD_SUFFIX=-rebuild' >> "$GITHUB_ENV"
+          fi
           python3 -B adbplus/verify_release.py "${args[@]}" app/build/adbplus/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: adbplus-${{ env.VARIANT }}
+          name: adbplus-${{ env.VARIANT }}${{ env.REBUILD_SUFFIX }}
           path: app/build/adbplus/outputs/apk/${{ env.VARIANT }}/aoooa-adbplus-*.apk
           if-no-files-found: error
           retention-days: 7
