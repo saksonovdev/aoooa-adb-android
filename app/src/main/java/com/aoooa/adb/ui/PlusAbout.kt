@@ -21,7 +21,7 @@ import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
 
 internal val isPlusBuild = BuildConfig.APPLICATION_ID == "com.github.saksonovdev.aoooa.adb"
-private const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
+internal const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
 private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
 
 internal class ProjectLinks(val ref: String, val lang: String, val open: (String) -> Unit) {
@@ -92,6 +92,12 @@ internal fun PlusAbout(s: Strings) {
         OutlinedButton(onClick = { open("$FORK/releases") }, modifier = action) {
             Text(s.localized("Aoooa ADB+ 版本", "Aoooa ADB+ releases", "Релизы Aoooa ADB+"), textAlign = TextAlign.Center)
         }
+        var showObtainium by remember { mutableStateOf(false) }
+        OutlinedButton(onClick = { showObtainium = true }, modifier = action) {
+            Text(s.localized("通过 Obtainium 更新", "Updates via Obtainium", "Обновления через Obtainium"),
+                textAlign = TextAlign.Center)
+        }
+        if (showObtainium) ObtainiumDialog(s, onDismiss = { showObtainium = false })
         OutlinedButton(onClick = { open(ORIGINAL) }, modifier = action) {
             Text(s.localized("原项目 aoooa-adb", "Original aoooa-adb project", "Оригинальный проект aoooa-adb"), textAlign = TextAlign.Center)
         }

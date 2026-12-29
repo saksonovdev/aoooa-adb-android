@@ -215,7 +215,10 @@ On the controller, open "Settings > Backup & Restore". App settings and ADB keys
 Install over the previous ADB+ version without uninstalling to keep settings and commands. The original app installs separately.
 ADB+ has no built-in updater.
 
-In Obtainium, add `https://github.com/saksonovdev/aoooa-adbplus`, use the full release tag and sort by publication date.
+In ADB+, go to **Settings → About → Updates via Obtainium**. Optionally include prereleases.
+Tap **Open**, confirm the import in Obtainium and refresh the list. Importing again replaces the ADB+ settings in Obtainium.
+
+For manual setup, add `https://github.com/saksonovdev/aoooa-adbplus`, use the full release tag and sort by publication date.
 Keep the revision: `2026.12.29-8(v2.10.1)` and `2026.12.29-9(v2.10.1)` are separate releases.
 Enable **Include prereleases** if you want test builds.
 
