@@ -19,7 +19,7 @@ This guide focuses on the controls and features of aoooa-adb. Android settings v
 
 **To use all features, grant all permissions and system authorizations requested by the app. Missing permissions may prevent the related features from working. Available permission settings vary by Android version; follow the prompts shown on your device.**
 
-Permissions and authorizations are used for the following purposes:
+The permissions and network requests for in-app update checks, downloads and installation below apply only to the original app. For ADB+ updates, see section 7.2.
 
 - **Notifications**: Enter pairing codes from the notification shade and view service status and download progress. Enable app notifications before pairing this device.
 - **Network and nearby devices**: Connect through wireless debugging and discover devices on the local network. Network access is also used to check for updates and download APKs. Some permissions are granted automatically by Android without a separate prompt.
@@ -145,7 +145,7 @@ If something goes wrong, retry the feature first. If you see an error message yo
 
 - **Home screen logs**: Tap "Copy Log" in the home screen's log panel, then paste the text into a file or note and save it. Do not rely on the clipboard alone to keep your logs.
 - **App diagnostics**: On the controller, open "Settings > App diagnostics" and tap "Export all logs" to save a ZIP. To export a single log, tap "View all logs", open the log, and tap "Export". To export several, choose "Edit" from the menu in the top-right, select the logs, and export them as a ZIP. You can also open "Usage guide" and "Feedback" from App diagnostics.
-- **Find the app log files manually**: They are usually stored in `/sdcard/Android/data/com.aoooa.adb/files/logs/`. Some systems restrict access to `Android/data`, and the app uses an internal directory if external storage is unavailable. Try exporting through "App diagnostics" first. These are the app's runtime logs, not live Logcat.
+- **Find the app log files manually**: Look in `/sdcard/Android/data/com.github.saksonovdev.aoooa.adb/files/logs/` for ADB+ or `/sdcard/Android/data/com.aoooa.adb/files/logs/` for the original app. Some systems restrict access to `Android/data`, and the app uses an internal directory if external storage is unavailable. Try exporting through "App diagnostics" first. These are the app's runtime logs, not live Logcat.
 
 For the original app, use [aoooa-adb issues](https://github.com/aoooa101/aoooa-adb-android/issues). Include the saved logs, the time of the problem, steps to reproduce it, your phone model, Android version, and app version. A GitHub account is required to submit an issue.
 

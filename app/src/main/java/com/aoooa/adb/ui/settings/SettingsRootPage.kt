@@ -121,7 +121,11 @@ internal fun SettingsRootPage(
         item {
             SettingsNavigationCard(
                 title = s.settingsAboutTitle,
-                desc = s.settingsAboutDesc,
+                desc = if (isPlusBuild) s.localized(
+                    "版本、源代码和发布页面",
+                    "Version, source code and releases",
+                    "Версия, исходный код и выпуски"
+                ) else s.settingsAboutDesc,
                 icon = Icons.Filled.Info,
                 iconContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
                 iconTint = MaterialTheme.colorScheme.primary,
