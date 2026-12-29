@@ -23,6 +23,14 @@ object Prefs {
     @Volatile
     private var cachedMcpAuthToken: String? = null
 
+    internal fun restore(backup: SettingsBackup) {
+        if (backup.affectsMcp) com.aoooa.adb.mcp.AdbMcpServer.stop()
+        val saved = backup.stage(sp.edit()).commit()
+        cachedLang = null
+        cachedMcpAuthToken = null
+        check(saved)
+    }
+
     fun init(context: Context) {
         appContext = context.applicationContext
         resourcesByLanguage.clear()

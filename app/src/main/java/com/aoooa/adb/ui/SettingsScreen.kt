@@ -55,7 +55,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import kotlin.random.Random
-import org.json.JSONArray
+import com.aoooa.adb.SettingsBackup
+import com.aoooa.adb.writeDocument
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -93,7 +94,8 @@ internal fun SettingsScreen(
     var showImportKeyConfirm by remember { mutableStateOf(false) }
     var pendingImportKeyJson by remember { mutableStateOf("") }
     var showImportConfigConfirm by remember { mutableStateOf(false) }
-    var pendingImportConfigJson by remember { mutableStateOf("") }
+    var pendingBackup by remember { mutableStateOf<SettingsBackup?>(null) }
+    var includeMcp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     var logSizeText by remember { mutableStateOf(AdbManager.formatFileSize(AdbManager.getLogDirectorySize(context))) }
 
@@ -105,48 +107,13 @@ internal fun SettingsScreen(
     val exportBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
+        val sensitive = includeMcp
+        includeMcp = false
         if (uri != null) {
             try {
-                val backupObj = JSONObject().apply {
-                    put("version", 1)
-                    put("appName", "aoooa-adb")
-                    put("exportTime", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()).format(Date()))
-                    put("preferences", JSONObject().apply {
-                        put("themeMode", Prefs.themeMode)
-                        put("themePrimaryColor", Prefs.themePrimaryColor)
-                        put("lang", Prefs.lang)
-                        put("langFollowSystem", Prefs.isLanguageFollowSystem)
-                        put("lanScanAction", Prefs.lanScanAction)
-                    })
-                    val customCats = JSONArray()
-                    Prefs.loadCustomCategories().forEach { customCats.put(it) }
-                    put("customCategories", customCats)
-
-                    val cmdsArray = JSONArray()
-                    Prefs.loadCommands().forEach { cmd ->
-                        cmdsArray.put(cmd.toJson())
-                    }
-                    put("commands", cmdsArray)
-
-                    // 导出 MCP 自定义拦截规则与鉴权配置
-                    val mcpRulesArray = JSONArray()
-                    com.aoooa.adb.mcp.McpRuleEngine.loadRules().forEach { rule ->
-                        mcpRulesArray.put(JSONObject().apply {
-                            put("id", rule.id)
-                            put("type", rule.type.name)
-                            put("pattern", rule.pattern)
-                            put("description", rule.description)
-                        })
-                    }
-                    put("mcpRules", mcpRulesArray)
-                    put("mcpAuthEnabled", Prefs.mcpAuthEnabled)
-                    put("mcpAuthToken", Prefs.mcpAuthToken)
-                    put("mcpPort", Prefs.mcpPort)
-                }
-
-                context.contentResolver.openOutputStream(uri)?.use { os ->
-                    os.write(backupObj.toString(2).toByteArray(Charsets.UTF_8))
-                }
+                val json = SettingsBackup.export(sensitive).toString(2)
+                SettingsBackup.parse(json)
+                writeDocument(context.contentResolver.openOutputStream(uri, "wt"), json)
                 Toast.makeText(context, s.backupExportSuccess, Toast.LENGTH_SHORT).show()
                 AdbManager.log(s.backupExportSuccess + " ✓")
             } catch (e: Exception) {
@@ -166,16 +133,10 @@ internal fun SettingsScreen(
                     isStream.bufferedReader().use { it.readText() }
                 } ?: ""
 
-                val obj = JSONObject(jsonStr)
-                if (!obj.has("commands")) {
-                    Toast.makeText(context, s.backupFormatError, Toast.LENGTH_LONG).show()
-                    AdbManager.log(s.backupFormatError)
-                    return@rememberLauncherForActivityResult
-                }
-                pendingImportConfigJson = jsonStr
+                pendingBackup = SettingsBackup.parse(jsonStr)
                 showImportConfigConfirm = true
             } catch (e: Exception) {
-                Toast.makeText(context, String.format(I18n.current.toastBackupParseFailed, e.message), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, s.backupFormatError, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -191,9 +152,7 @@ internal fun SettingsScreen(
                     Toast.makeText(context, I18n.current.toastKeyFileNotFound, Toast.LENGTH_SHORT).show()
                     return@rememberLauncherForActivityResult
                 }
-                context.contentResolver.openOutputStream(uri)?.use { os ->
-                    os.write(jsonStr.toByteArray(Charsets.UTF_8))
-                }
+                writeDocument(context.contentResolver.openOutputStream(uri, "wt"), jsonStr)
                 Toast.makeText(context, I18n.current.toastKeyExported, Toast.LENGTH_SHORT).show()
                 AdbManager.log(I18n.current.logKeyExported)
             } catch (e: Exception) {
@@ -287,7 +246,10 @@ internal fun SettingsScreen(
             )
             SettingsSubPage.BACKUP_RESTORE -> SettingsBackupRestorePage(
                 s = s,
-                exportBackupLauncher = exportBackupLauncher,
+                onExport = { file, sensitive ->
+                    includeMcp = sensitive
+                    exportBackupLauncher.launch(file)
+                },
                 importBackupLauncher = importBackupLauncher,
                 onExportKey = { showExportKeyConfirm = true },
                 onImportKey = { importKeyLauncher.launch(arrayOf("application/json", "text/*")) },
@@ -528,83 +490,25 @@ internal fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showImportConfigConfirm = false },
             title = { Text(s.importBackupBtn) },
-            text = { ScrollableDialogText(s.backupImportConfigConfirmMsg) },
+            text = {
+                val warning = if (pendingBackup?.affectsMcp == true) s.localized(
+                    "将覆盖 MCP 设置并停止服务。请先检查访问权限。",
+                    "MCP settings will be replaced and the server stopped. Check access before restarting.",
+                    "Настройки MCP будут заменены, сервер остановится. Перед запуском проверьте доступ."
+                ) else ""
+                ScrollableDialogText(listOf(s.backupImportConfigConfirmMsg, warning).filter { it.isNotEmpty() }.joinToString("\n\n"))
+            },
             confirmButton = {
                 Button(
                     onClick = {
                         showImportConfigConfirm = false
                         try {
-                            val obj = JSONObject(pendingImportConfigJson)
-                            if (obj.has("preferences")) {
-                                val prefObj = obj.getJSONObject("preferences")
-                                if (prefObj.has("themeMode")) {
-                                    val tm = ThemeMode.fromId(prefObj.getInt("themeMode"))
-                                    onThemeChange(tm)
-                                }
-                                if (prefObj.has("themePrimaryColor")) {
-                                    val col = prefObj.getLong("themePrimaryColor")
-                                    onPrimaryColorChange(col)
-                                }
-                                if (prefObj.optBoolean("langFollowSystem", false)) {
-                                    onLangChange("system")
-                                } else if (prefObj.has("lang")) {
-                                    val l = prefObj.getString("lang")
-                                    onLangChange(l)
-                                }
-                                if (prefObj.has("lanScanAction")) {
-                                    Prefs.lanScanAction = prefObj.getInt("lanScanAction")
-                                }
-                            }
-                            if (obj.has("customCategories")) {
-                                val catArr = obj.getJSONArray("customCategories")
-                                val cats = mutableListOf<String>()
-                                for (i in 0 until catArr.length()) {
-                                    cats.add(catArr.getString(i))
-                                }
-                                Prefs.saveCustomCategories(cats)
-                            }
-                            if (obj.has("commands")) {
-                                val cmdsArr = obj.getJSONArray("commands")
-                                val cmds = mutableListOf<com.aoooa.adb.model.CommandItem>()
-                                for (i in 0 until cmdsArr.length()) {
-                                    val cObj = cmdsArr.getJSONObject(i)
-                                    cmds.add(com.aoooa.adb.model.CommandItem.fromJson(cObj))
-                                }
-                                Prefs.saveCommands(cmds)
-                            }
-                            if (obj.has("mcpRules")) {
-                                val rulesArr = obj.getJSONArray("mcpRules")
-                                val rulesList = mutableListOf<com.aoooa.adb.mcp.McpRule>()
-                                for (i in 0 until rulesArr.length()) {
-                                    val rObj = rulesArr.getJSONObject(i)
-                                    val typeStr = rObj.optString("type", com.aoooa.adb.mcp.McpRuleType.VERB.name)
-                                    val rType = runCatching { com.aoooa.adb.mcp.McpRuleType.valueOf(typeStr) }.getOrDefault(com.aoooa.adb.mcp.McpRuleType.VERB)
-                                    rulesList.add(
-                                        com.aoooa.adb.mcp.McpRule(
-                                            id = rObj.optString("id", java.util.UUID.randomUUID().toString()),
-                                            type = rType,
-                                            pattern = rObj.optString("pattern", ""),
-                                            description = rObj.optString("description", "")
-                                        )
-                                    )
-                                }
-                                com.aoooa.adb.mcp.McpRuleEngine.saveRules(rulesList)
-                            }
-                            if (obj.has("mcpAuthEnabled")) {
-                                Prefs.mcpAuthEnabled = obj.getBoolean("mcpAuthEnabled")
-                            }
-                            if (obj.has("mcpAuthToken")) {
-                                val tok = obj.getString("mcpAuthToken")
-                                if (tok.isNotBlank()) {
-                                    Prefs.mcpAuthToken = tok
-                                }
-                            }
-                            if (obj.has("mcpPort")) {
-                                val p = obj.getInt("mcpPort")
-                                if (p in 1024..65535) {
-                                    Prefs.mcpPort = p
-                                }
-                            }
+                            val backup = requireNotNull(pendingBackup)
+                            pendingBackup = null
+                            Prefs.restore(backup)
+                            backup.theme?.let { onThemeChange(ThemeMode.fromId(it)) }
+                            backup.color?.let(onPrimaryColorChange)
+                            backup.lang?.let(onLangChange)
                             Toast.makeText(context, s.backupImportSuccess, Toast.LENGTH_SHORT).show()
                             AdbManager.log(s.backupImportSuccess + " ✓")
                         } catch (e: Exception) {
