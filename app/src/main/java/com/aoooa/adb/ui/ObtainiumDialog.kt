@@ -32,6 +32,9 @@ private fun obtainiumUri(prereleases: Boolean): Uri {
         .put("versionExtractionRegEx", "^.+$")
         .put("matchGroupToUse", "0")
         .put("installedVersionMatch", "name")
+        // versionName is the exact tag. Its parenthesized suffix is outside
+        // Obtainium's standard formats, including after an external update.
+        .put("naiveStandardVersionDetection", true)
     val app = JSONObject()
         .put("id", BuildConfig.APPLICATION_ID)
         .put("url", FORK)
