@@ -61,6 +61,9 @@ class PlusAboutTest {
         click("Исходный код этой сборки")
         click("Скачать исходники (ZIP)")
         click("Релизы Aoooa ADB+")
+        click("Обновления через Obtainium")
+        compose.onNodeWithText(fork).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(I18n.ru.close).performClick()
         click("Оригинальный проект aoooa-adb")
         compose.runOnIdle {
             assertEquals(listOf("https://orcid.org/0009-0006-1511-466X", "$fork/tree/$ref",

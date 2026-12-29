@@ -211,7 +211,9 @@
 
 **Aoooa ADB+**：从 [Releases](https://github.com/saksonovdev/aoooa-adbplus/releases) 下载通用 APK，直接覆盖安装旧版 ADB+，无需卸载，即可保留设置和命令。原版可以单独安装。ADB+ 没有内置更新功能。
 
-在 Obtainium 中添加 `https://github.com/saksonovdev/aoooa-adbplus`，使用完整的发布标签，按发布日期排序。请保留序号，`2026.12.29-8(v2.10.1)` 和 `2026.12.29-9(v2.10.1)` 是同一天的两个版本。如需测试版，请开启 **Include prereleases**。
+在 ADB+ 中打开 **设置 → 关于 → 通过 Obtainium 更新**。可按需包含预发布版本。点击 **打开**，在 Obtainium 中确认导入并刷新列表。再次导入将覆盖 Obtainium 中 ADB+ 的设置。
+
+手动设置时，在 Obtainium 中添加 `https://github.com/saksonovdev/aoooa-adbplus`，使用完整的发布标签，按发布日期排序。请保留序号，`2026.12.29-8(v2.10.1)` 和 `2026.12.29-9(v2.10.1)` 是同一天的两个版本。如需测试版，请开启 **Include prereleases**。
 
 **仅适用于原版 aoooa-adb：**
 
