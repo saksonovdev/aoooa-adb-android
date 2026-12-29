@@ -341,7 +341,16 @@ fun CommandsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            if (isSearchActive && searchQuery.isNotBlank()) s.cmdNoMatches else s.cmdNoCommands,
+                            when {
+                                isSearchActive && searchQuery.isNotBlank() -> s.cmdNoMatches
+                                favoritesOnly -> s.localized(
+                                    "此处没有收藏。关闭星标筛选，再点击命令旁的星标。",
+                                    "No favorites here. Turn off the star filter, then tap the star beside a command.",
+                                    "Здесь нет избранных команд. Отключите фильтр со звездой и нажмите звезду рядом с командой."
+                                )
+                                else -> s.cmdNoCommands
+                            },
+                            textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -521,6 +530,7 @@ fun CommandsScreen(
                             )
                             val updated = commandList + newItem
                             Prefs.saveCommands(updated)
+                            favoritesOnly = false
                             refreshData()
                             showAddDialog = false
                         }
