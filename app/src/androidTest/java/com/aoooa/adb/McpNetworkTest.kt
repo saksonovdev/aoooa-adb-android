@@ -20,26 +20,37 @@ class McpNetworkTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun delayedAccessAndFailedRestart() {
-        Prefs.init(ApplicationProvider.getApplicationContext<Context>())
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val notifications = context.getSystemService(android.app.NotificationManager::class.java)
+        fun notified() = notifications.activeNotifications.firstOrNull { it.id == 10088 }?.notification
         val server = AdbMcpServer
         val previousPort = Prefs.mcpPort
         val previousLan = Prefs.mcpAllowLan
         val previousEnabled = Prefs.mcpEnabled
+        val previousAuth = Prefs.mcpAuthEnabled
         val loopback = InetAddress.getByName("127.0.0.1")
         try {
             Prefs.mcpAllowLan = false
+            Prefs.mcpAuthEnabled = true
             val port = ServerSocket(0, 1, loopback).use { it.localPort }
             Prefs.mcpPort = port
-            server.start()
+            server.start(context)
             compose.waitUntil(5000) { !server.isStarting }
             val bound = requireNotNull(server.active)
             assertEquals(listOf("http://127.0.0.1:$port"), bound.addresses)
-            Prefs.mcpAllowLan = true
-            server.refreshListeningAddresses()
+            if (notifications.areNotificationsEnabled()) compose.waitUntil(5000) {
+                notified()?.extras?.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString() == bound.addresses.first()
+            }
             val strings = mutableStateOf(I18n.ru)
             compose.setContent {
                 AoooaAdbTheme { SettingsMcpPage(strings.value) {} }
             }
+            fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+            click(I18n.ru.mcpSwitchLan)
+            compose.onNodeWithText(I18n.ru.mcpLanWarnConfirm).performClick()
+            compose.onNodeWithText(I18n.ru.mcpRestartCancel).performClick()
+            server.refreshListeningAddresses()
             for (s in listOf(I18n.ru, I18n.en, I18n.zh)) {
                 compose.runOnIdle { strings.value = s }
                 compose.onNodeWithText(s.mcpSwitchLan).performScrollTo().assertIsNotSelected()
@@ -49,6 +60,12 @@ class McpNetworkTest {
             compose.waitForIdle()
             assertFalse(Prefs.mcpAllowLan)
             assertEquals(bound, server.active)
+            click(I18n.zh.mcpSwitchLan)
+            compose.onNodeWithText(I18n.zh.mcpLanWarnConfirm).performClick()
+            compose.onNodeWithText(I18n.zh.mcpRestartConfirm).performClick()
+            compose.waitUntil(5000) { server.active?.allowLan == true }
+            click(I18n.zh.mcpSwitchLan)
+            compose.waitUntil(5000) { server.active == bound }
             ServerSocket(0, 1, loopback).use { busy ->
                 Prefs.mcpPort = busy.localPort
                 Socket(loopback, port).use { client ->
@@ -57,6 +74,8 @@ class McpNetworkTest {
                     compose.waitUntil(5000) { !server.isStarting }
                     assertNull(server.active)
                     assertFalse(Prefs.mcpEnabled)
+                    assertEquals(busy.localPort, server.startFailure?.first)
+                    compose.waitUntil(5000) { notified() == null }
                     assertEquals(-1, try { client.getInputStream().read() } catch (_: java.net.SocketException) { -1 })
                 }
             }
@@ -66,6 +85,7 @@ class McpNetworkTest {
             Prefs.mcpPort = previousPort
             Prefs.mcpAllowLan = previousLan
             Prefs.mcpEnabled = previousEnabled
+            Prefs.mcpAuthEnabled = previousAuth
         }
     }
 }

@@ -116,6 +116,7 @@ internal fun SettingsMcpConfigPage(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        McpStartFailure(s)
                         Spacer(Modifier.height(8.dp))
 
                         Row(

@@ -132,6 +132,7 @@ internal fun SettingsMcpPage(
 
                         Spacer(Modifier.height(14.dp))
 
+                        McpStartFailure(s)
                         // 胶囊开关 1：开启 MCP 服务
                         FilterChip(
                             selected = isRunning,
@@ -692,7 +693,7 @@ internal fun SettingsMcpPage(
         AlertDialog(
             onDismissRequest = { showRestartDialog = false },
             title = { Text(s.mcpRestartDialogTitle) },
-            text = { Text(s.mcpRestartDialogMsg) },
+            text = { ScrollableDialogText(s.mcpRestartDialogMsg) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -715,5 +716,12 @@ internal fun SettingsMcpPage(
                 }
             }
         )
+    }
+}
+
+@Composable
+internal fun McpStartFailure(s: Strings) {
+    AdbMcpServer.startFailure?.let { (port, reason) ->
+        Text(String.format(s.logMcpStartFailed, port, reason), color = MaterialTheme.colorScheme.error)
     }
 }
