@@ -116,6 +116,7 @@ internal fun SettingsMcpConfigPage(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        McpStartFailure(s)
                         Spacer(Modifier.height(8.dp))
 
                         Row(
@@ -123,7 +124,7 @@ internal fun SettingsMcpConfigPage(
                             horizontalArrangement = Arrangement.End
                         ) {
                             Button(
-                                enabled = isPortValid && parsedPort != Prefs.mcpPort,
+                                enabled = !AdbMcpServer.isStarting && isPortValid && parsedPort != Prefs.mcpPort,
                                 onClick = {
                                     if (parsedPort != null && isPortValid) {
                                         Prefs.mcpPort = parsedPort

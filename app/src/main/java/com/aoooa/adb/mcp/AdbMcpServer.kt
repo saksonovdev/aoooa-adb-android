@@ -1,7 +1,14 @@
 package com.aoooa.adb.mcp
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkRequest
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.aoooa.adb.AdbManager
 import com.aoooa.adb.BuildConfig
 import com.aoooa.adb.Prefs
@@ -31,18 +38,28 @@ import java.nio.charset.StandardCharsets
  */
 object AdbMcpServer {
 
-    val isRunning = mutableStateOf(false)
+    internal var active by mutableStateOf<McpListener?>(null)
+        private set
+    val isRunning = derivedStateOf { active != null }
 
     /** 启动流程进行中标记，防止并发重复绑定端口。 */
-    @Volatile
-    private var isStarting = false
+    var isStarting by mutableStateOf(false)
+        private set
+    internal var startFailure by mutableStateOf<Pair<Int, String>?>(null)
+        private set
 
     /** 启动代际号：停止或重启时递增，用于作废在途的端口绑定。 */
     private val startToken = java.util.concurrent.atomic.AtomicInteger(0)
 
     private var appContext: Context? = null
     private var serverSocket: ServerSocket? = null
+    private val clients = mutableMapOf<Socket, Job>()
+    internal val clientCount: Int get() = synchronized(this) { clients.size }
+    private val bindLock = Mutex()
+    private val refreshLock = Mutex()
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var serverJob: Job? = null
+    private var previousAccept: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     /** 全局命令执行互斥锁：限制并发排队执行，防止多命令争抢底层通道 */
@@ -51,9 +68,6 @@ object AdbMcpServer {
     /** SSE 活跃客户端连接输出流集合 */
     private val sessions = McpSseSessions()
     private val httpSessions = McpHttpSessions()
-
-    /** 当前监听地址缓存：由启动/重启流程在 IO 线程刷新，界面只读取该状态，避免组合期枚举网卡 */
-    private val cachedAddresses = mutableStateOf<List<String>>(emptyList())
 
     /**
      * 启动 MCP 服务端。
@@ -76,63 +90,83 @@ object AdbMcpServer {
         }
 
         isStarting = true
+        startFailure = null
         val token = startToken.incrementAndGet()
+        val port = Prefs.mcpPort
+        val allowLan = Prefs.mcpAllowLan
+        val closing = previousAccept
         scope.launch {
-            val port = Prefs.mcpPort
-            val allowLan = Prefs.mcpAllowLan
+            bindLock.lock()
+            var candidate: ServerSocket? = null
             try {
+                // Android may keep the port bound until the old blocking accept unwinds.
+                closing?.join()
+                if (startToken.get() != token) return@launch
                 val bindAddress = if (allowLan) {
                     InetAddress.getByName("0.0.0.0")
                 } else {
                     InetAddress.getByName("127.0.0.1")
                 }
 
-                val socket = ServerSocket()
+                val socket = ServerSocket().also { candidate = it }
                 socket.reuseAddress = true
                 socket.bind(InetSocketAddress(bindAddress, port))
-
-                // 绑定期间可能已执行停止或重新启动，此时不得提交运行状态
-                if (startToken.get() != token) {
+                val bound = McpListener(socket.localPort, socket.inetAddress.isAnyLocalAddress)
+                val listener = bound.copy(addresses = computeListeningAddresses(bound))
+                synchronized(AdbMcpServer) {
+                    if (startToken.get() != token) return@launch
+                    serverSocket = socket
+                    previousAccept = null
+                    candidate = null
+                    active = listener
+                    if (listener.allowLan) observeNetworks()
                     isStarting = false
-                    try {
-                        socket.close()
-                    } catch (e: Exception) {
-                        AdbManager.debugLog("[MCP] 作废的监听端口关闭失败: ${e.javaClass.simpleName}: ${e.message}")
-                    }
-                    return@launch
-                }
-
-                serverSocket = socket
-                isRunning.value = true
-                isStarting = false
-
-                serverJob = scope.launch {
-                    while (isActive && !socket.isClosed) {
-                        try {
-                            val client = socket.accept()
-                            launch { handleClientSocket(client) }
-                        } catch (e: Exception) {
-                            AdbManager.debugLog("[MCP] accept 循环结束: ${e.javaClass.simpleName}: ${e.message}")
-                            break
+                    serverJob = scope.launch {
+                        while (isActive && !socket.isClosed) {
+                            try {
+                                val client = socket.accept()
+                                synchronized(AdbMcpServer) {
+                                    if (serverSocket !== socket) {
+                                        client.close()
+                                    } else {
+                                        scope.launch {
+                                            try {
+                                                handleClientSocket(client)
+                                            } catch (e: IOException) {
+                                                AdbManager.debugLog("[MCP] ${e.message}")
+                                            }
+                                        }.also { clients[client] = it }.invokeOnCompletion {
+                                            synchronized(AdbMcpServer) { clients.remove(client) }
+                                            runCatching { client.close() }
+                                        }
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                synchronized(AdbMcpServer) {
+                                    if (serverSocket === socket) {
+                                        Prefs.mcpEnabled = false
+                                        stop()
+                                    }
+                                }
+                                break
+                            }
                         }
                     }
-                }
-
-                val addrs = computeListeningAddresses()
-                cachedAddresses.value = addrs
-                AdbManager.log(String.format(I18n.current.logMcpStarted, addrs.firstOrNull() ?: ""))
-                AdbManager.debugLog("[MCP] ServerSocket 成功监听: ${addrs.joinToString(", ")}")
-
-                appContext?.let { ctx ->
-                    McpNotificationHelper.showMcpRunningNotification(ctx, addrs)
+                    AdbManager.log(String.format(I18n.current.logMcpStarted, listener.addresses.first()))
+                    appContext?.let { McpNotificationHelper.showMcpRunningNotification(it, listener.addresses) }
                 }
             } catch (e: Exception) {
-                isStarting = false
-                AdbManager.log(String.format(I18n.current.logMcpStartFailed, port, e.localizedMessage ?: e.message ?: ""))
-                AdbManager.debugLog("[MCP] ServerSocket 启动异常: ${e.stackTraceToString()}")
-                // 启动失败时同步回落开关状态，避免界面显示为已启用
-                Prefs.mcpEnabled = false
-                stop()
+                synchronized(AdbMcpServer) {
+                    if (startToken.get() != token) return@launch
+                    val reason = e.localizedMessage ?: e.javaClass.simpleName
+                    startFailure = port to reason
+                    AdbManager.log(String.format(I18n.current.logMcpStartFailed, port, reason))
+                    Prefs.mcpEnabled = false
+                    stop()
+                }
+            } finally {
+                runCatching { candidate?.close() }
+                bindLock.unlock()
             }
         }
         return true
@@ -147,17 +181,28 @@ object AdbMcpServer {
             AdbManager.log(I18n.current.logMcpStopped)
             AdbManager.debugLog("[MCP] 服务及连接已释放")
         }
-        isRunning.value = false
+        active = null
+        networkCallback?.let { callback ->
+            runCatching { appContext?.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
         isStarting = false
         startToken.incrementAndGet()
-        cachedAddresses.value = emptyList()
-        serverJob?.cancel()
+        serverJob?.let {
+            previousAccept = it
+            it.cancel()
+        }
         serverJob = null
 
         try {
             serverSocket?.close()
         } catch (_: Exception) {}
         serverSocket = null
+        clients.toList().forEach { (socket, job) ->
+            job.cancel()
+            runCatching { socket.close() }
+        }
+        clients.clear()
 
         // 清理所有已连接的 SSE 客户端
         sessions.closeAll()
@@ -180,23 +225,30 @@ object AdbMcpServer {
         return start(context)
     }
 
-    /**
-     * 获取当前服务监听的所有可用访问地址列表。
-     * 直接返回启动流程中缓存的快照，不做网卡枚举，可在组合阶段安全调用。
-     */
-    fun getListeningAddresses(): List<String> = cachedAddresses.value
-
-    /**
-     * 在后台重新枚举并刷新访问地址缓存。
-     * 供界面在局域网开关变化后调用，避免在组合阶段执行网卡枚举。
-     */
-    fun refreshListeningAddresses() {
-        if (!isRunning.value) {
-            cachedAddresses.value = emptyList()
-            return
+    private fun observeNetworks() {
+        val manager = appContext?.getSystemService(ConnectivityManager::class.java) ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = refreshListeningAddresses()
+            override fun onLost(network: Network) = refreshListeningAddresses()
         }
+        runCatching {
+            manager.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
+            networkCallback = callback
+        }.onFailure { AdbManager.debugLog("[MCP] ${it.message}") }
+    }
+
+    fun refreshListeningAddresses() {
         scope.launch {
-            cachedAddresses.value = computeListeningAddresses()
+            refreshLock.withLock {
+                val listener = active ?: return@launch
+                val addresses = computeListeningAddresses(listener)
+                synchronized(AdbMcpServer) {
+                    if (active === listener) {
+                        active = listener.copy(addresses = addresses)
+                        appContext?.let { McpNotificationHelper.showMcpRunningNotification(it, addresses) }
+                    }
+                }
+            }
         }
     }
 
@@ -204,12 +256,12 @@ object AdbMcpServer {
      * 枚举当前可用的访问地址（含局域网 IP）。
      * 会遍历全部网络接口，属于阻塞操作，只能在后台线程或协程中调用。
      */
-    private fun computeListeningAddresses(): List<String> {
-        val port = Prefs.mcpPort
+    private fun computeListeningAddresses(listener: McpListener): List<String> {
+        val port = listener.port
         val addresses = mutableListOf<String>()
         addresses.add("http://127.0.0.1:$port")
 
-        if (Prefs.mcpAllowLan) {
+        if (listener.allowLan) {
             try {
                 val interfaces = NetworkInterface.getNetworkInterfaces()
                 while (interfaces.hasMoreElements()) {
@@ -377,7 +429,7 @@ object AdbMcpServer {
                     BufferedWriter(OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), 8 * 1024),
                     false
                 )
-                while (true) {
+                while (currentCoroutineContext().isActive && !s.isClosed) {
                     val request = try {
                         readHttpRequest(input)
                     } catch (e: java.net.SocketTimeoutException) {
@@ -387,6 +439,7 @@ object AdbMcpServer {
                         return@use
                     } ?: return@use
 
+                    currentCoroutineContext().ensureActive()
                     AdbManager.debugLog("[MCP] 收到请求: ${request.method} ${request.path}")
                     val reusable = try {
                         handleHttpRequest(request, input, printWriter, s, pages)
