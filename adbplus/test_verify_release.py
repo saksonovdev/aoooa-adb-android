@@ -1,4 +1,7 @@
 import unittest
+from unittest.mock import patch
+from datetime import date
+from version import reserved, select
 import struct
 from publish import check_available
 from verify_release import check_elf
@@ -7,6 +10,11 @@ from verify_release import PACKAGE, SIGNER, check_manifest
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_interrupted_upload_reserves_revision(self):
+        refs = "abc\trefs/tags/2026.12.29-9(v2.10.1)\n"
+        with patch("version.published", return_value=[]), patch("version.subprocess.check_output", return_value=refs):
+            self.assertEqual(select(date(2026, 12, 29), "auto", "", reserved)[1], 10)
+
     def test_reserved_tag_and_stale_commit(self):
         tag = "2026.12.29-3(v2.10.1)"
         refs = "abc\trefs/heads/adbplus"
