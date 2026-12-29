@@ -196,7 +196,9 @@ object Prefs {
                 val nameZh = obj.optString("nameZh", "")
                 val nameEn = obj.optString("nameEn", "")
                 val savedRu = obj.optString("nameRu", "")
+                val item = com.aoooa.adb.model.CommandItem.fromJson(obj)
                 val nameRu = when {
+                    item.explicitTitles != null -> savedRu
                     preset == null -> savedRu
                     // Legacy editors changed only the active language. Never describe
                     // a different command using an untouched catalog translation.
@@ -210,17 +212,10 @@ object Prefs {
                     preset.nameEn == nameEn -> preset.nameRu
                     else -> ""
                 }
-                list.add(
-                    com.aoooa.adb.model.CommandItem(
-                        id = if (id.isNotBlank()) id else java.util.UUID.randomUUID().toString(),
-                        nameZh = nameZh,
-                        nameEn = nameEn,
-                        nameRu = nameRu,
-                        command = cmd,
-                        category = obj.optString("category", "custom"),
-                        isBuiltin = obj.optBoolean("isBuiltin", false)
-                    )
-                )
+                val titles = if (preset != null && item.explicitTitles == null && nameRu != savedRu && preset.command != cmd) {
+                    item.legacyTitles(preset)
+                } else item.explicitTitles
+                list.add(item.copy(nameRu = nameRu, command = cmd, explicitTitles = titles))
             }
             if (list.isEmpty()) {
                 getDefaultCommands()
@@ -239,16 +234,7 @@ object Prefs {
         try {
             val jsonArray = org.json.JSONArray()
             for (item in list) {
-                val obj = org.json.JSONObject().apply {
-                    put("id", item.id)
-                    put("nameZh", item.nameZh)
-                    put("nameEn", item.nameEn)
-                    put("nameRu", item.nameRu)
-                    put("command", item.command)
-                    put("category", item.category)
-                    put("isBuiltin", item.isBuiltin)
-                }
-                jsonArray.put(obj)
+                jsonArray.put(item.toJson())
             }
             sp.edit().putString("custom_commands_json", jsonArray.toString()).apply()
         } catch (e: Exception) {

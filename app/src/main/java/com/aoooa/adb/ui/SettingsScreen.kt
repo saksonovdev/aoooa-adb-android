@@ -121,15 +121,7 @@ internal fun SettingsScreen(
 
                     val cmdsArray = JSONArray()
                     Prefs.loadCommands().forEach { cmd ->
-                        cmdsArray.put(JSONObject().apply {
-                            put("id", cmd.id)
-                            put("nameZh", cmd.nameZh)
-                            put("nameEn", cmd.nameEn)
-                            put("nameRu", cmd.nameRu)
-                            put("command", cmd.command)
-                            put("category", cmd.category)
-                            put("isBuiltin", cmd.isBuiltin)
-                        })
+                        cmdsArray.put(cmd.toJson())
                     }
                     put("commands", cmdsArray)
 
@@ -571,17 +563,7 @@ internal fun SettingsScreen(
                                 val cmds = mutableListOf<com.aoooa.adb.model.CommandItem>()
                                 for (i in 0 until cmdsArr.length()) {
                                     val cObj = cmdsArr.getJSONObject(i)
-                                    cmds.add(
-                                        com.aoooa.adb.model.CommandItem(
-                                            id = cObj.optString("id", java.util.UUID.randomUUID().toString()),
-                                            nameZh = cObj.optString("nameZh", ""),
-                                            nameEn = cObj.optString("nameEn", ""),
-                                            nameRu = cObj.optString("nameRu", ""),
-                                            command = cObj.optString("command", ""),
-                                            category = cObj.optString("category", "custom"),
-                                            isBuiltin = cObj.optBoolean("isBuiltin", false)
-                                        )
-                                    )
+                                    cmds.add(com.aoooa.adb.model.CommandItem.fromJson(cObj))
                                 }
                                 Prefs.saveCommands(cmds)
                             }
