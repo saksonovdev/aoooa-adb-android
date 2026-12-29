@@ -27,6 +27,11 @@ pair=$(python3 adbplus/version.py) || exit 1
 
 <img src="icon/adbplus.svg" width="128" height="128" alt="Робот Android с терминалом и шестерёнкой">
 
+На Android 13+ лаунчеры с тематическими значками могут использовать
+[монохромный вектор](adbplus-res/drawable/plus_monochrome.xml). Этот XML — исходник маски.
+Адаптация робота Android © 2026 saksonovdev, автор оригинала Google,
+[Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 После правки [SVG](icon/adbplus.svg) выполните `sh adbplus/icon/render.sh` из корня проекта.
 Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `adbplus-res`, поэтому для сборки APK
 эти инструменты не нужны. В Android 8 и новее форму иконки задаёт лаунчер.
