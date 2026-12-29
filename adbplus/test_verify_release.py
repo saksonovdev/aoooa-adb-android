@@ -46,6 +46,7 @@ class ReleaseTest(unittest.TestCase):
     def test_reject_incompatible_artifacts(self):
         for manifest, cert in [
             (self.apk + "\napplication-debuggable", self.cert),
+            (self.apk + "\nuses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'", self.cert),
             (self.apk.replace(PACKAGE, "com.aoooa.adb"), self.cert),
             (self.apk.replace("2903", "2904"), self.cert),
             (self.apk, self.cert.replace(SIGNER, "0" * 64)),

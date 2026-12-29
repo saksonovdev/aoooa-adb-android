@@ -44,6 +44,9 @@ gradle.beforeProject { p ->
                 config.versionCode = code.toInteger()
                 dsl.buildTypes.each { type ->
                     dsl.sourceSets.getByName(type.name).res.srcDir(new File(plusDir, 'adbplus-res'))
+                    if (!(type.name == 'debug' && p.findProperty('usbHardwareTest') == 'true')) {
+                        dsl.sourceSets.getByName(type.name).manifest.srcFile(new File(plusDir, 'AndroidManifest.xml'))
+                    }
                 }
                 dsl.sourceSets.getByName('main').assets.srcDir(assets)
                 dsl.sourceSets.getByName('test').java.srcDir(new File(plusDir, 'test'))

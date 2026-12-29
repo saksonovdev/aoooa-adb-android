@@ -26,6 +26,8 @@ def check_manifest(badging, certificates, floor):
     fields = dict(re.findall(r"(\w+)='([^']*)'", badging.splitlines()[0]))
     if fields.get("name") != PACKAGE or "application-debuggable" in badging:
         raise ValueError("Expected a non-debuggable ADB+ APK")
+    if "android.permission.REQUEST_INSTALL_PACKAGES" in badging:
+        raise ValueError("Unexpected local package installation permission")
     signers = re.findall(r"^Signer #\d+ certificate SHA-256 digest: (\w+)$", certificates, re.M)
     if signers != [SIGNER]:
         raise ValueError("Signing certificate does not match published ADB+ APKs")
