@@ -3,7 +3,7 @@
 ## Перед изменениями
 
 1. Проверьте `git status -sb`, `git remote -v` и `git branch -vv`. Определяйте репозитории по URL:
-   `saksonovdev/aoooa-adb-android` — форк, `aoooa101/aoooa-adb-android` — upstream.
+   `saksonovdev/aoooa-adbplus` — форк, `aoooa101/aoooa-adb-android` — upstream.
    В разных клонах `origin` может указывать на любой из них.
 2. Уточните назначение изменений по задаче. Отделяйте правки для upstream от правок ADB+ по веткам и коммитам.
    Если задачи идут параллельно, используйте отдельные рабочие деревья. Сохраняйте чужие незакоммиченные изменения.
@@ -15,7 +15,7 @@
 - Ветки PR для upstream создавайте от проверенного `main`. Цель PR — `aoooa101/aoooa-adb-android:main`.
   Перед отправкой просмотрите `git log` и `git diff` относительно upstream. Исключите брендинг, ID пакета, версии,
   ссылки и сборочные файлы ADB+, а также этот workflow и инструкции форка.
-- Правки для ADB+ отправляйте в `adbplus` или в ветку от неё с PR в `saksonovdev/aoooa-adb-android:adbplus`.
+- Правки для ADB+ отправляйте в `adbplus` или в ветку от неё с PR в `saksonovdev/aoooa-adbplus:adbplus`.
   Не отправляйте локальную ветку `adbplus` как PR в upstream.
 - После проверки собственных исправлений для upstream включайте их в `adbplus`, не дожидаясь принятия PR.
   Проверяйте состав ветки PR перед слиянием. Не переносите в ветку PR изменения форка.

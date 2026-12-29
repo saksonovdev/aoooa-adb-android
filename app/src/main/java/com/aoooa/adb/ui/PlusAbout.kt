@@ -19,7 +19,7 @@ import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
 
 internal val isPlusBuild = BuildConfig.APPLICATION_ID == "com.github.saksonovdev.aoooa.adb"
-private const val FORK = "https://github.com/saksonovdev/aoooa-adb-android"
+private const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
 private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
 
 @Composable

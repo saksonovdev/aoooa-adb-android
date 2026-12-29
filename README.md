@@ -8,12 +8,12 @@
 | `main` | Зеркало `aoooa101/aoooa-adb-android:main` с ежедневной синхронизацией. |
 | `feature/*`, `fix/*` | Ветки от чистого `main` для PR в оригинальный проект. |
 
-[Сборка, PR и rebase](adbplus/README.md) · [Инструкции для агентов](adbplus/AGENTS.md) · [Синхронизация main](https://github.com/saksonovdev/aoooa-adb-android/actions/workflows/sync-upstream.yml)
+[Сборка, PR и rebase](adbplus/README.md) · [Инструкции для агентов](adbplus/AGENTS.md) · [Синхронизация main](https://github.com/saksonovdev/aoooa-adbplus/actions/workflows/sync-upstream.yml)
 
 > Оригинал: [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
 > Изменения © 2026 saksonovdev, 28.12.2026: русская локализация, адаптация интерфейса и отдельная сборка.
 > [GNU GPL v3 или более поздняя версия](LICENSE), без гарантий. [Сторонние компоненты](THIRD_PARTY_NOTICES).
-> [Релизы форка](https://github.com/saksonovdev/aoooa-adb-android/releases). Ниже — описание оригинального проекта.
+> [Релизы форка](https://github.com/saksonovdev/aoooa-adbplus/releases). Ниже — описание оригинального проекта.
 
 <div align="center">
 

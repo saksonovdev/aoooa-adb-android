@@ -5,7 +5,7 @@
 Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../LICENSE). Гарантии не предоставляются.
 См. также [уведомления о сторонних компонентах](../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
 
-Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adb-android](https://github.com/saksonovdev/aoooa-adb-android/tree/adbplus).
+Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adbplus](https://github.com/saksonovdev/aoooa-adbplus/tree/adbplus).
 Она задаёт название **Aoooa ADB+** под иконкой и идентификатор `com.github.saksonovdev.aoooa.adb`.
 Приложение можно установить рядом с оригинальным `com.aoooa.adb`.
 
@@ -17,7 +17,7 @@
 ./gradlew -I adbplus/adbplus.gradle :app:assembleDebug
 ```
 
-Универсальный APK для ARM64 и ARM32: `app/build/adbplus/outputs/apk/debug/*universal.apk`.
+Универсальный APK для ARM64 и ARM32: `app/build/adbplus/outputs/apk/debug/aoooa-adbplus-*universal.apk`.
 Для обновления поверх RU Test нужен тот же ключ подписи. Gradle использует локальный отладочный ключ, который не хранится в репозитории.
 
 Обычная команда `./gradlew :app:assembleDebug` сохраняет исходные название, иконку и идентификатор.
@@ -45,8 +45,8 @@ The Android robot is reproduced or modified from work created and shared by Goog
 В примерах `fork` указывает на репозиторий saksonovdev, `upstream` — на оригинал. Для нового клона:
 
 ```sh
-git clone -o fork https://github.com/saksonovdev/aoooa-adb-android.git
-cd aoooa-adb-android
+git clone -o fork https://github.com/saksonovdev/aoooa-adbplus.git
+cd aoooa-adbplus
 git remote add upstream https://github.com/aoooa101/aoooa-adb-android.git
 ```
 
@@ -61,7 +61,7 @@ git fetch fork
 git rev-list --left-right --count upstream/main...fork/main
 ```
 
-Ожидаемый результат — `0 0`. Если форк отстаёт, запустите [Sync main with upstream](https://github.com/saksonovdev/aoooa-adb-android/actions/workflows/sync-upstream.yml)
+Ожидаемый результат — `0 0`. Если форк отстаёт, запустите [Sync main with upstream](https://github.com/saksonovdev/aoooa-adbplus/actions/workflows/sync-upstream.yml)
 через **Run workflow** из `adbplus`, затем повторите проверку. Если в `fork/main` есть собственные коммиты,
 сначала разберите расхождение через `git log --left-right --oneline upstream/main...fork/main`.
 
@@ -157,12 +157,12 @@ git push --force-with-lease="refs/heads/adbplus:$before" fork HEAD:refs/heads/ad
 
 ### Обновление через Obtainium
 
-1. Добавьте GitHub-репозиторий `https://github.com/saksonovdev/aoooa-adb-android`.
+1. Добавьте GitHub-репозиторий `https://github.com/saksonovdev/aoooa-adbplus`.
 2. Включите предварительные релизы (**Include prereleases**), чтобы видеть тестовые выпуски ADB+.
 3. Используйте тег релиза как источник версии и сортировку по дате публикации.
    Сохраняйте номер после дефиса: если извлечь только дату, выпуски одного дня будут неразличимы.
 
-Также можно установить APK из [релизов форка](https://github.com/saksonovdev/aoooa-adb-android/releases) поверх текущей версии.
+Также можно установить APK из [релизов форка](https://github.com/saksonovdev/aoooa-adbplus/releases) поверх текущей версии.
 
 ## Публикация
 

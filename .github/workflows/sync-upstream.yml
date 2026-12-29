@@ -12,7 +12,7 @@ concurrency: sync-upstream-main
 
 jobs:
   sync:
-    if: github.repository == 'saksonovdev/aoooa-adb-android' && github.ref == 'refs/heads/adbplus'
+    if: github.repository == 'saksonovdev/aoooa-adbplus' && github.ref == 'refs/heads/adbplus'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
