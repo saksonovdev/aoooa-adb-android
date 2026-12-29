@@ -42,7 +42,11 @@ fun CommandsScreen(
     onNavigateToHome: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val connected by AdbManager.connected
+    val connected = AdbManager.connected.value
+    val session = AdbManager.sessionId.intValue
+    val device = AdbManager.deviceName.value
+    val fastboot = AdbManager.isFastbootMode.value
+    var pendingRun by remember(session, connected, device, fastboot) { mutableStateOf<CommandItem?>(null) }
 
     var commandList by remember { mutableStateOf(Prefs.loadCommands()) }
     var customCategories by remember { mutableStateOf(Prefs.loadCustomCategories()) }
@@ -84,7 +88,7 @@ fun CommandsScreen(
         customCategories = Prefs.loadCustomCategories()
     }
 
-    fun runAndShowResult(item: CommandItem) {
+    fun runAndShowResult(item: CommandItem, expectedSession: Int) {
         resultDialogTitle = item.displayName(lang)
         resultDialogCommand = item.command
         resultDialogOutput = null
@@ -95,11 +99,23 @@ fun CommandsScreen(
             val output = if (!connected) {
                 s.terminalNotConnected
             } else {
-                AdbManager.execCapture(item.command).ifBlank { s.logNoOutput }
+                AdbManager.execCapture(item.command, expectedSession).ifBlank { s.logNoOutput }
             }
             resultDialogOutput = output
             isRunningCommand = false
         }.start()
+    }
+
+    pendingRun?.let { item ->
+        val target = "${if (fastboot) "Fastboot" else "ADB"} · ${device.ifBlank { s.statusConnected }}"
+        ConfirmCommand(s, item.displayName(lang), item.command, target,
+            onDismiss = { pendingRun = null },
+            onConfirm = {
+                pendingRun = null
+                if (AdbManager.connected.value && AdbManager.sessionId.intValue == session &&
+                    device == AdbManager.deviceName.value && fastboot == AdbManager.isFastbootMode.value
+                ) runAndShowResult(item, session)
+            })
     }
 
     // 过滤命令列表
@@ -394,8 +410,10 @@ fun CommandsScreen(
                                         onClick = {
                                             if (isManageMode) {
                                                 if (isChecked) selectedIds.remove(item.id) else selectedIds.add(item.id)
+                                            } else if (connected && item.requiresConfirmation) {
+                                                pendingRun = item
                                             } else {
-                                                runAndShowResult(item)
+                                                runAndShowResult(item, session)
                                             }
                                         },
                                         onLongClick = {
@@ -474,6 +492,7 @@ fun CommandsScreen(
         var newNameEn by remember { mutableStateOf("") }
         var newCmd by remember { mutableStateOf("") }
         var newCat by remember { mutableStateOf("custom") }
+        var confirmRun by remember { mutableStateOf(false) }
 
         AdaptiveActionDialog(
             onDismissRequest = { showAddDialog = false },
@@ -499,6 +518,7 @@ fun CommandsScreen(
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
@@ -526,6 +546,7 @@ fun CommandsScreen(
                                 nameRu = if (lang == "ru") name else "",
                                 command = cmd,
                                 category = newCat,
+                                confirmRun = confirmRun,
                                 isBuiltin = false
                             )
                             val updated = commandList + newItem
@@ -587,6 +608,7 @@ fun CommandsScreen(
         var editName by remember { mutableStateOf(item.displayName(lang)) }
         var editCmd by remember { mutableStateOf(item.command) }
         var editCat by remember { mutableStateOf(item.category) }
+        var confirmRun by remember { mutableStateOf(item.confirmRun) }
 
         AdaptiveActionDialog(
             onDismissRequest = { editingItem = null },
@@ -606,6 +628,7 @@ fun CommandsScreen(
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    if (!item.isBuiltin) ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
@@ -627,7 +650,7 @@ fun CommandsScreen(
                         if (name.isNotBlank() && cmd.isNotBlank()) {
                             val updated = commandList.map {
                                 if (it.id == item.id) {
-                                    it.edited(lang, name, cmd, editCat)
+                                    it.edited(lang, name, cmd, editCat).copy(confirmRun = confirmRun)
                                 } else it
                             }
                             Prefs.saveCommands(updated)
