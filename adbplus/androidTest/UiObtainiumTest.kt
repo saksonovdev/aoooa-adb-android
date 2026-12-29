@@ -81,8 +81,9 @@ class UiObtainiumTest {
                 ObtainiumDialog(I18n.ru, { fail() }) { throw ActivityNotFoundException() }
             }
         }
+        compose.onNodeWithText("Скопировать адрес").performScrollTo()
         compose.onNodeWithText("Открыть").performClick()
-        compose.onNodeWithText("Не удалось открыть Obtainium", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Не удалось открыть Obtainium", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Скопировать адрес").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(repo, context.getSystemService(ClipboardManager::class.java)

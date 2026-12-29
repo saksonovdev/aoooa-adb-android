@@ -71,7 +71,14 @@ internal fun ObtainiumDialog(
         onDismissRequest = onDismiss,
         title = { Text("Obtainium") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val scroll = rememberScrollState()
+            LaunchedEffect(unavailable) { if (unavailable) scroll.scrollTo(0) }
+            Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (unavailable) Text(s.localized(
+                    "无法打开 Obtainium。复制地址，安装 Obtainium 后点击“添加”，粘贴地址并选择下列设置。",
+                    "Couldn’t open Obtainium. Copy the address, install Obtainium, tap Add, paste the address and choose the settings below.",
+                    "Не удалось открыть Obtainium. Скопируйте адрес, установите Obtainium, нажмите «Добавить», вставьте адрес и выберите параметры ниже."
+                ))
                 Text(FORK)
                 Text(s.localized(
                     "版本：完整发布标签（含序号）。按发布日期排序。",
@@ -85,11 +92,7 @@ internal fun ObtainiumDialog(
                     Checkbox(prereleases, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                     Text(s.localized("包含预发布版本", "Include prereleases", "Включать тестовые выпуски"))
                 }
-                if (unavailable) Text(s.localized(
-                    "无法打开 Obtainium。复制地址，安装 Obtainium 后点击“添加”，粘贴地址并选择上述设置。",
-                    "Couldn’t open Obtainium. Copy the address, install Obtainium, tap Add, paste the address and choose the settings above.",
-                    "Не удалось открыть Obtainium. Скопируйте адрес, установите Obtainium, нажмите «Добавить», вставьте адрес и выберите указанные параметры."
-                )) else Text(s.localized(
+                if (!unavailable) Text(s.localized(
                     "在 Obtainium 中确认导入并刷新列表。再次导入会覆盖此应用的设置。",
                     "Confirm the import in Obtainium and refresh the list. Reimporting replaces this app’s settings.",
                     "Подтвердите импорт в Obtainium и обновите список. Повторный импорт заменит настройки этого приложения в Obtainium."
