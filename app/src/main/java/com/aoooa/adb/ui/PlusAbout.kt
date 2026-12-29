@@ -57,9 +57,9 @@ internal fun PlusAbout(s: Strings) {
         }
         Text(
             s.localized(
-                "修改 © 2026 saksonovdev\n2026-12-28：俄语本地化、界面调整和独立安装包。",
-                "Changes © 2026 saksonovdev\n2026-12-28: Russian localization, layout fixes and a separate Android package.",
-                "Изменения © 2026 saksonovdev\n28.12.2026: русский перевод, адаптация интерфейса и отдельная сборка."
+                "修改 © saksonovdev · 2026-12-29",
+                "Changes © saksonovdev · 2026-12-29",
+                "Изменения © saksonovdev · 29.12.2026"
             ),
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
         )
