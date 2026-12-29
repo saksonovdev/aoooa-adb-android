@@ -44,7 +44,10 @@ class UiLinksTest {
         }
         fun check(label: String, url: String) {
             compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
+            val guide = url.endsWith("help.md")
+            if (guide) compose.onNodeWithContentDescription("GitHub").performClick()
             compose.runOnIdle { assertEquals(url, clipboard.primaryClip?.getItemAt(0)?.text?.toString()) }
+            if (guide) compose.onNodeWithContentDescription(I18n.forLanguage(language.value).close).performClick()
         }
         for ((lang, path) in mapOf("ru" to "ru/", "en" to "en/", "zh" to "")) {
             compose.runOnIdle { language.value = lang }

@@ -108,6 +108,10 @@ Enable debugging only on trusted networks. Do not share pairing codes with stran
 
 ## 2 MCP Setup
 
+Example command to read battery status:
+
+`dumpsys battery`
+
 Open "Settings > MCP Settings" in the app to configure MCP. The MCP (Model Context Protocol) service lets AI clients such as Claude Desktop and Cursor call the app's built-in tools over a standard protocol to dispatch and debug the connected device.
 
 ### 2.1 Service Switch & Communication Modes
@@ -248,6 +252,8 @@ Open "Tools" in the bottom navigation on the controller to run the following act
 **Most tools require an ADB connection, and Fastboot tools require a Fastboot connection. Buttons that do not apply are disabled when no device is connected or the device is in Fastboot mode.**
 
 ### 8.3 Presets
+
+ADB+ asks you to check the device and confirm before rebooting, shutting down or setting a device owner. You can enable confirmation for custom commands in the editor. Tap the star to mark a favorite.
 
 On the "Tools" page, tap the three-line icon at the top-left and choose "Presets". The app includes built-in commands under "Frameworks", "System", "Power", and "Fastboot". Tap a command to run it on the target and view the output.
 

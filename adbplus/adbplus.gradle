@@ -15,6 +15,7 @@ gradle.beforeProject { p ->
             def assets = p.layout.buildDirectory.dir('generated/plusAssets')
             def notices = p.tasks.register('preparePlusNotices', Sync) {
                 from(p.rootDir) { include 'LICENSE', 'THIRD_PARTY_NOTICES' }
+                from(p.rootDir) { include 'docs/help.md', 'docs/en/help.md', 'docs/ru/help.md' }
                 into(assets)
                 inputs.property('sourceRef', sourceRef)
                 doLast {
