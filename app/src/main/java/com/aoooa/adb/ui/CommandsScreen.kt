@@ -27,6 +27,7 @@ import com.aoooa.adb.AdbManager
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.model.CommandItem
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
 
 /**
  * 快捷指令页面：纯粹专注于快捷指令的浏览、搜索、执行、分组与编辑管理
@@ -46,6 +47,7 @@ fun CommandsScreen(
     var commandList by remember { mutableStateOf(Prefs.loadCommands()) }
     var customCategories by remember { mutableStateOf(Prefs.loadCustomCategories()) }
     var selectedCategory by remember { mutableStateOf("all") }
+    var favoritesOnly by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearchActive by remember { mutableStateOf(false) }
     var isManageMode by remember { mutableStateOf(false) }
@@ -101,7 +103,7 @@ fun CommandsScreen(
     }
 
     // 过滤命令列表
-    val filteredCommands = remember(commandList, selectedCategory, searchQuery, isSearchActive) {
+    val filteredCommands = remember(commandList, selectedCategory, searchQuery, isSearchActive, favoritesOnly) {
         commandList.filter { item ->
             val matchCategory = when (selectedCategory) {
                 "all" -> true
@@ -113,7 +115,7 @@ fun CommandsScreen(
                     item.nameRu.contains(searchQuery, ignoreCase = true) ||
                     item.command.contains(searchQuery, ignoreCase = true)
             }
-            matchCategory && matchQuery
+            matchCategory && matchQuery && (!favoritesOnly || item.favorite)
         }
     }
 
@@ -268,6 +270,15 @@ fun CommandsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            item {
+                FilterChip(
+                    selected = favoritesOnly,
+                    onClick = { favoritesOnly = !favoritesOnly },
+                    label = {
+                        Icon(Icons.Filled.Star, s.localized("仅收藏", "Favorites only", "Только избранное"))
+                    }
+                )
+            }
             val allCats = listOf("all", "framework", "system", "power", "fastboot", "custom") + customCategories
             items(allCats.distinct()) { cat ->
                 FilterChip(
@@ -330,7 +341,16 @@ fun CommandsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            if (isSearchActive && searchQuery.isNotBlank()) s.cmdNoMatches else s.cmdNoCommands,
+                            when {
+                                isSearchActive && searchQuery.isNotBlank() -> s.cmdNoMatches
+                                favoritesOnly -> s.localized(
+                                    "此处没有收藏。关闭星标筛选，再点击命令旁的星标。",
+                                    "No favorites here. Turn off the star filter, then tap the star beside a command.",
+                                    "Здесь нет избранных команд. Отключите фильтр со звездой и нажмите звезду рядом с командой."
+                                )
+                                else -> s.cmdNoCommands
+                            },
+                            textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -419,6 +439,22 @@ fun CommandsScreen(
                                     }
 
                                     if (!isManageMode) {
+                                        IconToggleButton(
+                                            checked = item.favorite,
+                                            onCheckedChange = { value ->
+                                                val updated = commandList.map {
+                                                    if (it.id == item.id) it.copy(favorite = value) else it
+                                                }
+                                                Prefs.saveCommands(updated)
+                                                refreshData()
+                                            }
+                                        ) {
+                                            val action = if (item.favorite) {
+                                                s.localized("取消收藏", "Remove from favorites", "Убрать из избранного")
+                                            } else s.localized("收藏", "Add to favorites", "Добавить в избранное")
+                                            Icon(if (item.favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                                "$action: ${item.displayName(lang)}")
+                                        }
                                         IconButton(onClick = { editingItem = item }) {
                                             Icon(Icons.Filled.Edit, contentDescription = s.cmdEditTitle, modifier = Modifier.size(18.dp))
                                         }
@@ -494,6 +530,7 @@ fun CommandsScreen(
                             )
                             val updated = commandList + newItem
                             Prefs.saveCommands(updated)
+                            favoritesOnly = false
                             refreshData()
                             showAddDialog = false
                         }
