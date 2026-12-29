@@ -22,12 +22,15 @@ import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
 import org.json.JSONObject
 
-internal fun obtainiumIntent(prereleases: Boolean): Intent {
+private fun obtainiumUri(prereleases: Boolean): Uri {
     // Obtainium's single-app import expects a JSON string inside the app object.
     val settings = JSONObject()
         .put("includePrereleases", prereleases)
         .put("sortMethodChoice", "date")
         .put("versionSource", "source")
+        // Override any global date-only extraction rule with the entire tag.
+        .put("versionExtractionRegEx", "^.+$")
+        .put("matchGroupToUse", "0")
         .put("installedVersionMatch", "name")
     val app = JSONObject()
         .put("id", BuildConfig.APPLICATION_ID)
@@ -35,8 +38,22 @@ internal fun obtainiumIntent(prereleases: Boolean): Intent {
         .put("author", "saksonovdev")
         .put("name", "Aoooa ADB+")
         .put("additionalSettings", settings.toString())
-    val uri = Uri.Builder().scheme("obtainium").authority("app").appendPath(app.toString()).build()
-    return Intent(Intent.ACTION_VIEW, uri).setPackage("dev.imranr.obtainium")
+    return Uri.Builder().scheme("obtainium").authority("app").appendPath(app.toString()).build()
+}
+
+private fun openObtainium(prereleases: Boolean, launch: (Intent) -> Unit): Boolean {
+    val uri = obtainiumUri(prereleases)
+    for (id in listOf("dev.imranr.obtainium", "dev.imranr.obtainium.fdroid")) {
+        try {
+            launch(Intent(Intent.ACTION_VIEW, uri).setPackage(id))
+            return true
+        } catch (_: ActivityNotFoundException) {
+            continue
+        } catch (_: SecurityException) {
+            continue
+        }
+    }
+    return false
 }
 
 @Composable
@@ -83,14 +100,7 @@ internal fun ObtainiumDialog(
         },
         confirmButton = {
             if (!unavailable) Button(onClick = {
-                try {
-                    launch(obtainiumIntent(prereleases))
-                    onDismiss()
-                } catch (_: ActivityNotFoundException) {
-                    unavailable = true
-                } catch (_: SecurityException) {
-                    unavailable = true
-                }
+                if (openObtainium(prereleases, launch)) onDismiss() else unavailable = true
             }) { Text(s.localized("打开", "Open", "Открыть")) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.close) } }

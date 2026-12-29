@@ -26,7 +26,12 @@ class UiObtainiumTest {
         var closed = 0
         compose.setContent {
             AoooaAdbTheme {
-                ObtainiumDialog(language.value, { closed++ }) { sent.add(it) }
+                ObtainiumDialog(language.value, { closed++ }) {
+                    if (language.value == I18n.zh && it.`package` == "dev.imranr.obtainium") {
+                        throw ActivityNotFoundException()
+                    }
+                    sent.add(it)
+                }
             }
         }
         compose.onNodeWithText(repo).performScrollTo().assertIsDisplayed()
@@ -45,7 +50,7 @@ class UiObtainiumTest {
                 val intent = sent.single()
                 sent.clear()
                 assertEquals(Intent.ACTION_VIEW, intent.action)
-                assertEquals("dev.imranr.obtainium", intent.`package`)
+                assertEquals(if (include) "dev.imranr.obtainium.fdroid" else "dev.imranr.obtainium", intent.`package`)
                 val uri = requireNotNull(intent.data)
                 assertEquals("obtainium", uri.scheme)
                 assertEquals("app", uri.host)
@@ -58,7 +63,12 @@ class UiObtainiumTest {
                 assertEquals("date", settings.getString("sortMethodChoice"))
                 assertEquals("source", settings.getString("versionSource"))
                 assertEquals("name", settings.getString("installedVersionMatch"))
-                assertFalse(settings.has("versionExtractionRegEx"))
+                val regex = Regex(settings.getString("versionExtractionRegEx"))
+                val group = settings.getString("matchGroupToUse").toInt()
+                for (revision in listOf(9, 10)) {
+                    val tag = "2026.12.29-$revision(v2.10.1)"
+                    assertEquals(tag, regex.find(tag)?.groupValues?.get(group))
+                }
             }
         }
     }
