@@ -60,6 +60,7 @@ import com.aoooa.adb.ui.files.FileManagerScreen
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.completion
+import com.aoooa.adb.ui.i18n.localized
 import kotlinx.coroutines.launch
 @Composable
 fun TerminalScreen(
@@ -91,6 +92,8 @@ fun TerminalScreen(
     var commandInput by remember { mutableStateOf("") }
     val commandHistory = remember { mutableStateListOf<String>() }
     var historyIndex by remember { mutableIntStateOf(-1) }
+    var historyDraft by remember { mutableStateOf("") }
+    var historyOpen by remember { mutableStateOf(false) }
     var isExecuting by remember { mutableStateOf(false) }
     var isCtrlActive by remember { mutableStateOf(false) }
 
@@ -256,6 +259,7 @@ fun TerminalScreen(
             "↑" -> {
                 if (commandHistory.isNotEmpty()) {
                     if (historyIndex == -1) {
+                        historyDraft = commandInput
                         historyIndex = commandHistory.size - 1
                     } else if (historyIndex > 0) {
                         historyIndex--
@@ -270,7 +274,7 @@ fun TerminalScreen(
                         commandInput = commandHistory[historyIndex]
                     } else {
                         historyIndex = -1
-                        commandInput = ""
+                        commandInput = historyDraft
                     }
                 }
             }
@@ -339,9 +343,27 @@ fun TerminalScreen(
         commandInput = newText
     }
 
+    if (historyOpen && terminalMode == TerminalMode.SHELL) {
+        HistoryDialog(s, commandHistory, historyIndex >= 0,
+            onDismiss = { historyOpen = false },
+            onSelect = { index ->
+                if (historyIndex == -1) historyDraft = commandInput
+                historyIndex = index
+                commandInput = commandHistory.getOrNull(index) ?: historyDraft
+                historyOpen = false
+            },
+            onClear = {
+                if (historyIndex >= 0) commandInput = historyDraft
+                historyIndex = -1
+                historyDraft = ""
+                commandHistory.clear()
+                historyOpen = false
+            })
+    }
     Box(modifier = modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TerminalTopBar(
+                onHistory = { historyOpen = true },
                 s = s, context = context, terminalMode = terminalMode, menuExpanded = menuExpanded,
                 connected = connected, deviceName = deviceName, isFastboot = isFastboot,
                 filteredLogs = filteredLogs, isCapturing = isCapturing, shellLines = shellLines,
@@ -827,6 +849,7 @@ private fun TerminalLogFilterBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TerminalTopBar(
+    onHistory: () -> Unit,
     s: Strings,
     context: Context,
     terminalMode: TerminalMode,
@@ -1098,6 +1121,11 @@ private fun TerminalTopBar(
                         expanded = actionsExpanded,
                         onDismissRequest = { actionsExpanded = false }
                     ) {
+                        if (terminalMode == TerminalMode.SHELL) DropdownMenuItem(
+                            text = { Text(s.historyTitle()) },
+                            leadingIcon = { Icon(Icons.Filled.History, null) },
+                            onClick = { actionsExpanded = false; onHistory() }
+                        )
                         DropdownMenuItem(
                             text = { Text(s.terminalCopy) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
@@ -1127,5 +1155,43 @@ private fun TerminalTopBar(
                 }
             }
         }
+    )
+}
+
+private fun Strings.historyTitle() = localized("命令历史", "Command history", "История команд")
+
+@Composable
+internal fun HistoryDialog(
+    s: Strings, history: List<String>, hasDraft: Boolean,
+    onDismiss: () -> Unit, onSelect: (Int) -> Unit, onClear: () -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    val matches = history.indices.reversed().filter { history[it].contains(query, ignoreCase = true) }
+    AdaptiveActionDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(s.historyTitle()) },
+        text = {
+            LazyColumn {
+                item {
+                    OutlinedTextField(query, { query = it }, singleLine = true,
+                        label = { Text(s.search) }, modifier = Modifier.fillMaxWidth())
+                }
+                if (hasDraft) item {
+                    TextButton(onClick = { onSelect(-1) }) {
+                        Text(s.localized("恢复草稿", "Restore draft", "Вернуть черновик"))
+                    }
+                }
+                if (matches.isEmpty()) item {
+                    Text(if (history.isEmpty()) s.localized("历史为空", "No history", "История пуста")
+                        else s.cmdNoMatches, modifier = Modifier.padding(vertical = 12.dp))
+                }
+                items(matches, key = { it }) { index ->
+                    Text(history[index], fontFamily = FontFamily.Monospace, modifier = Modifier
+                        .fillMaxWidth().clickable { onSelect(index) }.padding(vertical = 14.dp))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(s.close) } },
+        dismissButton = { TextButton(onClick = onClear, enabled = history.isNotEmpty()) { Text(s.clear) } }
     )
 }
