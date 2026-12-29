@@ -15,7 +15,8 @@ data class CommandItem(
     val category: String = "framework", // framework / system / power / fastboot / custom
     val isBuiltin: Boolean = false,
     val nameRu: String = "",
-    val explicitTitles: Set<String>? = null
+    val explicitTitles: Set<String>? = null,
+    val favorite: Boolean = false
 ) {
     fun displayName(lang: String): String = when (lang) {
         "zh" -> nameZh
@@ -76,6 +77,7 @@ data class CommandItem(
         put("command", command)
         put("category", category)
         put("isBuiltin", isBuiltin)
+        put("favorite", favorite)
         explicitTitles?.let { put("explicitTitles", JSONArray(it)) }
     }
 
@@ -88,6 +90,7 @@ data class CommandItem(
             command = obj.optString("command"),
             category = obj.optString("category", "custom"),
             isBuiltin = obj.optBoolean("isBuiltin"),
+            favorite = obj.optBoolean("favorite"),
             explicitTitles = obj.optJSONArray("explicitTitles")?.let { a ->
                 (0 until a.length()).map { a.getString(it) }.filter { it in setOf("ru", "zh", "en") }.toSet()
             }
