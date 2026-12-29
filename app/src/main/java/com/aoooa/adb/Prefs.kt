@@ -33,7 +33,7 @@ object Prefs {
             if (restartOnFailure) server.start(appContext)
             throw e
         } finally {
-            cachedLang = null
+            languageOverride.value = sp.getString("lang", null)
             cachedMcpAuthToken = null
         }
     }
@@ -44,7 +44,7 @@ object Prefs {
         sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
         migrateFromOldPrefs(context)
         // Android recreates the activity when the system locale changes.
-        cachedLang = null
+        languageOverride.value = sp.getString("lang", null)
     }
 
     /** 兼容迁移旧版本 SharedPreferences 配置并在完成后清理旧文件 */
@@ -95,9 +95,9 @@ object Prefs {
         get() = sp.getBoolean("is_legacy_download_cleaned", false)
         set(value) { sp.edit().putBoolean("is_legacy_download_cleaned", value).apply() }
 
-    /** 语言代码内存缓存：避免每次 I18n.current 都读取 SharedPreferences 与系统 Locale。 */
-    @Volatile
-    private var cachedLang: String? = null
+    internal const val SYSTEM_LANGUAGE = "system"
+    private val languageOverride = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val languageChoice get() = if (isLanguageFollowSystem) SYSTEM_LANGUAGE else lang
 
     internal fun resolveLanguage(saved: String?, system: Locale): String =
         when (val code = saved ?: system.language) {
@@ -107,26 +107,20 @@ object Prefs {
 
     /** 手动选择优先；未设置时跟随系统，不支持的语言回退到英文。 */
     var lang: String
-        get() {
-            cachedLang?.let { return it }
-            val resolved = resolveLanguage(sp.getString("lang", null), Locale.getDefault())
-            cachedLang = resolved
-            return resolved
-        }
+        get() = resolveLanguage(languageOverride.value, Locale.getDefault())
         set(value) {
-            val resolved = resolveLanguage(value, Locale.getDefault())
-            cachedLang = resolved
-            sp.edit().putString("lang", resolved).apply()
+            val override = value.takeUnless { it == SYSTEM_LANGUAGE }?.let { resolveLanguage(it, Locale.getDefault()) }
+            sp.edit().putString("lang", override).apply()
+            languageOverride.value = override
         }
 
     /** 是否跟随系统语言（用户未手动保存过语言选择）。 */
     val isLanguageFollowSystem: Boolean
-        get() = !sp.contains("lang")
+        get() = languageOverride.value == null
 
     /** 清除手动语言选择并恢复跟随系统，返回解析后的语言代码。 */
     fun useSystemLanguage(): String {
-        sp.edit().remove("lang").apply()
-        cachedLang = null
+        lang = SYSTEM_LANGUAGE
         return lang
     }
 
