@@ -1,5 +1,7 @@
 package com.aoooa.adb.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,7 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.BuildConfig
-import com.aoooa.adb.Prefs
+import com.aoooa.adb.ui.i18n.DiagnosticsStrings
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.localized
@@ -22,23 +24,39 @@ internal val isPlusBuild = BuildConfig.APPLICATION_ID == "com.github.saksonovdev
 private const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
 private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
 
+internal class ProjectLinks(val ref: String, val lang: String, val open: (String) -> Unit) {
+    val help = "${if (isPlusBuild) FORK else ORIGINAL}/blob/$ref/docs/${I18n.helpFile(lang)}"
+    val feedback = if (isPlusBuild) "$FORK/issues" else "$ORIGINAL/issues/new/choose"
+}
+
+@Composable
+internal fun projectLinks(lang: String): ProjectLinks {
+    val context = LocalContext.current
+    val browser = LocalUriHandler.current
+    val ref = remember(context) {
+        if (isPlusBuild) context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() } else "main"
+    }
+    return ProjectLinks(ref, lang) { url ->
+        try {
+            browser.openUri(url)
+        } catch (e: RuntimeException) {
+            if (e !is IllegalArgumentException && e !is android.content.ActivityNotFoundException && e !is SecurityException) throw e
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("URL", url))
+            Toast.makeText(context, DiagnosticsStrings(lang).linkCopied, Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
 @Composable
 internal fun PlusAbout(s: Strings) {
     val context = LocalContext.current
-    val browser = LocalUriHandler.current
-    val ref = remember { context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() } }
+    val links = projectLinks(s.localized("zh", "en", "ru"))
+    val ref = links.ref
+    val open = links.open
     val source = s.localized("此版本的源代码", "Source for this build", "Исходный код этой сборки")
     val gpl = s.localized("GNU GPL 第 3 版", "GNU GPL version 3", "Лицензия GNU GPL v3")
     val notices = s.localized("第三方声明", "Third-party notices", "Сторонние компоненты")
     var document by remember { mutableStateOf<String?>(null) }
-
-    fun open(url: String) {
-        try {
-            browser.openUri(url)
-        } catch (_: IllegalArgumentException) {
-            Toast.makeText(context, String.format(s.logOpenLinkFailed, url), Toast.LENGTH_LONG).show()
-        }
-    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,7 +94,7 @@ internal fun PlusAbout(s: Strings) {
         OutlinedButton(onClick = { open(ORIGINAL) }, modifier = action) {
             Text(s.localized("原项目 aoooa-adb", "Original aoooa-adb project", "Оригинальный проект aoooa-adb"), textAlign = TextAlign.Center)
         }
-        OutlinedButton(onClick = { open("$FORK/blob/$ref/docs/${I18n.helpFile(Prefs.lang)}") }, modifier = action) {
+        OutlinedButton(onClick = { open(links.help) }, modifier = action) {
             Text(s.aboutHelpDocs, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(4.dp))
