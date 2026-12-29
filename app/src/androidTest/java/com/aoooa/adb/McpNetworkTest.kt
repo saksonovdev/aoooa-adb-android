@@ -63,13 +63,15 @@ class McpNetworkTest {
             click(I18n.zh.mcpSwitchLan)
             compose.onNodeWithText(I18n.zh.mcpLanWarnConfirm).performClick()
             compose.onNodeWithText(I18n.zh.mcpRestartConfirm).performClick()
-            compose.waitUntil(5000) { server.active?.allowLan == true }
+            compose.waitUntil(5000) { !server.isStarting }
+            assertEquals(server.startFailure.toString(), true, server.active?.allowLan)
             click(I18n.zh.mcpSwitchLan)
             compose.waitUntil(5000) { server.active == bound }
             ServerSocket(0, 1, loopback).use { busy ->
                 Prefs.mcpPort = busy.localPort
                 Socket(loopback, port).use { client ->
                     client.soTimeout = 3000
+                    compose.waitUntil(5000) { server.clientCount == 1 }
                     server.restart()
                     compose.waitUntil(5000) { !server.isStarting }
                     assertNull(server.active)
