@@ -10,6 +10,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.ui.i18n.DiagnosticsStrings
+import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.SettingsAboutPage
 import com.aoooa.adb.ui.settings.SettingsDiagnosticsPage
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
 import org.junit.Assert.assertEquals
@@ -25,13 +27,18 @@ class UiLinksTest {
         val ref = context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() }
         val fork = "https://github.com/saksonovdev/aoooa-adbplus"
         val language = mutableStateOf("ru")
+        val about = mutableStateOf(false)
+        Prefs.init(context)
         val browser = object : UriHandler {
             override fun openUri(uri: String) = throw IllegalArgumentException("No browser")
         }
         compose.setContent {
             AoooaAdbTheme {
                 CompositionLocalProvider(LocalUriHandler provides browser) {
-                    SettingsDiagnosticsPage(language.value) {}
+                    if (about.value) {
+                        SettingsAboutPage(I18n.forLanguage(language.value), context, BuildConfig.VERSION_NAME,
+                            BuildConfig.VERSION_CODE.toLong(), { _, _ -> }, onNavigate = {})
+                    } else SettingsDiagnosticsPage(language.value) {}
                 }
             }
         }
@@ -44,6 +51,9 @@ class UiLinksTest {
             val d = DiagnosticsStrings(lang)
             check(d.help, "$fork/blob/$ref/docs/${path}help.md")
             check(d.feedback, "$fork/issues")
+            compose.runOnIdle { about.value = true }
+            check(I18n.forLanguage(lang).aboutHelpDocs, "$fork/blob/$ref/docs/${path}help.md")
+            compose.runOnIdle { about.value = false }
         }
     }
 }

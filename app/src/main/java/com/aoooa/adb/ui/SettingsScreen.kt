@@ -1,5 +1,7 @@
 package com.aoooa.adb.ui
 
+import com.aoooa.adb.ui.i18n.localized
+
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -822,20 +824,9 @@ internal fun SettingsAboutPage(
 
                 Spacer(Modifier.height(12.dp))
 
+                val links = projectLinks(s.localized("zh", "en", "ru"))
                 OutlinedButton(
-                    onClick = {
-                        try {
-                            val helpFile = I18n.helpFile(Prefs.lang)
-                            val intent = android.content.Intent(
-                                android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://github.com/aoooa101/aoooa-adb-android/blob/main/docs/$helpFile")
-                            )
-                            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            AdbManager.log(String.format(I18n.current.logOpenLinkFailed, e.message))
-                        }
-                    },
+                    onClick = { links.open(links.help) },
                     modifier = actionModifier,
                     shape = RoundedCornerShape(12.dp)
                 ) {
