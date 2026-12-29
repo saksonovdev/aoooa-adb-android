@@ -95,7 +95,8 @@ internal fun PlusAbout(s: Strings) {
         OutlinedButton(onClick = { open(ORIGINAL) }, modifier = action) {
             Text(s.localized("原项目 aoooa-adb", "Original aoooa-adb project", "Оригинальный проект aoooa-adb"), textAlign = TextAlign.Center)
         }
-        OutlinedButton(onClick = { open(links.help) }, modifier = action) {
+        val showHelp = helpAction(links)
+        OutlinedButton(onClick = showHelp, modifier = action) {
             Text(s.aboutHelpDocs, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(4.dp))

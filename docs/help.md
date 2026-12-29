@@ -108,6 +108,10 @@
 
 ## 2 MCP 设置
 
+读取电池状态的命令示例：
+
+`dumpsys battery`
+
 打开本应用，进入「设置 > MCP 设置」即可配置。MCP（Model Context Protocol）服务让 Claude Desktop、Cursor 等 AI 客户端通过标准协议调用本应用提供的工具，直接调度与调试已连接的设备。
 
 ### 2.1 服务开关与通信模式
