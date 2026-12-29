@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.aoooa.adb.ui.HistoryDialog
+import com.aoooa.adb.ui.TerminalInputState
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
 import org.junit.Assert.*
@@ -36,5 +37,19 @@ class UiHistoryTest {
         compose.runOnIdle { language.value = I18n.zh }
         compose.onNodeWithText(I18n.zh.clear).performClick()
         assertEquals(-3, index)
+    }
+
+    @Test fun clearPreservesUnsentChanges() {
+        for (edited in listOf(false, true)) {
+            val input = TerminalInputState()
+            input.history.add("pwd")
+            input.draft.value = "draft"
+            input.index.intValue = 0
+            input.text.value = if (edited) "pwd -P" else "pwd"
+            input.clearHistory()
+            assertEquals(if (edited) "pwd -P" else "draft", input.text.value)
+            assertTrue(input.history.isEmpty())
+            assertEquals(-1, input.index.intValue)
+        }
     }
 }

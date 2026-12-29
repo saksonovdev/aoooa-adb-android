@@ -62,11 +62,27 @@ import com.aoooa.adb.ui.i18n.Strings
 import com.aoooa.adb.ui.i18n.completion
 import com.aoooa.adb.ui.i18n.localized
 import kotlinx.coroutines.launch
+
+class TerminalInputState {
+    val text = mutableStateOf("")
+    val history = mutableStateListOf<String>()
+    val index = mutableIntStateOf(-1)
+    val draft = mutableStateOf("")
+
+    fun clearHistory() {
+        if (index.intValue >= 0 && text.value == history.getOrNull(index.intValue)) text.value = draft.value
+        index.intValue = -1
+        draft.value = ""
+        history.clear()
+    }
+}
+
 @Composable
 fun TerminalScreen(
     s: Strings,
     lang: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    input: TerminalInputState = remember(AdbManager.sessionId.intValue) { TerminalInputState() }
 ) {
     val connected by AdbManager.connected
     val isFastboot by AdbManager.isFastbootMode
@@ -89,11 +105,11 @@ fun TerminalScreen(
 
     val shellLines = AdbManager.terminalLines
 
-    var commandInput by remember { mutableStateOf("") }
-    val commandHistory = remember { mutableStateListOf<String>() }
-    var historyIndex by remember { mutableIntStateOf(-1) }
-    var historyDraft by remember { mutableStateOf("") }
-    var historyOpen by remember { mutableStateOf(false) }
+    var commandInput by input.text
+    val commandHistory = input.history
+    var historyIndex by input.index
+    var historyDraft by input.draft
+    var historyOpen by remember(input) { mutableStateOf(false) }
     var isExecuting by remember { mutableStateOf(false) }
     var isCtrlActive by remember { mutableStateOf(false) }
 
@@ -227,6 +243,7 @@ fun TerminalScreen(
             if (commandHistory.size > 100) commandHistory.removeAt(0)
         }
         historyIndex = -1
+        historyDraft = ""
         commandInput = ""
         isCtrlActive = false
 
@@ -353,10 +370,7 @@ fun TerminalScreen(
                 historyOpen = false
             },
             onClear = {
-                if (historyIndex >= 0) commandInput = historyDraft
-                historyIndex = -1
-                historyDraft = ""
-                commandHistory.clear()
+                input.clearHistory()
                 historyOpen = false
             })
     }
