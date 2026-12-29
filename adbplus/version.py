@@ -39,9 +39,19 @@ def published():
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
+def reserved():
+    yield from published()
+    refs = subprocess.check_output(["git", "ls-remote", "--refs", "--tags",
+                                    f"https://github.com/{REPO}.git"], text=True)
+    for line in refs.splitlines():
+        tag = line.split("\trefs/tags/", 1)[1]
+        if TAG.fullmatch(tag):
+            yield {"tag_name": tag, "draft": False, "published_at": True}
+
+
 if __name__ == '__main__':
     rev, date = (sys.argv[1:] + ['', ''])[:2]
     try:
-        print(*select(dt.datetime.now(dt.timezone.utc).date(), rev, date, published))
+        print(*select(dt.datetime.now(dt.timezone.utc).date(), rev, date, reserved))
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(f'Cannot select ADB+ version: {exc}')
