@@ -223,7 +223,10 @@ object Prefs {
                     preset.nameEn == nameEn -> preset.nameRu
                     else -> ""
                 }
-                list.add(item.copy(nameRu = nameRu, command = cmd))
+                val titles = if (preset != null && item.explicitTitles == null && nameRu != savedRu && preset.command != cmd) {
+                    item.legacyTitles(preset)
+                } else item.explicitTitles
+                list.add(item.copy(nameRu = nameRu, command = cmd, explicitTitles = titles))
             }
             if (list.isEmpty()) {
                 getDefaultCommands()
