@@ -42,6 +42,7 @@ class UiFavoritesTest {
             star("取消收藏: 甲")
             compose.runOnIdle { assertEquals(listOf(a, b), Prefs.loadCommands()) }
             compose.onNodeWithText("甲").assertDoesNotExist()
+            compose.onNodeWithText("此处没有收藏", substring = true).assertExists()
         } finally {
             Prefs.saveCommands(saved)
         }
