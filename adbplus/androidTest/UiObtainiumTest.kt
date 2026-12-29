@@ -63,6 +63,7 @@ class UiObtainiumTest {
                 assertEquals("date", settings.getString("sortMethodChoice"))
                 assertEquals("source", settings.getString("versionSource"))
                 assertEquals("name", settings.getString("installedVersionMatch"))
+                assertTrue(settings.getBoolean("naiveStandardVersionDetection"))
                 val regex = Regex(settings.getString("versionExtractionRegEx"))
                 val group = settings.getString("matchGroupToUse").toInt()
                 for (revision in listOf(9, 10)) {
