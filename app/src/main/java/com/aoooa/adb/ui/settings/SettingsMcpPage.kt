@@ -29,6 +29,7 @@ import com.aoooa.adb.ui.ScrollableDialogText
 import com.aoooa.adb.ui.AdaptiveActionDialog
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
 
 /**
  * MCP 设置主页面：
@@ -44,20 +45,22 @@ internal fun SettingsMcpPage(
     onNavigate: (SettingsSubPage) -> Unit
 ) {
     val context = LocalContext.current
-    var isRunning by AdbMcpServer.isRunning
-    var allowLan by remember { mutableStateOf(Prefs.mcpAllowLan) }
+    val active = AdbMcpServer.active
+    val isRunning = active != null
+    var savedLan by remember { mutableStateOf(Prefs.mcpAllowLan) }
+    var savedPort by remember { mutableIntStateOf(Prefs.mcpPort) }
+    val allowLan = active?.allowLan ?: savedLan
     var showRestartDialog by remember { mutableStateOf(false) }
-    var pendingLanState by remember { mutableStateOf(false) }
     var showLanWarnDialog by remember { mutableStateOf(false) }
 
     val ruleCount = remember { McpRuleEngine.loadRules().size }
-    val port = Prefs.mcpPort
+    val port = active?.port ?: Prefs.mcpPort
     val authStatusText = if (Prefs.mcpAuthEnabled) s.mcpAuthOn else s.mcpAuthOff
 
-    val addresses by remember(isRunning, allowLan) {
-        derivedStateOf {
-            if (isRunning) AdbMcpServer.getListeningAddresses() else emptyList()
-        }
+    val addresses = active?.addresses.orEmpty()
+    fun saveLan(enabled: Boolean) {
+        Prefs.mcpAllowLan = enabled
+        savedLan = enabled
     }
 
     // 服务运行中切换局域网/切回本机时，地址缓存需异步刷新（枚举网卡属阻塞操作）
@@ -132,13 +135,14 @@ internal fun SettingsMcpPage(
                         // 胶囊开关 1：开启 MCP 服务
                         FilterChip(
                             selected = isRunning,
+                            enabled = !AdbMcpServer.isStarting,
                             onClick = {
                                 if (isRunning) {
                                     AdbMcpServer.stop()
                                     Prefs.mcpEnabled = false
                                 } else {
-                                    val success = AdbMcpServer.start(context)
-                                    Prefs.mcpEnabled = success
+                                    Prefs.mcpEnabled = true
+                                    AdbMcpServer.start(context)
                                 }
                             },
                             label = {
@@ -163,17 +167,15 @@ internal fun SettingsMcpPage(
                         // 胶囊开关 2：允许局域网访问
                         FilterChip(
                             selected = allowLan,
+                            enabled = !AdbMcpServer.isStarting,
                             onClick = {
                                 val nextState = !allowLan
                                 if (nextState) {
                                     // 开启局域网属于扩大暴露面的操作，先展示风险提示由用户决定是否同时开启鉴权
                                     showLanWarnDialog = true
-                                } else if (isRunning) {
-                                    pendingLanState = false
-                                    showRestartDialog = true
                                 } else {
-                                    allowLan = false
-                                    Prefs.mcpAllowLan = false
+                                    saveLan(false)
+                                    if (isRunning) AdbMcpServer.restart(context)
                                 }
                             },
                             label = {
@@ -193,6 +195,21 @@ internal fun SettingsMcpPage(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        if (active != null && active.pending(savedPort, savedLan)) {
+                            val access = if (savedLan) "LAN" else "127.0.0.1"
+                            Text(s.localized(
+                                "重启后：$access:$savedPort。上方显示当前状态。",
+                                "After restart: $access:$savedPort. The switch shows current access.",
+                                "После перезапуска: $access:$savedPort. Переключатель показывает действующий доступ."
+                            ))
+                            TextButton(onClick = { AdbMcpServer.restart(context) }) { Text(s.mcpRestartConfirm) }
+                            TextButton(onClick = {
+                                saveLan(active.allowLan)
+                                savedPort = active.port
+                                Prefs.mcpPort = active.port
+                                showRestartDialog = false
+                            }) { Text(s.cancel) }
+                        }
                         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
                         var enableHttp by remember { mutableStateOf(Prefs.mcpEnableHttp) }
@@ -635,12 +652,7 @@ internal fun SettingsMcpPage(
                             AdbManager.log(I18n.current.logMcpLanAuthOn)
                         }
                         showLanWarnDialog = false
-                        Prefs.mcpAllowLan = true
-                        allowLan = true
-                        if (isRunning) {
-                            pendingLanState = true
-                            showRestartDialog = true
-                        }
+                        if (isRunning) showRestartDialog = true else saveLan(true)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
@@ -661,12 +673,7 @@ internal fun SettingsMcpPage(
                             AdbManager.log(I18n.current.logMcpLanNoAuthChosen)
                             AdbManager.debugLog("[MCP] 安全提示: allowLan=true 且 authEnabled=false，按用户选择继续")
                             showLanWarnDialog = false
-                            Prefs.mcpAllowLan = true
-                            allowLan = true
-                            if (isRunning) {
-                                pendingLanState = true
-                                showRestartDialog = true
-                            }
+                            if (isRunning) showRestartDialog = true else saveLan(true)
                         }
                     ) {
                         Text(
@@ -689,8 +696,7 @@ internal fun SettingsMcpPage(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        allowLan = pendingLanState
-                        Prefs.mcpAllowLan = pendingLanState
+                        saveLan(true)
                         showRestartDialog = false
                         AdbMcpServer.restart(context)
                     }
@@ -701,8 +707,7 @@ internal fun SettingsMcpPage(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        allowLan = pendingLanState
-                        Prefs.mcpAllowLan = pendingLanState
+                        saveLan(true)
                         showRestartDialog = false
                     }
                 ) {
