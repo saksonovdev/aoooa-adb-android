@@ -24,18 +24,34 @@ internal class SettingsBackup private constructor(
 ) {
     val affectsMcp = rules != null || auth != null || token != null || port != null
 
-    fun stage(editor: SharedPreferences.Editor) = editor.apply {
-        theme?.let { putInt("theme_mode", it) }
-        color?.let { putLong("theme_primary_color", it) }
-        lang?.let { putString("lang", it) }
-        scan?.let { putInt("lan_scan_action", it) }
-        categories?.let { putString("user_custom_categories_json", it) }
-        putString("custom_commands_json", commands)
-        rules?.let { putString("mcp_rules_json", it) }
-        auth?.let { putBoolean("mcp_auth_enabled", it) }
-        token?.let { putString("mcp_auth_token", it) }
-        port?.let { putInt("mcp_port", it) }
-        if (affectsMcp) putBoolean("mcp_enabled", false)
+    private val values = mapOf(
+        "theme_mode" to theme, "theme_primary_color" to color, "lang" to lang,
+        "lan_scan_action" to scan, "user_custom_categories_json" to categories,
+        "custom_commands_json" to commands, "mcp_rules_json" to rules, "mcp_auth_enabled" to auth,
+        "mcp_auth_token" to token, "mcp_port" to port, "mcp_enabled" to if (affectsMcp) false else null
+    ).filterValues { it != null }
+
+    private fun stage(editor: SharedPreferences.Editor, data: Map<String, Any?>) = editor.apply {
+        for ((key, value) in data) when (value) {
+            null -> remove(key)
+            is Int -> putInt(key, value)
+            is Long -> putLong(key, value)
+            is String -> putString(key, value)
+            is Boolean -> putBoolean(key, value)
+            else -> error(key)
+        }
+    }
+
+    fun applyTo(storage: SharedPreferences) {
+        val before = storage.all
+        val rollback = stage(storage.edit(), values.keys.associateWith { before[it] })
+        try {
+            check(stage(storage.edit(), values).commit())
+        } catch (e: Exception) {
+            // A failed disk write can already have changed the in-memory map.
+            rollback.commit()
+            throw e
+        }
     }
 
     companion object {
@@ -106,7 +122,30 @@ internal class SettingsBackup private constructor(
             return this
         }
 
+        // JsonReader on older Android tolerates uppercase literals and unknown escapes.
+        private fun checkTokens(text: String) {
+            var quoted = false
+            var index = 0
+            while (index < text.length) {
+                val c = text[index++]
+                when {
+                    c == '"' -> quoted = !quoted
+                    quoted && c == '\\' -> {
+                        val escape = text[index++]
+                        require(escape in "\"\\/bfnrtu")
+                        if (escape == 'u') repeat(4) { require(text[index++] in "0123456789abcdefABCDEF") }
+                    }
+                    quoted -> require(c >= ' ')
+                    c == 't' -> { require(text.startsWith("rue", index)); index += 3 }
+                    c == 'f' -> { require(text.startsWith("alse", index)); index += 4 }
+                    else -> require(c in " \r\n\t{}[],:-0123456789")
+                }
+            }
+            require(!quoted)
+        }
+
         fun parse(text: String): SettingsBackup {
+            checkTokens(text)
             val root = JsonReader(text.reader()).use {
                 val obj = it.value() as JSONObject
                 require(it.peek() == JsonToken.END_DOCUMENT)
@@ -122,6 +161,7 @@ internal class SettingsBackup private constructor(
             require(color == null || color in Int.MIN_VALUE.toLong()..0xffffffffL)
             val categories = root.field<JSONArray>("customCategories")?.also { it.strings() }
             val commands = root.getJSONArray("commands").records { obj ->
+                require(!obj.getString("id").startsWith("header_"))
                 require(!obj.field<String>("command").isNullOrBlank())
                 require((obj.field<String>("category") ?: "custom").isNotBlank())
                 obj.field<Boolean>("isBuiltin")
@@ -140,7 +180,7 @@ internal class SettingsBackup private constructor(
                 it.field<String>("description")
             }
             val token = root.field<String>("mcpAuthToken")
-            require(token == null || (token.isNotBlank() && token.none(Char::isISOControl)))
+            require(token == null || (token.isNotBlank() && token == token.trim() && token.none(Char::isISOControl)))
             return SettingsBackup(prefs.number("themeMode", 0..2), color, lang,
                 prefs.number("lanScanAction", 0..1), categories?.toString(), commands.toString(), rules?.toString(),
                 root.field<Boolean>("mcpAuthEnabled"), token, root.number("mcpPort", 1024..65535))

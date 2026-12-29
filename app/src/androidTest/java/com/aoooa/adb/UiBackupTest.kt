@@ -48,15 +48,27 @@ class UiBackupTest {
         val old = """{"version":1,"preferences":{"lang":"ru","themeMode":1},
             "commands":[{"nameEn":"Model","command":"getprop ro.product.model"}],
             "mcpRules":[{"type":"VERB","pattern":"example"}],"mcpAuthToken":"synthetic","mcpPort":8181}"""
-        assertTrue(SettingsBackup.parse(old).stage(storage.edit()).commit())
+        SettingsBackup.parse(old).applyTo(storage)
         assertEquals(8181, storage.getInt("mcp_port", 0))
         val before = storage.all
         for (invalid in listOf(old + "{}", old.replace("8181", "99"), old.replace("8181", "\"8181\""),
             old.replace("VERB", "invalid"), old.replace("getprop ro.product.model", ""), old.replace("ru", "xx"),
-            old.replace("version\":1", "version\":2"))) {
-            assertTrue(runCatching { SettingsBackup.parse(invalid).stage(storage.edit()).commit() }.isFailure)
+            old.replace("version\":1", "version\":2"), old.replace("synthetic", " synthetic"),
+            old.replace("Model", "\\q"), old.replace("\"version\"", "\"mcpAuthEnabled\":FALSE,\"version\""),
+            old.replace("\"nameEn\"", "\"id\":\"header_custom\",\"nameEn\""))) {
+            assertTrue(runCatching { SettingsBackup.parse(invalid).applyTo(storage) }.isFailure)
             assertEquals(before, storage.all)
         }
+        val failing = object : android.content.SharedPreferences by storage {
+            override fun edit(): android.content.SharedPreferences.Editor {
+                val editor = storage.edit()
+                return object : android.content.SharedPreferences.Editor by editor {
+                    override fun commit(): Boolean { editor.commit(); return false }
+                }
+            }
+        }
+        assertTrue(runCatching { SettingsBackup.parse(old.replace("8181", "9000")).applyTo(failing) }.isFailure)
+        assertEquals(before, storage.all)
         val safe = SettingsBackup.export(false)
         assertFalse(safe.keys().asSequence().any { it.startsWith("mcp") })
         assertFalse(SettingsBackup.parse(safe.toString()).affectsMcp)

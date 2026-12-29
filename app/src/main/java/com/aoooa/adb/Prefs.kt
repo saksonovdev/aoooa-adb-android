@@ -24,11 +24,18 @@ object Prefs {
     private var cachedMcpAuthToken: String? = null
 
     internal fun restore(backup: SettingsBackup) {
-        if (backup.affectsMcp) com.aoooa.adb.mcp.AdbMcpServer.stop()
-        val saved = backup.stage(sp.edit()).commit()
-        cachedLang = null
-        cachedMcpAuthToken = null
-        check(saved)
+        val server = com.aoooa.adb.mcp.AdbMcpServer
+        val restartOnFailure = backup.affectsMcp && (server.isRunning.value || server.isStarting)
+        if (backup.affectsMcp) server.stop()
+        try {
+            backup.applyTo(sp)
+        } catch (e: Exception) {
+            if (restartOnFailure) server.start(appContext)
+            throw e
+        } finally {
+            cachedLang = null
+            cachedMcpAuthToken = null
+        }
     }
 
     fun init(context: Context) {
