@@ -2,7 +2,7 @@
 > Original: [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
 > Changes © 2026 saksonovdev, 2026-12-28: Russian localization, layout fixes and a separate Android package.
 > [GNU GPL version 3 or later](LICENSE), without warranty. [Third-party notices](THIRD_PARTY_NOTICES).
-> [Fork releases](https://github.com/saksonovdev/aoooa-adb-android/releases). The upstream README follows.
+> [Fork releases](https://github.com/saksonovdev/aoooa-adbplus/releases). The upstream README follows.
 
 <div align="center">
 

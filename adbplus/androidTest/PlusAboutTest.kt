@@ -39,7 +39,7 @@ class PlusAboutTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Prefs.init(context)
         val ref = context.assets.open("plus-source.txt").bufferedReader().use { it.readText().trim() }
-        val fork = "https://github.com/saksonovdev/aoooa-adb-android"
+        val fork = "https://github.com/saksonovdev/aoooa-adbplus"
         val opened = mutableListOf<String>()
         val browser = object : UriHandler {
             override fun openUri(uri: String) { opened.add(uri) }
