@@ -12,6 +12,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val bearerToken = Regex("[A-Za-z0-9._~+/-]+=*")
+internal fun validMcpToken(value: String) = bearerToken.matches(value)
+
 internal fun writeDocument(stream: OutputStream?, content: String) {
     checkNotNull(stream).use { it.write(content.toByteArray(Charsets.UTF_8)) }
 }
@@ -71,7 +74,7 @@ internal class SettingsBackup private constructor(
             if (includeMcp) {
                 put("mcpRules", JSONArray(Prefs.mcpRulesJson.ifBlank { "[]" }))
                 put("mcpAuthEnabled", Prefs.mcpAuthEnabled)
-                put("mcpAuthToken", Prefs.mcpAuthToken)
+                put("mcpAuthToken", Prefs.mcpAuthToken.also { require(validMcpToken(it)) })
                 put("mcpPort", Prefs.mcpPort)
             }
         }
@@ -177,14 +180,13 @@ internal class SettingsBackup private constructor(
                 }
                 CommandItem.fromJson(obj)
             }
-            require(commands.length() > 0)
             val rules = root.field<JSONArray>("mcpRules")?.records {
                 McpRuleType.valueOf(requireNotNull(it.field<String>("type")))
                 require(!it.field<String>("pattern").isNullOrBlank())
                 it.field<String>("description")
             }
             val token = root.field<String>("mcpAuthToken")
-            require(token == null || (token.isNotBlank() && token == token.trim() && token.none(Char::isISOControl)))
+            require(token == null || validMcpToken(token))
             return SettingsBackup(prefs.number("themeMode", 0..2), color, lang,
                 prefs.number("lanScanAction", 0..1), categories?.toString(), commands.toString(), rules?.toString(),
                 root.field<Boolean>("mcpAuthEnabled"), token, root.number("mcpPort", 1024..65535))

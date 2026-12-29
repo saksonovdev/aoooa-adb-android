@@ -360,6 +360,11 @@ fun CommandsScreen(
                         Text(
                             when {
                                 isSearchActive && searchQuery.isNotBlank() -> s.cmdNoMatches
+                                favoritesOnly && isManageMode -> s.localized(
+                                    "没有收藏。退出管理模式并关闭星标筛选，再点击命令旁的星标。",
+                                    "No favorites here. Exit management mode and turn off the star filter, then tap a command’s star.",
+                                    "Здесь нет избранных команд. Выйдите из режима управления, отключите фильтр со звездой и нажмите звезду рядом с командой."
+                                )
                                 favoritesOnly -> s.localized(
                                     "此处没有收藏。关闭星标筛选，再点击命令旁的星标。",
                                     "No favorites here. Turn off the star filter, then tap the star beside a command.",

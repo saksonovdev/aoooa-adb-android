@@ -52,4 +52,19 @@ class UiHistoryTest {
             assertEquals(-1, input.index.intValue)
         }
     }
+
+    @Test fun editingStartsNewDraft() {
+        val input = TerminalInputState()
+        input.history.addAll(listOf("B", "C"))
+        input.edit("A")
+        input.selectHistory(0)
+        input.selectHistory(1)
+        input.selectHistory(-1)
+        assertEquals("A", input.text.value)
+        input.selectHistory(0)
+        input.edit("B edited")
+        input.selectHistory(1)
+        input.selectHistory(-1)
+        assertEquals("B edited", input.text.value)
+    }
 }

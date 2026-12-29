@@ -23,9 +23,9 @@ data class CommandItem(
         get() = confirmRun || (isBuiltin && presetNeedsConfirmation(command))
 
     fun displayName(lang: String): String = when (lang) {
-        "zh" -> nameZh
+        "zh" -> nameZh.ifBlank { nameEn.ifBlank { nameRu } }
         "ru" -> nameRu.ifBlank { nameEn.ifBlank { nameZh } }
-        else -> nameEn
+        else -> nameEn.ifBlank { nameZh.ifBlank { nameRu } }
     }
 
     fun edited(lang: String, name: String, command: String, category: String): CommandItem {

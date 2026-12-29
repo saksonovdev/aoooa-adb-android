@@ -28,8 +28,18 @@ import kotlinx.coroutines.launch
 internal fun helpAction(links: ProjectLinks): () -> Unit {
     if (!isPlusBuild) return { links.open(links.help) }
     var visible by remember { mutableStateOf(false) }
-    if (visible) key(links.lang) { OfflineGuide(links) { visible = false } }
+    if (visible) {
+        var language by remember(links.lang) { mutableStateOf(links.lang) }
+        key(language) {
+            OfflineGuide(ProjectLinks(links.ref, language, links.open), { language = it }) { visible = false }
+        }
+    }
     return { visible = true }
+}
+
+internal fun ProjectLinks.guideLanguage(target: String): String? {
+    val destination = java.net.URI(help).resolve(target).toString()
+    return listOf("ru", "en", "zh").firstOrNull { destination == ProjectLinks(ref, it, open).help }
 }
 
 private val link = Regex("""\[([^]]+)]\(([^)]+)\)""")
@@ -67,7 +77,7 @@ internal fun guideBlocks(markdown: String): List<String> {
 }
 
 @Composable
-private fun OfflineGuide(links: ProjectLinks, close: () -> Unit) {
+private fun OfflineGuide(links: ProjectLinks, switchLanguage: (String) -> Unit, close: () -> Unit) {
     val context = LocalContext.current
     val s = I18n.forLanguage(links.lang)
     val blocks = remember(links.lang) {
@@ -110,7 +120,11 @@ private fun OfflineGuide(links: ProjectLinks, close: () -> Unit) {
                                 it.startsWith('#') && anchor(it) == target.drop(1)
                             } else -1
                             if (destination >= 0) scope.launch { scroll.scrollToItem(destination) }
-                            else links.open(java.net.URI(links.help).resolve(target).toString())
+                            else {
+                                val lang = links.guideLanguage(target)
+                                if (lang != null) switchLanguage(lang)
+                                else links.open(java.net.URI(links.help).resolve(target).toString())
+                            }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SelectionContainer(Modifier.weight(1f)) {

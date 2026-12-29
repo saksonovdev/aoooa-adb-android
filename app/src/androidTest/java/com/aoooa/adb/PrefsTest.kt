@@ -212,11 +212,24 @@ class PrefsTest {
     }
 
     @Test
-    fun testEmptyCommandListFallsBackToDefaults() {
-        Prefs.saveCommands(emptyList())
+    fun missingCommandListFallsBackToDefaults() {
+        ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("aoooa_adb_prefs", Context.MODE_PRIVATE)
+            .edit().remove("custom_commands_json").apply()
         val loaded = Prefs.loadCommands()
         assertTrue("空配置应回退到默认指令列表", loaded.isNotEmpty())
         assertTrue(loaded.any { it.id == "cmd_shizuku" })
+    }
+
+    @Test fun explicitEmptyCommandsSurviveBackup() {
+        Prefs.saveCommands(emptyList())
+        assertTrue(Prefs.loadCommands().isEmpty())
+        val json = SettingsBackup.export(false).toString()
+        val storage = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("emptyCommandBackup", Context.MODE_PRIVATE)
+        SettingsBackup.parse(json).applyTo(storage)
+        assertEquals("[]", storage.getString("custom_commands_json", null))
+        assertTrue(runCatching { SettingsBackup.parse("""{"version":1}""") }.isFailure)
     }
 
     @Test
