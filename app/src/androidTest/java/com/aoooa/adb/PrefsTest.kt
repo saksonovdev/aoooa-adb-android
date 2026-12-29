@@ -93,6 +93,28 @@ class PrefsTest {
     }
 
     @Test
+    fun repeatedEditsKeepOnlyExplicitTranslationsAcrossBackupAndStorage() {
+        val preset = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
+        val first = preset.edited("en", "Device model", "getprop ro.product.model", "system")
+        for (legacy in listOf(false, true)) {
+            val backup = first.toJson()
+            if (legacy) backup.remove("explicitTitles")
+            Prefs.saveCommands(listOf(CommandItem.fromJson(org.json.JSONObject(backup.toString()))))
+            val next = Prefs.loadCommands().single().edited("en", "Android version", "getprop ro.build.version.release", "custom")
+            Prefs.saveCommands(listOf(next))
+            val loaded = Prefs.loadCommands().single()
+            for (lang in listOf("zh", "en", "ru")) assertEquals("Android version", loaded.displayName(lang))
+            val localized = loaded.edited("ru", "Версия", "id", "custom")
+                .edited("zh", "版本", "pwd", "system")
+            Prefs.saveCommands(listOf(localized))
+            val restored = Prefs.loadCommands().single().edited("en", "Version", "uname", "custom")
+            assertEquals("Версия", restored.nameRu)
+            assertEquals("版本", restored.nameZh)
+            assertEquals("Version", restored.nameEn)
+        }
+    }
+
+    @Test
     fun renamedPresetKeepsItsTitleWhenOnlyTheCommandChangesLater() {
         val battery = Prefs.getDefaultCommands().single { it.id == "cmd_battery" }
         for ((lang, title) in mapOf("ru" to "Мой отчёт", "en" to "My report", "zh" to "我的报告")) {
