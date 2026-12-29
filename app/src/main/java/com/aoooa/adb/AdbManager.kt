@@ -590,7 +590,7 @@ object AdbManager {
             }
             return fb.execute(cmd)
         }
-        val conn = connection ?: return ""
+        val conn = connection ?: return if (expectedSession == null) "" else I18n.current.statusDisconnected
         if (expectedSession != null && (!connected.value || expectedSession != connectGeneration.get())) {
             return I18n.current.statusDisconnected
         }

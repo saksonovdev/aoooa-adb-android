@@ -42,6 +42,12 @@ class UiConfirmationTest {
             compose.onNode(isDialog()).assertExists()
             compose.runOnIdle { AdbManager.sessionId.intValue++ }
             compose.onNode(isDialog()).assertDoesNotExist()
+            compose.onNodeWithText("Test").performClick()
+            compose.onNodeWithText(I18n.zh.confirm).performClick()
+            compose.waitUntil(5000) {
+                compose.onAllNodesWithText(I18n.current.statusDisconnected, substring = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
         } finally {
             AdbManager.connected.value = false
             AdbManager.deviceName.value = originalDevice
@@ -51,6 +57,7 @@ class UiConfirmationTest {
     }
 
     @Test fun presetPolicy() {
+        assertTrue(CommandItem.presetNeedsConfirmation("/system/bin/reboot"))
         val presets = Prefs.getDefaultCommands()
         for (item in presets) {
             if (item.command.startsWith("reboot") || item.command.startsWith("dpm ")) assertTrue(item.requiresConfirmation)
