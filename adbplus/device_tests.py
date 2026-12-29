@@ -1,34 +1,51 @@
-"""Select fork tests and check the connected-test XML, including skipped classes."""
+"""Select ADB+ Android tests and verify every expected method in connected XML."""
 from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
 
 
+# Shared app test sources also contain hardware-only tests; keep this list explicit.
+SHARED = ('AdbNative', 'Prefs', 'McpHandshake', 'ManagerScroll', 'McpNetwork',
+          'RussianLayout', 'UiCommandSelection', 'UiConfirmation', 'UiFavorites',
+          'UiLanguage', 'UiProfiles', 'UiBackup', 'UiHistory')
+
+
 def required():
-    classes = {'com.aoooa.adb.' + name for name in (
-        'AdbNativeTest', 'PrefsTest', 'McpHandshakeTest', 'UiBackupTest', 'UiHistoryTest')}
-    for path in Path('adbplus/androidTest').rglob('*.kt'):
+    root = Path('app/src/androidTest/java/com/aoooa/adb')
+    files = [root / (name + 'Test.kt') for name in SHARED]
+    files.extend(Path('adbplus/androidTest').rglob('*.kt'))
+    methods = set()
+    for path in files:
         text = path.read_text()
-        if '@Test' not in text:
+        annotations = re.findall(r'(?m)^\s*@Test\b', text)
+        if not annotations and path.parent != root:
             continue
         package = re.search(r'(?m)^package ([\w.]+)', text)
-        names = re.findall(r'(?m)^(?:internal |public )?class (\w+Test)\b', text)
-        if not package or not names:
+        classes = re.findall(r'(?m)^(?:internal |public )?class (\w+Test)\b', text)
+        names = re.findall(r'(?m)^\s*@Test\s+fun\s+(\w+)\s*\(', text)
+        if not package or len(classes) != 1 or not names or len(names) != len(annotations):
             raise ValueError(f'Cannot discover tests in {path}')
-        classes.update(package[1] + '.' + name for name in names)
-    return classes
+        methods.update((package[1] + '.' + classes[0], name) for name in names)
+    return methods
+
+
+def verify(expected, folder):
+    passed = set()
+    for path in folder.rglob('TEST-*.xml'):
+        for case in ET.parse(path).iter('testcase'):
+            method = case.get('classname'), case.get('name')
+            if any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')):
+                raise ValueError(f'Unsuccessful Android test: {method}')
+            passed.add(method)
+    if expected - passed:
+        raise ValueError(f'Missing Android tests: {sorted(expected - passed)}')
 
 
 if __name__ == '__main__':
     expected = required()
     if len(sys.argv) == 1:
-        print(','.join(sorted(expected)))
+        print(','.join(sorted({cls for cls, _ in expected})))
     else:
-        passed = set()
-        for path in Path(sys.argv[1]).rglob('TEST-*.xml'):
-            for case in ET.parse(path).iter('testcase'):
-                if not any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')):
-                    passed.add(case.get('classname'))
-        if expected - passed:
-            sys.exit('No passing tests for: ' + ', '.join(sorted(expected - passed)))
+        verify(expected, Path(sys.argv[1]))
+        print(f'Checked {len(expected)} Android tests')
