@@ -166,6 +166,7 @@ internal class SettingsBackup private constructor(
                 require((obj.field<String>("category") ?: "custom").isNotBlank())
                 obj.field<Boolean>("isBuiltin")
                 obj.field<Boolean>("favorite")
+                obj.field<Boolean>("confirmRun")
                 val names = mapOf("zh" to obj.field<String>("nameZh"), "en" to obj.field<String>("nameEn"),
                     "ru" to obj.field<String>("nameRu"))
                 require(names.values.any { !it.isNullOrBlank() })

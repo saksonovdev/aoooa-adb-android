@@ -16,8 +16,12 @@ data class CommandItem(
     val isBuiltin: Boolean = false,
     val nameRu: String = "",
     val explicitTitles: Set<String>? = null,
-    val favorite: Boolean = false
+    val favorite: Boolean = false,
+    val confirmRun: Boolean = false
 ) {
+    val requiresConfirmation: Boolean
+        get() = confirmRun || (isBuiltin && presetNeedsConfirmation(command))
+
     fun displayName(lang: String): String = when (lang) {
         "zh" -> nameZh
         "ru" -> nameRu.ifBlank { nameEn.ifBlank { nameZh } }
@@ -78,10 +82,20 @@ data class CommandItem(
         put("category", category)
         put("isBuiltin", isBuiltin)
         put("favorite", favorite)
+        put("confirmRun", confirmRun)
         explicitTitles?.let { put("explicitTitles", JSONArray(it)) }
     }
 
     companion object {
+        fun presetNeedsConfirmation(command: String): Boolean {
+            val words = command.trim().split(Regex("\\s+"), limit = 3)
+            val verb = words.first().substringAfterLast('/')
+            return verb == "reboot" || verb.startsWith("reboot-") ||
+                (verb == "dpm" && words.getOrNull(1) == "set-device-owner") ||
+                (verb == "pm" && words.getOrNull(1) == "clear") ||
+                verb.startsWith("erase:") || verb.startsWith("wipe-")
+        }
+
         fun fromJson(obj: JSONObject) = CommandItem(
             id = obj.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
             nameZh = obj.optString("nameZh"),
@@ -91,6 +105,7 @@ data class CommandItem(
             category = obj.optString("category", "custom"),
             isBuiltin = obj.optBoolean("isBuiltin"),
             favorite = obj.optBoolean("favorite"),
+            confirmRun = obj.optBoolean("confirmRun"),
             explicitTitles = obj.optJSONArray("explicitTitles")?.let { a ->
                 (0 until a.length()).map { a.getString(it) }.filter { it in setOf("ru", "zh", "en") }.toSet()
             }

@@ -580,13 +580,20 @@ object AdbManager {
     }
 
     /** 同步执行命令并捕获返回结果（支持 ADB 与 Fastboot 双模式） */
-    fun execCapture(cmd: String): String {
+    fun execCapture(cmd: String, expectedSession: Int? = null): String {
         if (cmd.isBlank()) return ""
+        // Capture the transport first: a reconnect must never redirect a confirmed command.
         if (isFastbootMode.value) {
             val fb = fastbootClient ?: return I18n.current.statusDisconnected
+            if (expectedSession != null && (!connected.value || expectedSession != connectGeneration.get())) {
+                return I18n.current.statusDisconnected
+            }
             return fb.execute(cmd)
         }
-        val conn = connection ?: return ""
+        val conn = connection ?: return if (expectedSession == null) "" else I18n.current.statusDisconnected
+        if (expectedSession != null && (!connected.value || expectedSession != connectGeneration.get())) {
+            return I18n.current.statusDisconnected
+        }
         return conn.shell(cmd)
     }
 
