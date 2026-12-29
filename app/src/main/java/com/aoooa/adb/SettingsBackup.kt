@@ -36,7 +36,7 @@ internal class SettingsBackup private constructor(
             null -> remove(key)
             is Int -> putInt(key, value)
             is Long -> putLong(key, value)
-            is String -> putString(key, value)
+            is String -> if (key == "lang" && value == Prefs.SYSTEM_LANGUAGE) remove(key) else putString(key, value)
             is Boolean -> putBoolean(key, value)
             else -> error(key)
         }
@@ -62,7 +62,7 @@ internal class SettingsBackup private constructor(
             put("preferences", JSONObject().apply {
                 put("themeMode", Prefs.themeMode)
                 put("themePrimaryColor", Prefs.themePrimaryColor)
-                put("lang", Prefs.lang)
+                put("lang", Prefs.languageChoice)
                 put("lanScanAction", Prefs.lanScanAction)
             })
             put("customCategories", JSONArray(Prefs.loadCustomCategories()))
@@ -156,7 +156,7 @@ internal class SettingsBackup private constructor(
             val prefs = root.field<JSONObject>("preferences") ?: JSONObject()
             val lang = prefs.field<String>("lang")
             val supported = setOf("ru", "en", "zh")
-            require(lang == null || lang in supported)
+            require(lang == null || lang == Prefs.SYSTEM_LANGUAGE || lang in supported)
             val color = prefs.field<Long>("themePrimaryColor")
             require(color == null || color in Int.MIN_VALUE.toLong()..0xffffffffL)
             val categories = root.field<JSONArray>("customCategories")?.also { it.strings() }

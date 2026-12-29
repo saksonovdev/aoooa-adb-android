@@ -82,7 +82,12 @@ fun AoooaAdbApp(
 ) {
     var themeMode by remember { mutableStateOf(ThemeMode.fromId(Prefs.themeMode)) }
     var primaryColorLong by remember { mutableLongStateOf(Prefs.themePrimaryColor) }
-    var lang by remember { mutableStateOf(Prefs.lang) }
+    val lang = Prefs.lang
+    LaunchedEffect(lang) {
+        if (com.aoooa.adb.mcp.AdbMcpServer.isRunning.value) {
+            com.aoooa.adb.mcp.AdbMcpServer.refreshListeningAddresses()
+        }
+    }
     var showDisclaimer by remember { mutableStateOf(!Prefs.hasAgreedDisclaimer) }
     var isAppReady by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -272,7 +277,7 @@ fun AoooaAdbApp(
                     primaryColorLong = primaryColorLong,
                     onThemeChange = { themeMode = it; Prefs.themeMode = it.id },
                     onPrimaryColorChange = { primaryColorLong = it; Prefs.themePrimaryColor = it },
-                    onLangChange = { lang = it; Prefs.lang = it },
+                    onLangChange = { Prefs.lang = it },
                     onConnectUsb = onConnectUsb,
                     onConnectFastboot = onConnectFastboot,
                     onSelfPairing = onSelfPairing,
