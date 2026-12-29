@@ -5,7 +5,7 @@
 Программу можно изменять и распространять на условиях [GNU GPL версии 3 или любой более поздней версии](../LICENSE). Гарантии не предоставляются.
 См. также [уведомления о сторонних компонентах](../THIRD_PARTY_NOTICES) и [правила для агентов](AGENTS.md).
 
-Конфигурация отладочной сборки для форка [saksonovdev/aoooa-adbplus](https://github.com/saksonovdev/aoooa-adbplus/tree/adbplus).
+Конфигурация сборки форка [saksonovdev/aoooa-adbplus](https://github.com/saksonovdev/aoooa-adbplus/tree/adbplus).
 Она задаёт название **Aoooa ADB+** под иконкой и идентификатор `com.github.saksonovdev.aoooa.adb`.
 Приложение можно установить рядом с оригинальным `com.aoooa.adb`.
 
@@ -170,6 +170,28 @@ git push --force-with-lease="refs/heads/adbplus:$before" fork HEAD:refs/heads/ad
 Также можно установить APK из [релизов форка](https://github.com/saksonovdev/aoooa-adbplus/releases) поверх текущей версии.
 
 ## Публикация
+
+**Локальная разработка.** Используйте Debug для отладки и тестов. Артефакты Debug из Actions подписаны
+временным сертификатом runner и не подходят для обновления установленных выпусков.
+
+**Тестовый выпуск.** Соберите Release, проверьте его и опубликуйте как Pre-release.
+**Стабильный выпуск.** Только по отдельному решению опубликуйте проверенную Release-сборку.
+Для обоих каналов нужен прежний сертификат ADB+, включая переход с `2026.12.29-2(v2.10.1)`.
+Храните резервную копию ключа в защищённом месте. Замена ключа на новый нарушит совместимость обновлений.
+
+Задайте `ANDROID_HOME` и передайте Gradle `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
+через защищённое окружение. Из корня чистого клона выполните:
+
+```sh
+pair=$(python3 -B adbplus/version.py) || exit 1
+./gradlew -I adbplus/adbplus.gradle -PplusDate="${pair% *}" -PplusRevision="${pair#* }" :app:assembleRelease || exit 1
+python3 -B adbplus/verify_release.py app/build/adbplus/outputs/apk/release/*.apk || exit 1
+```
+
+Для проверки нужны `gh`, Android Build Tools 35.0.0 и доступ к GitHub. Проверка отклонит отладочный APK,
+неверный пакет, чужой сертификат и повторный или меньший номер версии. Явная пересборка старой версии
+предназначена для воспроизведения. Перед публикацией новой версии установите универсальный APK поверх
+предыдущего на тестовом устройстве и проверьте сохранность настроек и пользовательских команд.
 
 Собирайте APK из чистой рабочей копии опубликованного коммита. Перед публикацией проверьте, что `versionCode`
 строго больше предыдущего и тег, равный `versionName`, свободен. Закрепите коммит тегом выпуска до следующего rebase.
