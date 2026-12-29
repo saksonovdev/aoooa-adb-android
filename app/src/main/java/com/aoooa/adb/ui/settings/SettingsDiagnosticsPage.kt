@@ -1,9 +1,5 @@
 package com.aoooa.adb.ui.settings
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -21,13 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.aoooa.adb.log.DiagnosticLogExporter
 import com.aoooa.adb.log.DiagnosticLogStore
 import com.aoooa.adb.ui.i18n.DiagnosticsStrings
-import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.projectLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-
-private const val FEEDBACK = "https://github.com/aoooa101/aoooa-adb-android/issues/new/choose"
 
 @Composable
 internal fun SettingsDiagnosticsPage(lang: String, onBack: () -> Unit) {
@@ -66,21 +60,9 @@ internal fun SettingsDiagnosticsPage(lang: String, onBack: () -> Unit) {
         TextButton(onClick = onBack) { Text(d.back) }; Text(d.title, style = MaterialTheme.typography.headlineSmall)
         DiagnosticCard(d.all) { scope.launch { export(withContext(Dispatchers.IO) { store.list() }, true) } }
         DiagnosticCard(d.list) { listing = true }
-        val helpFile = I18n.helpFile(lang)
-        DiagnosticCard(d.help) {
-            openDiagnosticLink(context, d.help, "https://github.com/aoooa101/aoooa-adb-android/blob/main/docs/$helpFile", d.linkCopied)
-        }
-        DiagnosticCard(d.feedback) { openDiagnosticLink(context, d.feedback, FEEDBACK, d.linkCopied) }
-    }
-}
-
-private fun openDiagnosticLink(context: Context, label: String, url: String, copiedMessage: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    } catch (_: android.content.ActivityNotFoundException) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(label, url))
-        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+        val links = projectLinks(lang)
+        DiagnosticCard(d.help) { links.open(links.help) }
+        DiagnosticCard(d.feedback) { links.open(links.feedback) }
     }
 }
 
