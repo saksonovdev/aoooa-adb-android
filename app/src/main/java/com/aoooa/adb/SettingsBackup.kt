@@ -62,7 +62,8 @@ internal class SettingsBackup private constructor(
             put("preferences", JSONObject().apply {
                 put("themeMode", Prefs.themeMode)
                 put("themePrimaryColor", Prefs.themePrimaryColor)
-                put("lang", Prefs.languageChoice)
+                put("lang", Prefs.lang)
+                put("followSystemLanguage", Prefs.languageChoice == Prefs.SYSTEM_LANGUAGE)
                 put("lanScanAction", Prefs.lanScanAction)
             })
             put("customCategories", JSONArray(Prefs.loadCustomCategories()))
@@ -154,9 +155,10 @@ internal class SettingsBackup private constructor(
             require(root.field<Long>("version") == 1L)
             require((root.field<String>("appName") ?: "aoooa-adb") == "aoooa-adb")
             val prefs = root.field<JSONObject>("preferences") ?: JSONObject()
-            val lang = prefs.field<String>("lang")
+            val savedLang = prefs.field<String>("lang")
             val supported = setOf("ru", "en", "zh")
-            require(lang == null || lang == Prefs.SYSTEM_LANGUAGE || lang in supported)
+            require(savedLang == null || savedLang in supported)
+            val lang = if (prefs.field<Boolean>("followSystemLanguage") == true) Prefs.SYSTEM_LANGUAGE else savedLang
             val color = prefs.field<Long>("themePrimaryColor")
             require(color == null || color in Int.MIN_VALUE.toLong()..0xffffffffL)
             val categories = root.field<JSONArray>("customCategories")?.also { it.strings() }

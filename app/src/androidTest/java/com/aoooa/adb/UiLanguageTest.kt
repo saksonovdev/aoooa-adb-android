@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.settings.SettingsPreferencesPage
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
+import com.aoooa.adb.ui.theme.ThemeMode
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +36,9 @@ class UiLanguageTest {
                 compose.runOnIdle {
                     assertFalse(storage.contains("lang"))
                     assertEquals(Prefs.resolveLanguage(null, Locale.getDefault()), Prefs.lang)
-                    val backup = SettingsBackup.parse(SettingsBackup.export(false).toString())
+                    val json = SettingsBackup.export(false)
+                    assertEquals(Prefs.lang, json.getJSONObject("preferences").getString("lang"))
+                    val backup = SettingsBackup.parse(json.toString())
                     assertEquals("system", backup.lang)
                     Prefs.lang = lang
                     backup.applyTo(storage)
