@@ -25,7 +25,8 @@ private const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
 private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
 
 internal class ProjectLinks(val ref: String, val lang: String, val open: (String) -> Unit) {
-    val help = "${if (isPlusBuild) FORK else ORIGINAL}/blob/$ref/docs/${I18n.helpFile(lang)}"
+    val help = if (isPlusBuild) "$FORK/blob/$ref/docs/${I18n.helpFile(lang)}"
+        else "$ORIGINAL/blob/main/docs/${if (lang == "zh") "help.md" else "help_en.md"}"
     val feedback = if (isPlusBuild) "$FORK/issues" else "$ORIGINAL/issues/new/choose"
 }
 
