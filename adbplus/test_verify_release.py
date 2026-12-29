@@ -1,9 +1,34 @@
 import unittest
+import struct
+from publish import check_available
+from verify_release import check_elf
 
 from verify_release import PACKAGE, SIGNER, check_manifest
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_reserved_tag_and_stale_commit(self):
+        tag = "2026.12.29-3(v2.10.1)"
+        refs = "abc\trefs/heads/adbplus"
+        check_available(tag, "abc", refs)
+        with self.assertRaises(ValueError):
+            check_available(tag, "def", refs)
+        for occupied in (tag, "2026.12.29-3(v2.11)", "2026.12.30-1(v2.11)"):
+            with self.assertRaises(ValueError):
+                check_available(tag, "abc", refs + "\ndef\trefs/tags/" + occupied)
+
+    def test_load_segments(self):
+        elf = bytearray(120)
+        elf[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<H", elf, 18, 183)
+        struct.pack_into("<Q", elf, 32, 64)
+        struct.pack_into("<HH", elf, 54, 56, 1)
+        struct.pack_into("<IIQQQQQQ", elf, 64, 1, 0, 0, 0, 0, 0, 0, 16384)
+        check_elf(elf)
+        struct.pack_into("<Q", elf, 112, 4096)
+        with self.assertRaises(ValueError):
+            check_elf(elf)
+
     apk = f"package: name='{PACKAGE}' versionCode='2026122903' versionName='2026.12.29-3(v2.10.1)'"
     cert = f"Signer #1 certificate SHA-256 digest: {SIGNER}"
 
