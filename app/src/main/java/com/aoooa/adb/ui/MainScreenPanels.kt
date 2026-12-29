@@ -420,6 +420,7 @@ internal fun WirelessDebugContent(
             ) {
                 Text(s.connectTcp)
             }
+            WifiProfiles(s, ipInput) { ipInput = it }
         }
 
         item {

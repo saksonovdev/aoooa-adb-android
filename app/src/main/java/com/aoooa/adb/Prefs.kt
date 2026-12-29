@@ -432,6 +432,22 @@ object Prefs {
         get() = sp.getInt("lan_scan_action", 0)
         set(value) { sp.edit().putInt("lan_scan_action", value).apply() }
 
+    internal var wifiProfiles: Map<String, com.aoooa.adb.adb.TcpEndpoint>
+        get() = runCatching {
+            val obj = org.json.JSONObject(sp.getString("wifi_profiles", "{}") ?: "{}")
+            buildMap {
+                for (name in obj.keys()) {
+                    val endpoint = com.aoooa.adb.adb.TcpEndpoint.parse(obj.getString(name)) ?: continue
+                    put(name, endpoint)
+                }
+            }
+        }.getOrDefault(emptyMap())
+        set(value) {
+            val obj = org.json.JSONObject()
+            value.forEach { (name, endpoint) -> obj.put(name, endpoint.display) }
+            sp.edit().putString("wifi_profiles", obj.toString()).apply()
+        }
+
     /**
      * Fastboot 实验性功能提示：
      * true = 不再弹出实验性确认框；false（默认）= 每次切入 Fastboot 模式都提示。
