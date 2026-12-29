@@ -20,11 +20,7 @@ data class CommandItem(
     val confirmRun: Boolean = false
 ) {
     val requiresConfirmation: Boolean
-        get() = confirmRun || (isBuiltin && command.trim().let {
-            it == "reboot" || it.startsWith("reboot ") || it.startsWith("reboot-") ||
-                it.startsWith("dpm set-device-owner ") || it.startsWith("pm clear ") ||
-                it.startsWith("erase:") || it.startsWith("wipe-")
-        })
+        get() = confirmRun || (isBuiltin && presetNeedsConfirmation(command))
 
     fun displayName(lang: String): String = when (lang) {
         "zh" -> nameZh
@@ -91,6 +87,15 @@ data class CommandItem(
     }
 
     companion object {
+        fun presetNeedsConfirmation(command: String): Boolean {
+            val words = command.trim().split(Regex("\\s+"), limit = 3)
+            val verb = words.first().substringAfterLast('/')
+            return verb == "reboot" || verb.startsWith("reboot-") ||
+                (verb == "dpm" && words.getOrNull(1) == "set-device-owner") ||
+                (verb == "pm" && words.getOrNull(1) == "clear") ||
+                verb.startsWith("erase:") || verb.startsWith("wipe-")
+        }
+
         fun fromJson(obj: JSONObject) = CommandItem(
             id = obj.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
             nameZh = obj.optString("nameZh"),

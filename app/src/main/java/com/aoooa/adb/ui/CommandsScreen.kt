@@ -110,7 +110,8 @@ fun CommandsScreen(
         val target = "${if (fastboot) "Fastboot" else "ADB"} · ${device.ifBlank { s.statusConnected }}"
         ConfirmCommand(s, item.displayName(lang), item.command, target,
             onDismiss = { pendingRun = null },
-            onConfirm = {
+            onConfirm = confirm@{
+                if (pendingRun !== item) return@confirm
                 pendingRun = null
                 if (AdbManager.connected.value && AdbManager.sessionId.intValue == session &&
                     device == AdbManager.deviceName.value && fastboot == AdbManager.isFastbootMode.value
@@ -628,7 +629,9 @@ fun CommandsScreen(
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (!item.isBuiltin) ConfirmRunOption(s, confirmRun) { confirmRun = it }
+                    if (!item.isBuiltin || !CommandItem.presetNeedsConfirmation(editCmd)) {
+                        ConfirmRunOption(s, confirmRun) { confirmRun = it }
+                    }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
