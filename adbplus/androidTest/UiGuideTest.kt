@@ -34,6 +34,12 @@ class UiGuideTest {
             compose.onNodeWithText("Guide").performClick()
             compose.onNodeWithContentDescription(menu).performClick()
             compose.onNode(hasText("MCP", substring = true) and hasClickAction()).performScrollTo().performClick()
+            val heading = when (lang) {
+                "ru" -> "2. Настройка MCP"
+                "en" -> "2 MCP Setup"
+                else -> "2 MCP 设置"
+            }
+            compose.onNodeWithText(heading).assertIsDisplayed()
             val copy = hasContentDescription("${s.copy}: dumpsys battery")
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(copy)
             compose.onNode(copy).assertIsDisplayed().performClick()

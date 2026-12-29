@@ -253,6 +253,8 @@ Open "Tools" in the bottom navigation on the controller to run the following act
 
 ### 8.3 Presets
 
+ADB+ asks you to check the device and confirm before rebooting, shutting down or setting a device owner. You can enable confirmation for custom commands in the editor. Tap the star to mark a favorite.
+
 On the "Tools" page, tap the three-line icon at the top-left and choose "Presets". The app includes built-in commands under "Frameworks", "System", "Power", and "Fastboot". Tap a command to run it on the target and view the output.
 
 - Use the top search to filter commands. The top-right menu lets you "Add Custom Command", "New Category", or enter "Manage" to select all, "Move to Category", and "Delete Selected".
