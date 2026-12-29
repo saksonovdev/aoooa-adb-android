@@ -1,6 +1,10 @@
 package com.aoooa.adb.mcp
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkRequest
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +45,8 @@ object AdbMcpServer {
     /** 启动流程进行中标记，防止并发重复绑定端口。 */
     var isStarting by mutableStateOf(false)
         private set
+    internal var startFailure by mutableStateOf<Pair<Int, String>?>(null)
+        private set
 
     /** 启动代际号：停止或重启时递增，用于作废在途的端口绑定。 */
     private val startToken = java.util.concurrent.atomic.AtomicInteger(0)
@@ -49,6 +55,8 @@ object AdbMcpServer {
     private var serverSocket: ServerSocket? = null
     private val clients = mutableSetOf<Socket>()
     private val bindLock = Mutex()
+    private val refreshLock = Mutex()
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var serverJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -80,6 +88,7 @@ object AdbMcpServer {
         }
 
         isStarting = true
+        startFailure = null
         val token = startToken.incrementAndGet()
         val port = Prefs.mcpPort
         val allowLan = Prefs.mcpAllowLan
@@ -104,6 +113,7 @@ object AdbMcpServer {
                     serverSocket = socket
                     candidate = null
                     active = listener
+                    if (listener.allowLan) observeNetworks()
                     isStarting = false
                     serverJob = scope.launch {
                         while (isActive && !socket.isClosed) {
@@ -143,7 +153,9 @@ object AdbMcpServer {
             } catch (e: Exception) {
                 synchronized(AdbMcpServer) {
                     if (startToken.get() != token) return@launch
-                    AdbManager.log(String.format(I18n.current.logMcpStartFailed, port, e.localizedMessage ?: e.message ?: ""))
+                    val reason = e.localizedMessage ?: e.javaClass.simpleName
+                    startFailure = port to reason
+                    AdbManager.log(String.format(I18n.current.logMcpStartFailed, port, reason))
                     Prefs.mcpEnabled = false
                     stop()
                 }
@@ -165,6 +177,10 @@ object AdbMcpServer {
             AdbManager.debugLog("[MCP] 服务及连接已释放")
         }
         active = null
+        networkCallback?.let { callback ->
+            runCatching { appContext?.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
         isStarting = false
         startToken.incrementAndGet()
         serverJob?.cancel()
@@ -198,18 +214,28 @@ object AdbMcpServer {
         return start(context)
     }
 
-    /**
-     * 在后台重新枚举并刷新访问地址缓存。
-     * 供界面在局域网开关变化后调用，避免在组合阶段执行网卡枚举。
-     */
+    private fun observeNetworks() {
+        val manager = appContext?.getSystemService(ConnectivityManager::class.java) ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = refreshListeningAddresses()
+            override fun onLost(network: Network) = refreshListeningAddresses()
+        }
+        runCatching {
+            manager.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
+            networkCallback = callback
+        }.onFailure { AdbManager.debugLog("[MCP] ${it.message}") }
+    }
+
     fun refreshListeningAddresses() {
-        val listener = active ?: return
         scope.launch {
-            val addresses = computeListeningAddresses(listener)
-            synchronized(AdbMcpServer) {
-                if (active === listener && addresses != listener.addresses) {
-                    active = listener.copy(addresses = addresses)
-                    appContext?.let { McpNotificationHelper.showMcpRunningNotification(it, addresses) }
+            refreshLock.withLock {
+                val listener = active ?: return@launch
+                val addresses = computeListeningAddresses(listener)
+                synchronized(AdbMcpServer) {
+                    if (active === listener) {
+                        active = listener.copy(addresses = addresses)
+                        appContext?.let { McpNotificationHelper.showMcpRunningNotification(it, addresses) }
+                    }
                 }
             }
         }
