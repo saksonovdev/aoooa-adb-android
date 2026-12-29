@@ -526,9 +526,9 @@ fun CommandsScreen(
                     )
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = newCat == cat,
                                 onClick = { newCat = cat },
@@ -638,9 +638,9 @@ fun CommandsScreen(
                         ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = editCat == cat,
                                 onClick = { editCat = cat },
@@ -755,9 +755,9 @@ fun CommandsScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = targetCat == cat,
                                 onClick = { targetCat = cat },
