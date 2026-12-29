@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.localized
+import com.aoooa.adb.ui.isPlusBuild
 
 /**
  * 设置一级主菜单视图：独立负责 5 大入口导航展示
@@ -91,7 +93,11 @@ internal fun SettingsRootPage(
         item {
             SettingsNavigationCard(
                 title = s.settingsGeneralTitle,
-                desc = s.settingsGeneralDesc,
+                desc = if (isPlusBuild) s.localized(
+                    "ADB 代理、通知权限和恢复默认预设",
+                    "ADB proxy, notifications and restoring default commands",
+                    "Прокси ADB, уведомления и восстановление стандартных команд"
+                ) else s.settingsGeneralDesc,
                 icon = Icons.Filled.Settings,
                 iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 iconTint = MaterialTheme.colorScheme.secondary,
