@@ -18,6 +18,7 @@ import com.aoooa.adb.log.DiagnosticLogExporter
 import com.aoooa.adb.log.DiagnosticLogStore
 import com.aoooa.adb.ui.i18n.DiagnosticsStrings
 import com.aoooa.adb.ui.projectLinks
+import com.aoooa.adb.ui.helpAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +62,7 @@ internal fun SettingsDiagnosticsPage(lang: String, onBack: () -> Unit) {
         DiagnosticCard(d.all) { scope.launch { export(withContext(Dispatchers.IO) { store.list() }, true) } }
         DiagnosticCard(d.list) { listing = true }
         val links = projectLinks(lang)
-        DiagnosticCard(d.help) { links.open(links.help) }
+        DiagnosticCard(d.help, helpAction(links))
         DiagnosticCard(d.feedback) { links.open(links.feedback) }
     }
 }

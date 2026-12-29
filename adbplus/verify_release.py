@@ -57,7 +57,7 @@ def check_elf(data):
 def check_payload(apk, sha):
     with zipfile.ZipFile(apk) as archive:
         expected = {"plus-source.txt": sha.encode()}
-        for name in ("LICENSE", "THIRD_PARTY_NOTICES"):
+        for name in ("LICENSE", "THIRD_PARTY_NOTICES", "docs/help.md", "docs/en/help.md", "docs/ru/help.md"):
             expected[name] = Path(name).read_bytes()
         for name, value in expected.items():
             if archive.read("assets/" + name) != value:

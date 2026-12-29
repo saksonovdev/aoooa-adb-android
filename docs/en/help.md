@@ -108,6 +108,10 @@ Enable debugging only on trusted networks. Do not share pairing codes with stran
 
 ## 2 MCP Setup
 
+Example command to read battery status:
+
+`dumpsys battery`
+
 Open "Settings > MCP Settings" in the app to configure MCP. The MCP (Model Context Protocol) service lets AI clients such as Claude Desktop and Cursor call the app's built-in tools over a standard protocol to dispatch and debug the connected device.
 
 ### 2.1 Service Switch & Communication Modes
