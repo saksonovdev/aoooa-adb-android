@@ -122,6 +122,18 @@ class InstallStreamTest {
         File(context.cacheDir, "install-stream-test.apk").apply { writeBytes(ByteArray(size) { it.toByte() }) }
 
     @Test
+    fun selectedContentUriUsesRemoteInstaller() = fixture { peer, connection ->
+        val file = apkFile(64)
+        try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            assertEquals(I18n.current.installSuccessTag, connection.installStream(context, uri, false) {})
+            assertEquals("exec:cmd package install-commit 42", peer.services.last())
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun installStreamWritesCommitsAndReportsProgress() = fixture { peer, connection ->
         val file = apkFile(64)
         try {
