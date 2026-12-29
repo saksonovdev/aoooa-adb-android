@@ -316,6 +316,7 @@ fun MainScreen(
     onManualCheckUpdate: () -> Unit = {}
 ) {
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
+    val terminalInput = remember(AdbManager.sessionId.intValue) { TerminalInputState() }
     var toolsSection by remember { mutableStateOf(ToolsSection.TOOLS) }
     var debugMode by remember { mutableStateOf(DebugMode.WIRELESS) }
     var pendingFastbootMode by remember { mutableStateOf(false) }
@@ -419,6 +420,7 @@ fun MainScreen(
                 modifier = screenModifier,
             )
             MainTab.TERMINAL -> TerminalScreen(
+                input = terminalInput,
                 s = s,
                 lang = lang,
                 modifier = screenModifier,
