@@ -53,11 +53,13 @@ object AdbMcpServer {
 
     private var appContext: Context? = null
     private var serverSocket: ServerSocket? = null
-    private val clients = mutableSetOf<Socket>()
+    private val clients = mutableMapOf<Socket, Job>()
+    internal val clientCount: Int get() = synchronized(this) { clients.size }
     private val bindLock = Mutex()
     private val refreshLock = Mutex()
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var serverJob: Job? = null
+    private var previousAccept: Job? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     /** 全局命令执行互斥锁：限制并发排队执行，防止多命令争抢底层通道 */
@@ -92,10 +94,13 @@ object AdbMcpServer {
         val token = startToken.incrementAndGet()
         val port = Prefs.mcpPort
         val allowLan = Prefs.mcpAllowLan
+        val closing = previousAccept
         scope.launch {
             bindLock.lock()
             var candidate: ServerSocket? = null
             try {
+                // Android may keep the port bound until the old blocking accept unwinds.
+                closing?.join()
                 if (startToken.get() != token) return@launch
                 val bindAddress = if (allowLan) {
                     InetAddress.getByName("0.0.0.0")
@@ -111,6 +116,7 @@ object AdbMcpServer {
                 synchronized(AdbMcpServer) {
                     if (startToken.get() != token) return@launch
                     serverSocket = socket
+                    previousAccept = null
                     candidate = null
                     active = listener
                     if (listener.allowLan) observeNetworks()
@@ -123,14 +129,13 @@ object AdbMcpServer {
                                     if (serverSocket !== socket) {
                                         client.close()
                                     } else {
-                                        clients.add(client)
-                                        launch {
+                                        scope.launch {
                                             try {
                                                 handleClientSocket(client)
                                             } catch (e: IOException) {
                                                 AdbManager.debugLog("[MCP] ${e.message}")
                                             }
-                                        }.invokeOnCompletion {
+                                        }.also { clients[client] = it }.invokeOnCompletion {
                                             synchronized(AdbMcpServer) { clients.remove(client) }
                                             runCatching { client.close() }
                                         }
@@ -183,14 +188,20 @@ object AdbMcpServer {
         networkCallback = null
         isStarting = false
         startToken.incrementAndGet()
-        serverJob?.cancel()
+        serverJob?.let {
+            previousAccept = it
+            it.cancel()
+        }
         serverJob = null
 
         try {
             serverSocket?.close()
         } catch (_: Exception) {}
         serverSocket = null
-        clients.toList().forEach { runCatching { it.close() } }
+        clients.toList().forEach { (socket, job) ->
+            job.cancel()
+            runCatching { socket.close() }
+        }
         clients.clear()
 
         // 清理所有已连接的 SSE 客户端
