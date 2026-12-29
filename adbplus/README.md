@@ -14,7 +14,8 @@
 В ветке `adbplus` из корня проекта выполните:
 
 ```sh
-./gradlew -I adbplus/adbplus.gradle :app:assembleDebug
+pair=$(python3 adbplus/version.py) || exit 1
+./gradlew -I adbplus/adbplus.gradle -PplusDate="${pair% *}" -PplusRevision="${pair#* }" :app:assembleDebug
 ```
 
 Универсальный APK для ARM64 и ARM32: `app/build/adbplus/outputs/apk/debug/aoooa-adbplus-*universal.apk`.
@@ -143,8 +144,12 @@ git push --force-with-lease="refs/heads/adbplus:$before" fork HEAD:refs/heads/ad
 | `2026.12.29-1(v2.10.1)` | 1 | `2026122901` |
 
 `versionCode` = `ГГГГММДД × 100 + номер выпуска`. На каждый день доступно 99 номеров.
-По умолчанию Gradle берёт текущую дату и номер `1`. Для каждой следующей публикации в тот же день
-увеличивайте `-PplusRevision` вручную, даже если изменилась версия оригинала.
+`android-build debug`, `android-ci debug` и Actions используют `adbplus/version.py` (Python 3, gh).
+Берётся максимум среди опубликованных релизов и pre-release с датой UTC в теге + 1, с нового дня — 1.
+Черновики и сборки CI не занимают номер. При ошибке API или исчерпании 99 номеров сборка остановится.
+Для пересборки укажите ревизию и дату: `android-build debug 5 2026-12-28` или `android-ci debug 5 2026-12-28`.
+Это фиксирует номер, не переключает коммит. Перед публикацией повторно проверьте номер: резервирования нет.
+Прямой вызов Gradle без параметров не обращается к сети за номером и использует 1.
 Для повторной сборки используйте ту же дату и номер. Например, для второго выпуска за 28 декабря:
 
 ```sh
