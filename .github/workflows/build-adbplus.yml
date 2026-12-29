@@ -2,6 +2,8 @@ name: Build ADB Plus
 on:
   push:
     branches: [adbplus]
+  pull_request:
+    branches: [adbplus]
   workflow_dispatch:
     inputs:
       variant:
@@ -29,11 +31,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
-    if: github.ref == 'refs/heads/adbplus'
+    if: github.ref == 'refs/heads/adbplus' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      VARIANT: ${{ inputs.variant || 'debug' }}
+      VARIANT: ${{ github.event_name == 'pull_request' && 'device-tests' || inputs.variant || 'debug' }}
     steps:
       - name: Require explicit publication from a new release build
         if: inputs.publish && inputs.publish != 'none'
@@ -74,6 +76,11 @@ jobs:
         run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:test :app:lint
       - if: env.VARIANT == 'debug'
         run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Discover required Android tests
+        if: env.VARIANT != 'debug'
+        run: |
+          classes=$(python3 adbplus/device_tests.py)
+          echo "DEVICE_TESTS=$classes" >> "$GITHUB_ENV"
       - name: Enable KVM
         if: env.VARIANT != 'debug'
         run: sudo chmod 666 /dev/kvm
@@ -85,7 +92,19 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" -PinstrumentedTestAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=com.aoooa.adb.PlusAboutTest,com.aoooa.adb.AdbNativeTest,com.aoooa.adb.PrefsTest,com.aoooa.adb.McpHandshakeTest :app:connectedDebugAndroidTest
+          script: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" -PinstrumentedTestAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=$DEVICE_TESTS :app:connectedDebugAndroidTest
+      - name: Check Android test coverage
+        if: env.VARIANT != 'debug'
+        run: python3 adbplus/device_tests.py app/build/adbplus/outputs/androidTest-results/connected
+      - uses: actions/upload-artifact@v4
+        if: always() && env.VARIANT != 'debug'
+        with:
+          name: connected-test-report
+          path: |
+            app/build/adbplus/outputs/androidTest-results/connected/**/*.xml
+            app/build/adbplus/reports/androidTests/connected/
+          if-no-files-found: warn
+          retention-days: 7
       - if: env.VARIANT == 'release'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

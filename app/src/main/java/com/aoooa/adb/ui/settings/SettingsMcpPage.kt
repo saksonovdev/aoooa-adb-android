@@ -406,27 +406,9 @@ internal fun SettingsMcpPage(
                                 "$baseServerUrl/mcp"
                             }
 
-                            val generatedJson = remember(selectedConfigMode, baseServerUrl, Prefs.mcpAuthEnabled, Prefs.mcpAuthToken) {
-                                if (Prefs.mcpAuthEnabled) {
-                                    """{
-  "mcpServers": {
-    "aoooa": {
-      "url": "$endpointUrl",
-      "headers": {
-        "Authorization": "Bearer ${Prefs.mcpAuthToken}"
-      }
-    }
-  }
-}"""
-                                } else {
-                                    """{
-  "mcpServers": {
-    "aoooa": {
-      "url": "$endpointUrl"
-    }
-  }
-}"""
-                                }
+                            val token = if (Prefs.mcpAuthEnabled) Prefs.mcpAuthToken else null
+                            val generatedJson = remember(endpointUrl, token) {
+                                clientConfigJson(endpointUrl, token)
                             }
 
                             Row(
@@ -724,4 +706,10 @@ internal fun McpStartFailure(s: Strings) {
     AdbMcpServer.startFailure?.let { (port, reason) ->
         Text(String.format(s.logMcpStartFailed, port, reason), color = MaterialTheme.colorScheme.error)
     }
+}
+
+internal fun clientConfigJson(url: String, token: String?): String {
+    val server = org.json.JSONObject().put("url", url)
+    if (token != null) server.put("headers", org.json.JSONObject().put("Authorization", "Bearer $token"))
+    return org.json.JSONObject().put("mcpServers", org.json.JSONObject().put("aoooa", server)).toString(2)
 }

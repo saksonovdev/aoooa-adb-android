@@ -69,6 +69,24 @@ class TerminalInputState {
     val index = mutableIntStateOf(-1)
     val draft = mutableStateOf("")
 
+    fun edit(value: String) {
+        if (value == text.value) return
+        index.intValue = -1
+        text.value = value
+    }
+
+    fun selectHistory(position: Int) {
+        if (position == -1) {
+            if (index.intValue >= 0) text.value = draft.value
+            index.intValue = -1
+            return
+        }
+        val selected = history.getOrNull(position) ?: return
+        if (index.intValue == -1) draft.value = text.value
+        index.intValue = position
+        text.value = selected
+    }
+
     fun clearHistory() {
         if (index.intValue >= 0 && text.value == history.getOrNull(index.intValue)) text.value = draft.value
         index.intValue = -1
@@ -147,11 +165,11 @@ fun TerminalScreen(
                     val candidates = TerminalCompletion.candidates(request, output)
                     when (candidates.size) {
                         0 -> android.widget.Toast.makeText(context, s.completion.empty, android.widget.Toast.LENGTH_SHORT).show()
-                        1 -> commandInput = TerminalCompletion.apply(request, candidates.single().value, true)
+                        1 -> input.edit(TerminalCompletion.apply(request, candidates.single().value, true))
                         else -> {
                             val prefix = TerminalCompletion.commonPrefix(candidates)
                             if (prefix.length > request.word.length) {
-                                commandInput = TerminalCompletion.apply(request, prefix, false)
+                                input.edit(TerminalCompletion.apply(request, prefix, false))
                             }
                             completionRequest = request
                             completionConnection = connectionAtStart
@@ -315,7 +333,7 @@ fun TerminalScreen(
                 historyIndex = -1
                 isCtrlActive = false
             }
-            else -> commandInput += key
+            else -> input.edit(commandInput + key)
         }
     }
 
@@ -357,16 +375,14 @@ fun TerminalScreen(
                 }
             }
         }
-        commandInput = newText
+        input.edit(newText)
     }
 
     if (historyOpen && terminalMode == TerminalMode.SHELL) {
         HistoryDialog(s, commandHistory, historyIndex >= 0,
             onDismiss = { historyOpen = false },
             onSelect = { index ->
-                if (historyIndex == -1) historyDraft = commandInput
-                historyIndex = index
-                commandInput = commandHistory.getOrNull(index) ?: historyDraft
+                input.selectHistory(index)
                 historyOpen = false
             },
             onClear = {
@@ -443,7 +459,7 @@ fun TerminalScreen(
                                 AdbManager.connected.value && !AdbManager.isFastbootMode.value &&
                                 completionConnection?.isAuthenticated == true &&
                                 AdbManager.connection === completionConnection) {
-                                commandInput = TerminalCompletion.apply(request, candidate.value, true)
+                                input.edit(TerminalCompletion.apply(request, candidate.value, true))
                             }
                             completionChoices = emptyList()
                         }) {

@@ -194,7 +194,7 @@ ADB+ читает файл через системное окно выбора �
 ## Публикация
 
 В **Build ADB Plus** обычный push выполняет тесты и Lint, артефакт `adbplus-debug-ci-only` предназначен
-для разработки. Ручной `device-tests` дополнительно проверяет приложение на отдельном эмуляторе API 35 без ключа.
+для разработки. В PR, `device-tests` и Release на эмуляторе API 35 запускаются проверки без ключа подписи релиза. `adbplus/device_tests.py` добавляет классы `*Test` из `adbplus/androidTest/`, проверяет их наличие в результатах и CI публикует `connected-test-report`.
 Для подписания `release` нужны секреты `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 По умолчанию публикация отключена. Для выпуска выберите `release`, `revision=auto`, оставьте дату пустой,
 укажите изменения и канал `prerelease` или (по отдельному решению) `stable`. Запуски Release сериализованы.

@@ -1,5 +1,6 @@
 package com.aoooa.adb.ui.settings
 
+import com.aoooa.adb.ui.i18n.localized
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -200,12 +201,21 @@ internal fun SettingsMcpConfigPage(
                                 value = tokenText,
                                 onValueChange = { input ->
                                     tokenText = input.trim()
-                                    Prefs.mcpAuthToken = input.trim()
+                                    if (com.aoooa.adb.validMcpToken(tokenText)) Prefs.mcpAuthToken = tokenText
+                                },
+                                isError = !com.aoooa.adb.validMcpToken(tokenText),
+                                supportingText = {
+                                    if (!com.aoooa.adb.validMcpToken(tokenText)) Text(s.localized(
+                                        "未保存。请使用有效的 Bearer 令牌。",
+                                        "Not saved. Enter a valid Bearer token.",
+                                        "Не сохранено. Введите корректный Bearer-токен."
+                                    ))
                                 },
                                 label = { Text(s.mcpSecretKeyCustomHint) },
                                 singleLine = true,
                                 trailingIcon = {
                                     IconButton(
+                                        enabled = com.aoooa.adb.validMcpToken(tokenText),
                                         onClick = {
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                             cm.setPrimaryClip(ClipData.newPlainText("MCP Token", tokenText))
