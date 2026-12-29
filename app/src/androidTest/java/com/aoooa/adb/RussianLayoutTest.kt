@@ -97,7 +97,7 @@ class RussianLayoutTest {
                 }
             }
         }
-        val themeSize = visibleLabel(ThemeMode.SYSTEM.labelRu).layoutInput.style.fontSize
+        val themeSize = visibleLabel(ThemeMode.DARK.labelRu).layoutInput.style.fontSize
         for (color in listOf(ru.colorOrange, ru.colorCustom)) {
             compose.onNodeWithText(color).performScrollTo().assertIsDisplayed().assertWidthIsAtLeast(48.dp)
             assertEquals(color, themeSize, visibleLabel(color).layoutInput.style.fontSize)

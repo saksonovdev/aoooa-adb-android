@@ -28,7 +28,7 @@ class McpStringsTest {
     @Before
     fun setUp() {
         Prefs.init(ApplicationProvider.getApplicationContext<Context>())
-        originalLang = Prefs.lang
+        originalLang = Prefs.languageChoice
     }
 
     @After
