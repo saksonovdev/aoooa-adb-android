@@ -1,5 +1,7 @@
 package com.aoooa.adb.ui
 
+import com.aoooa.adb.ui.selection.VisibleSelection
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -118,6 +120,12 @@ fun CommandsScreen(
     // 分组
     val groupedCommands = remember(filteredCommands) {
         filteredCommands.groupBy { it.category }
+    }
+    val visibleIds = filteredCommands.filterNot { it.category in collapsedCategories }.map { it.id }
+    val batch = VisibleSelection.retainVisible(visibleIds, selectedIds.toSet())
+    val allSelected = visibleIds.isNotEmpty() && batch.size == visibleIds.size
+    LaunchedEffect(visibleIds) {
+        selectedIds.retainAll(visibleIds.toSet())
     }
 
     fun getCategoryDisplayName(cat: String): String = when (cat) {
@@ -282,27 +290,23 @@ fun CommandsScreen(
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TextButton(onClick = {
-                        if (selectedIds.size == filteredCommands.size) {
-                            selectedIds.clear()
-                        } else {
-                            selectedIds.clear()
-                            selectedIds.addAll(filteredCommands.map { it.id })
-                        }
+                    TextButton(enabled = visibleIds.isNotEmpty(), onClick = {
+                        selectedIds.clear()
+                        selectedIds.addAll(VisibleSelection.toggle(visibleIds, batch))
                     }) {
-                        Text(if (selectedIds.size == filteredCommands.size) s.deselectAll else s.selectAll)
+                        Text(if (allSelected) s.deselectAll else s.selectAll)
                     }
 
                     TextButton(
                         onClick = { showBatchMoveDialog = true },
-                        enabled = selectedIds.isNotEmpty()
+                        enabled = batch.isNotEmpty()
                     ) {
                         Text(s.cmdMoveToCategory)
                     }
 
                     Button(
                         onClick = { showBatchDeleteConfirm = true },
-                        enabled = selectedIds.isNotEmpty(),
+                        enabled = batch.isNotEmpty(),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
                         Text(s.cmdDeleteBatch)
@@ -361,7 +365,7 @@ fun CommandsScreen(
 
                     if (!isCollapsed) {
                         items(list, key = { it.id }) { item ->
-                            val isChecked = selectedIds.contains(item.id)
+                            val isChecked = item.id in batch
 
                             Card(
                                 modifier = Modifier
@@ -648,11 +652,12 @@ fun CommandsScreen(
         AdaptiveActionDialog(
             onDismissRequest = { showBatchDeleteConfirm = false },
             title = { Text(s.cmdDeleteBatch) },
-            text = { Text(String.format(s.cmdDeleteBatchConfirm, selectedIds.size)) },
+            text = { Text(String.format(s.cmdDeleteBatchConfirm, batch.size)) },
             confirmButton = {
                 Button(
+                    enabled = batch.isNotEmpty(),
                     onClick = {
-                        val remaining = commandList.filterNot { selectedIds.contains(it.id) }
+                        val remaining = commandList.filterNot { it.id in batch }
                         Prefs.saveCommands(remaining)
                         selectedIds.clear()
                         isManageMode = false
@@ -678,7 +683,7 @@ fun CommandsScreen(
 
         AdaptiveActionDialog(
             onDismissRequest = { showBatchMoveDialog = false },
-            title = { Text(s.cmdMoveToCategory) },
+            title = { Text("${s.cmdMoveToCategory} (${batch.size})") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
@@ -696,9 +701,10 @@ fun CommandsScreen(
             },
             confirmButton = {
                 Button(
+                    enabled = batch.isNotEmpty(),
                     onClick = {
                         val updated = commandList.map {
-                            if (selectedIds.contains(it.id)) it.copy(category = targetCat) else it
+                            if (it.id in batch) it.copy(category = targetCat) else it
                         }
                         Prefs.saveCommands(updated)
                         selectedIds.clear()
