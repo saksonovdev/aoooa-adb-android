@@ -1,0 +1,89 @@
+package com.aoooa.adb
+
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.aoooa.adb.ui.i18n.I18n
+import com.aoooa.adb.ui.settings.McpExportChoice
+import com.aoooa.adb.ui.theme.AoooaAdbTheme
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+
+class UiBackupTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun explicitChoice() {
+        val selected = mutableStateOf(false)
+        val language = mutableStateOf(I18n.ru)
+        compose.setContent {
+            AoooaAdbTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    McpExportChoice(language.value, selected.value) { selected.value = it }
+                }
+            }
+        }
+        for ((s, warning) in mapOf(I18n.ru to "без шифрования", I18n.en to "plain text", I18n.zh to "明文")) {
+            compose.runOnIdle { language.value = s }
+            val toggle = compose.onNode(isToggleable())
+            toggle.performScrollTo().assertIsOff().performClick()
+            compose.onNodeWithText(warning, substring = true).performScrollTo().assertIsDisplayed()
+            toggle.performScrollTo().performClick()
+            compose.onNodeWithText(warning, substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test fun legacyAndInvalidBackups() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val storage = context.getSharedPreferences("syntheticBackup", Context.MODE_PRIVATE)
+        val old = """{"version":1,"preferences":{"lang":"ru","themeMode":1},
+            "commands":[{"nameEn":"Model","command":"getprop ro.product.model"}],
+            "mcpRules":[{"type":"VERB","pattern":"example"}],"mcpAuthToken":"synthetic","mcpPort":8181}"""
+        SettingsBackup.parse(old).applyTo(storage)
+        assertEquals(8181, storage.getInt("mcp_port", 0))
+        val before = storage.all
+        for (invalid in listOf(old + "{}", old.replace("8181", "99"), old.replace("8181", "\"8181\""),
+            old.replace("VERB", "invalid"), old.replace("getprop ro.product.model", ""), old.replace("ru", "xx"),
+            old.replace("version\":1", "version\":2"), old.replace("synthetic", " synthetic"),
+            old.replace("Model", "\\q"), old.replace("\"version\"", "\"mcpAuthEnabled\":FALSE,\"version\""),
+            old.replace("\"nameEn\"", "\"id\":\"header_custom\",\"nameEn\""))) {
+            assertTrue(runCatching { SettingsBackup.parse(invalid).applyTo(storage) }.isFailure)
+            assertEquals(before, storage.all)
+        }
+        val failing = object : android.content.SharedPreferences by storage {
+            override fun edit(): android.content.SharedPreferences.Editor {
+                val editor = storage.edit()
+                return object : android.content.SharedPreferences.Editor by editor {
+                    override fun commit(): Boolean { editor.commit(); return false }
+                }
+            }
+        }
+        assertTrue(runCatching { SettingsBackup.parse(old.replace("8181", "9000")).applyTo(failing) }.isFailure)
+        assertEquals(before, storage.all)
+        val safe = SettingsBackup.export(false)
+        assertFalse(safe.keys().asSequence().any { it.startsWith("mcp") })
+        assertFalse(SettingsBackup.parse(safe.toString()).affectsMcp)
+        storage.edit().clear().apply()
+    }
+
+    @Test fun documentFailures() {
+        val writeError = object : ByteArrayOutputStream() {
+            override fun write(bytes: ByteArray) = throw IOException()
+        }
+        val closeError = object : ByteArrayOutputStream() {
+            override fun close() = throw IOException()
+        }
+        for (stream in listOf(null, writeError, closeError)) {
+            assertTrue(runCatching { writeDocument(stream, "synthetic") }.isFailure)
+        }
+    }
+}

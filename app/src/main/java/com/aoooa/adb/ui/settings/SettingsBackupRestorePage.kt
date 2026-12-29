@@ -11,7 +11,8 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import com.aoooa.adb.ui.i18n.localized
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,12 +30,13 @@ import java.util.Locale
 @Composable
 internal fun SettingsBackupRestorePage(
     s: Strings,
-    exportBackupLauncher: ManagedActivityResultLauncher<String, Uri?>,
+    onExport: (String, Boolean) -> Unit,
     importBackupLauncher: ManagedActivityResultLauncher<Array<String>, Uri?>,
     onExportKey: () -> Unit,
     onImportKey: () -> Unit,
     onNavigate: (SettingsSubPage) -> Unit,
 ) {
+    var sensitive by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -63,7 +65,9 @@ internal fun SettingsBackupRestorePage(
                     Column(Modifier.padding(16.dp)) {
                         Text(s.backupAppConfigTitle, style = MaterialTheme.typography.titleSmall)
                         Spacer(Modifier.height(4.dp))
-                        Text(s.backupAppConfigDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(s.localized("外观、语言、扫描设置和命令", "Appearance, language, scan settings and commands",
+                            "Оформление, язык, параметры поиска устройств и команды"), style = MaterialTheme.typography.bodySmall)
+                        McpExportChoice(s, sensitive) { sensitive = it }
                         Spacer(Modifier.height(12.dp))
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -72,7 +76,8 @@ internal fun SettingsBackupRestorePage(
                             Button(
                                 onClick = {
                                     val ts = SimpleDateFormat("yyyyMMdd_HHmm", Locale.getDefault()).format(Date())
-                                    exportBackupLauncher.launch("aoooa_adb_backup_$ts.json")
+                                    onExport("aoooa_adb_backup_$ts.json", sensitive)
+                                    sensitive = false
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -131,4 +136,17 @@ internal fun SettingsBackupRestorePage(
             }
         }
     }
+}
+
+@Composable
+internal fun McpExportChoice(s: Strings, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, onCheckedChange = change)
+        Text(s.localized("包含 MCP 设置和令牌", "Include MCP settings and token", "Добавить настройки и токен MCP"))
+    }
+    if (checked) Text(s.localized(
+        "令牌、端口和规则将以明文保存。请勿分享此文件。",
+        "The token, port and rules are saved in plain text. Keep this file private.",
+        "Токен, порт и правила сохранятся без шифрования. Не передавайте файл другим людям."
+    ), color = MaterialTheme.colorScheme.error)
 }
