@@ -41,7 +41,9 @@ class UiNewCategoryTest {
                 compose.onNodeWithText(title).assertIsDisplayed()
             }
             menu(s.cmdAddCategory)
-            field(s.cmdCategoryNameLabel, "Lab")
+            compose.onNode(hasSetTextAction()).performTextReplacement(" all ")
+            compose.onNodeWithText(s.confirm).assertIsNotEnabled()
+            compose.onNode(hasSetTextAction()).performTextReplacement("Lab")
             compose.onNodeWithText(s.confirm).performClick()
             add("First")
             compose.onNodeWithText("Lab (1)").performClick()
