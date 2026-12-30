@@ -494,8 +494,8 @@ fun CommandsScreen(
 
     // 弹窗 1：新增快捷指令
     if (showAddDialog) {
-        var newName by remember { mutableStateOf("") }
-        var newNameEn by remember { mutableStateOf("") }
+        val names = remember { mutableStateMapOf<String, String>() }
+        val languages = mapOf("en" to s.langEn, "ru" to s.langRu, "zh" to s.langZh)
         var newCmd by remember { mutableStateOf("") }
         var newCat by remember { mutableStateOf("custom") }
         var confirmRun by remember { mutableStateOf(false) }
@@ -505,18 +505,18 @@ fun CommandsScreen(
             title = { Text(s.cmdAddTitle) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = newName,
-                        onValueChange = { newName = it },
-                        label = { Text("${s.cmdNameLabel} (${if (lang == "ru") s.langRu else s.langZh})") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newNameEn,
-                        onValueChange = { newNameEn = it },
-                        label = { Text("${s.cmdNameLabel} (English)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Text(s.localized("至少填写一种语言的名称。", "Enter a name in at least one language.",
+                        "Укажите название хотя бы на одном языке."))
+                    languages.keys.sortedByDescending { it == lang }.forEach { code ->
+                        key(code) {
+                            OutlinedTextField(
+                                value = names[code].orEmpty(),
+                                onValueChange = { names[code] = it },
+                                label = { Text("${s.cmdNameLabel} (${languages.getValue(code)})") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                     OutlinedTextField(
                         value = newCmd,
                         onValueChange = { newCmd = it },
@@ -540,16 +540,15 @@ fun CommandsScreen(
             },
             confirmButton = {
                 Button(
+                    enabled = newCmd.isNotBlank() && names.values.any { it.isNotBlank() },
                     onClick = {
-                        val name = newName.trim()
-                        val nameEn = newNameEn.trim().ifBlank { name }
                         val cmd = newCmd.trim()
-                        if (name.isNotBlank() && cmd.isNotBlank()) {
+                        if (names.values.any { it.isNotBlank() } && cmd.isNotBlank()) {
                             val newItem = CommandItem(
                                 id = java.util.UUID.randomUUID().toString(),
-                                nameZh = if (lang == "ru") nameEn else name,
-                                nameEn = nameEn,
-                                nameRu = if (lang == "ru") name else "",
+                                nameZh = names["zh"].orEmpty().trim(),
+                                nameEn = names["en"].orEmpty().trim(),
+                                nameRu = names["ru"].orEmpty().trim(),
                                 command = cmd,
                                 category = newCat,
                                 confirmRun = confirmRun,
