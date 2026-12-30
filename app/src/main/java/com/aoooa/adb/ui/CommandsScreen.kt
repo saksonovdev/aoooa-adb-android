@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,22 @@ fun CommandsScreen(
     var isManageMode by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<String>() }
     val collapsedCategories = remember { mutableStateListOf<String>() }
+    val commandScroll = rememberLazyListState()
+    val categoryScroll = rememberLazyListState()
+    val allCats = (listOf("all", "framework", "system", "power", "fastboot", "custom") + customCategories).distinct()
+    var revealCategory by remember { mutableStateOf(false) }
+    var revealNewCommand by remember { mutableStateOf(false) }
+    LaunchedEffect(revealCategory, revealNewCommand) {
+        if (!revealCategory && !revealNewCommand) return@LaunchedEffect
+        val index = allCats.indexOf(selectedCategory)
+        if (index >= 0) categoryScroll.scrollToItem(index + 1)
+        if (revealNewCommand) {
+            // The selected category has one header, followed by its commands.
+            commandScroll.scrollToItem(commandList.count { it.category == selectedCategory })
+            revealNewCommand = false
+        }
+        revealCategory = false
+    }
 
     // 菜单展开状态
     var leftMenuExpanded by remember { mutableStateOf(false) }
@@ -283,6 +300,7 @@ fun CommandsScreen(
 
         // 分类横向切换条
         LazyRow(
+            state = categoryScroll,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -296,8 +314,7 @@ fun CommandsScreen(
                     }
                 )
             }
-            val allCats = listOf("all", "framework", "system", "power", "fastboot", "custom") + customCategories
-            items(allCats.distinct()) { cat ->
+            items(allCats) { cat ->
                 FilterChip(
                     selected = selectedCategory == cat,
                     onClick = { selectedCategory = cat },
@@ -345,6 +362,7 @@ fun CommandsScreen(
 
         // 快捷指令列表
         LazyColumn(
+            state = commandScroll,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -497,7 +515,7 @@ fun CommandsScreen(
         val names = remember { mutableStateMapOf<String, String>() }
         val languages = mapOf("en" to s.langEn, "ru" to s.langRu, "zh" to s.langZh)
         var newCmd by remember { mutableStateOf("") }
-        var newCat by remember { mutableStateOf("custom") }
+        var newCat by remember { mutableStateOf(if (selectedCategory == "all") "custom" else selectedCategory) }
         var confirmRun by remember { mutableStateOf(false) }
 
         AdaptiveActionDialog(
@@ -556,8 +574,15 @@ fun CommandsScreen(
                             )
                             val updated = commandList + newItem
                             Prefs.saveCommands(updated)
+                            selectedCategory = newCat
+                            collapsedCategories.remove(newCat)
+                            searchQuery = ""
+                            isSearchActive = false
                             favoritesOnly = false
+                            isManageMode = false
+                            selectedIds.clear()
                             refreshData()
+                            revealNewCommand = true
                             showAddDialog = false
                         }
                     }
@@ -574,6 +599,8 @@ fun CommandsScreen(
     // 弹窗 2：新建自定义分类
     if (showAddCatDialog) {
         var catName by remember { mutableStateOf("") }
+        val clean = catName.trim()
+        val duplicate = allCats.any { clean == it || clean == getCategoryDisplayName(it) }
 
         AdaptiveActionDialog(
             onDismissRequest = { showAddCatDialog = false },
@@ -582,6 +609,11 @@ fun CommandsScreen(
                 OutlinedTextField(
                     value = catName,
                     onValueChange = { catName = it },
+                    isError = duplicate,
+                    supportingText = {
+                        if (duplicate) Text(s.localized("此名称已被使用。", "This name is in use.",
+                            "Это название уже используется."))
+                    },
                     label = { Text(s.cmdCategoryNameLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -590,14 +622,15 @@ fun CommandsScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val clean = catName.trim()
-                        if (clean.isNotBlank()) {
+                        if (!duplicate && clean.isNotBlank()) {
                             Prefs.addCustomCategory(clean)
                             refreshData()
                             selectedCategory = clean
+                            revealCategory = true
                             showAddCatDialog = false
                         }
-                    }
+                    },
+                    enabled = !duplicate && clean.isNotBlank()
                 ) {
                     Text(s.confirm)
                 }
