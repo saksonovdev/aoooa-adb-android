@@ -32,6 +32,13 @@ class PlusAboutTest {
             compose.runOnIdle { strings.value = s }
             compose.onNodeWithText("${s.aboutCurrentVersion}: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 .performScrollTo().assertIsDisplayed()
+            val date = (BuildConfig.VERSION_CODE / 100).toString()
+            val year = date.take(4)
+            val month = date.substring(4, 6)
+            val day = date.takeLast(2)
+            val expected = if (s == I18n.ru) "$day.$month.$year" else "$year-$month-$day"
+            compose.onNodeWithText("© saksonovdev · $expected", substring = true)
+                .performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -53,8 +60,8 @@ class PlusAboutTest {
             }
         }
         fun click(label: String) = compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithContentDescription("Aoooa ADB+").assertIsDisplayed()
-        compose.onNodeWithText("Aoooa ADB+").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Aoooa ADB+").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Aoooa ADB+").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(I18n.ru.checkUpdate).assertDoesNotExist()
         click("© 2026 aoooa · ORCID 0009-0006-1511-466X")
         compose.onNodeWithText("saksonovdev", substring = true).performScrollTo().assertIsDisplayed()
