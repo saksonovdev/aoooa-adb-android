@@ -360,6 +360,11 @@ fun CommandsScreen(
                         Text(
                             when {
                                 isSearchActive && searchQuery.isNotBlank() -> s.cmdNoMatches
+                                favoritesOnly && isManageMode -> s.localized(
+                                    "没有收藏。退出管理模式并关闭星标筛选，再点击命令旁的星标。",
+                                    "No favorites here. Exit management mode and turn off the star filter, then tap a command’s star.",
+                                    "Здесь нет избранных команд. Выйдите из режима управления, отключите фильтр со звездой и нажмите звезду рядом с командой."
+                                )
                                 favoritesOnly -> s.localized(
                                     "此处没有收藏。关闭星标筛选，再点击命令旁的星标。",
                                     "No favorites here. Turn off the star filter, then tap the star beside a command.",
@@ -521,9 +526,9 @@ fun CommandsScreen(
                     )
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = newCat == cat,
                                 onClick = { newCat = cat },
@@ -633,9 +638,9 @@ fun CommandsScreen(
                         ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = editCat == cat,
                                 onClick = { editCat = cat },
@@ -750,9 +755,9 @@ fun CommandsScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        items(selectables.distinct()) { cat ->
+                        selectables.distinct().forEach { cat ->
                             FilterChip(
                                 selected = targetCat == cat,
                                 onClick = { targetCat = cat },

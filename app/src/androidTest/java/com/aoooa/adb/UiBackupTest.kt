@@ -86,4 +86,19 @@ class UiBackupTest {
             assertTrue(runCatching { writeDocument(stream, "synthetic") }.isFailure)
         }
     }
+
+    @Test fun tokenAndClientJsonRoundTrip() {
+        for (bad in listOf("a\"b", "a\\b", "a b", "")) {
+            val json = org.json.JSONObject().put("version", 1).put("commands", org.json.JSONArray())
+                .put("mcpAuthToken", bad)
+            assertTrue(runCatching { SettingsBackup.parse(json.toString()) }.isFailure)
+        }
+        assertTrue(validMcpToken("test.1_~+/-=="))
+        fun server(token: String?) = org.json.JSONObject(
+            com.aoooa.adb.ui.settings.clientConfigJson("https://example.invalid", token)
+        ).getJSONObject("mcpServers").getJSONObject("aoooa")
+        assertFalse(server(null).has("headers"))
+        val legacy = "test\"x\\y"
+        assertEquals("Bearer $legacy", server(legacy).getJSONObject("headers").getString("Authorization"))
+    }
 }

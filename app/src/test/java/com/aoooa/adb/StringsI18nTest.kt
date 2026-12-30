@@ -53,6 +53,15 @@ class StringsI18nTest {
         return result
     }
 
+    @Test fun singleTitleWorksForEveryLocale() {
+        for (lang in listOf("ru", "zh", "en")) {
+            for (item in listOf(CommandItem("x", "标题", "", "test"),
+                CommandItem("x", "", "Title", "test"), CommandItem("x", "", "", "test", nameRu = "Имя"))) {
+                assertTrue(item.displayName(lang).isNotBlank())
+            }
+        }
+    }
+
     @Test
     fun russianLocaleAndExplicitSelection() {
         val system = Locale.forLanguageTag("ru-RU")

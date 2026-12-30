@@ -12,6 +12,7 @@ import com.aoooa.adb.ui.ProjectLinks
 import com.aoooa.adb.mcp.McpStrings
 import java.util.Locale
 import com.aoooa.adb.ui.helpAction
+import com.aoooa.adb.ui.guideLanguage
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
 import org.junit.Assert.*
@@ -44,6 +45,17 @@ class UiGuideTest {
         } finally {
             Locale.setDefault(locale)
             Prefs.lang = saved
+        }
+    }
+
+    @Test fun bundledLanguagesResolveLocally() {
+        for (from in listOf("ru", "en", "zh")) {
+            val links = ProjectLinks("test", from) { error("Unexpected browser") }
+            for (to in listOf("ru", "en", "zh")) {
+                val prefix = if (from == "zh") "" else "../"
+                assertEquals(to, links.guideLanguage(prefix + I18n.helpFile(to)))
+            }
+            assertNull(links.guideLanguage("https://example.invalid/help.md"))
         }
     }
 

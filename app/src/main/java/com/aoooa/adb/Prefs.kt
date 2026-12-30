@@ -174,7 +174,7 @@ object Prefs {
         get() = sp.getString("pending_update_tag", "") ?: ""
         set(value) { sp.edit().putString("pending_update_tag", value).apply() }
 
-    /** 加载快捷指令列表（若本地为空则初始化官方默认预设） */
+    /** 加载快捷指令列表（首次启动时初始化官方默认预设） */
     fun loadCommands(): List<com.aoooa.adb.model.CommandItem> {
         val jsonStr = sp.getString("custom_commands_json", null)
         if (jsonStr.isNullOrBlank()) {
@@ -227,12 +227,9 @@ object Prefs {
                 } else item.explicitTitles
                 list.add(item.copy(nameRu = nameRu, command = cmd, explicitTitles = titles))
             }
-            if (list.isEmpty()) {
-                getDefaultCommands()
-            } else {
-                if (needUpgrade) saveCommands(list)
-                list
-            }
+            // An explicit [] is a user choice, not a first launch.
+            if (needUpgrade) saveCommands(list)
+            list
         } catch (e: Exception) {
             com.aoooa.adb.AdbManager.debugLog("[Prefs] 快捷指令解析失败，已回退默认列表: ${e.javaClass.simpleName}: ${e.message}")
             getDefaultCommands()
