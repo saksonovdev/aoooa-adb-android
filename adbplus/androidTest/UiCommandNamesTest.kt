@@ -44,7 +44,9 @@ class UiCommandNamesTest {
                 add.assertIsEnabled().performClick()
                 compose.runOnIdle {
                     val item = Prefs.loadCommands().last()
-                    assertEquals(listOf(name), listOf(item.nameEn, item.nameRu, item.nameZh).filter { it.isNotBlank() })
+                    assertEquals(if (code == "en") name else "", item.nameEn)
+                    assertEquals(if (code == "ru") name else "", item.nameRu)
+                    assertEquals(if (code == "zh") name else "", item.nameZh)
                     for (locale in names.keys) assertEquals(name, item.displayName(locale))
                 }
             }
