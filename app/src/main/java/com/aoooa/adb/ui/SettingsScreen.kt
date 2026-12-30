@@ -485,7 +485,7 @@ internal fun SettingsScreen(
 
     // 导入配置覆盖二次确认弹窗
     pendingBackup?.let { backup ->
-        ImportSettingsDialog(s, backup, remember(backup) { Prefs.loadCommands().size },
+        ImportSettingsDialog(s, backup, remember(backup) { Prefs.commandCountForImport() },
             onDismiss = { pendingBackup = null }) {
             if (pendingBackup !== backup) return@ImportSettingsDialog
             pendingBackup = null

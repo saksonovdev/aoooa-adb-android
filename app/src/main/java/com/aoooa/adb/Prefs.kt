@@ -184,6 +184,17 @@ object Prefs {
         get() = sp.getString("pending_update_tag", "") ?: ""
         set(value) { sp.edit().putString("pending_update_tag", value).apply() }
 
+    // Import previews must not run the migrations in loadCommands().
+    internal fun commandCountForImport(): Int {
+        val json = sp.getString("custom_commands_json", null)
+        if (json.isNullOrBlank()) return getDefaultCommands().size
+        return try {
+            org.json.JSONArray(json).length()
+        } catch (_: org.json.JSONException) {
+            getDefaultCommands().size
+        }
+    }
+
     /** 加载快捷指令列表（首次启动时初始化官方默认预设） */
     fun loadCommands(): List<com.aoooa.adb.model.CommandItem> {
         val jsonStr = sp.getString("custom_commands_json", null)

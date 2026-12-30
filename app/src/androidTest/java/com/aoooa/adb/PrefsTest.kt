@@ -202,6 +202,11 @@ class PrefsTest {
             )
         )
         Prefs.saveCommands(legacy)
+        val storage = ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("aoooa_adb_prefs", Context.MODE_PRIVATE)
+        val beforePreview = storage.getString("custom_commands_json", null)
+        assertEquals(1, Prefs.commandCountForImport())
+        assertEquals(beforePreview, storage.getString("custom_commands_json", null))
 
         val loaded = Prefs.loadCommands()
         assertEquals(1, loaded.size)
