@@ -22,15 +22,16 @@ internal fun writeDocument(stream: OutputStream?, content: String) {
 /** Version 1. Only a fully validated file can produce an editor transaction. */
 internal class SettingsBackup private constructor(
     val theme: Int?, val color: Long?, val lang: String?, val scan: Int?,
-    private val categories: String?, private val commands: String, private val rules: String?,
+    private val categories: String?, commands: JSONArray, private val rules: String?,
     private val auth: Boolean?, private val token: String?, private val port: Int?
 ) {
     val affectsMcp = rules != null || auth != null || token != null || port != null
+    val commandCount = commands.length()
 
     private val values = mapOf(
         "theme_mode" to theme, "theme_primary_color" to color, "lang" to lang,
         "lan_scan_action" to scan, "user_custom_categories_json" to categories,
-        "custom_commands_json" to commands, "mcp_rules_json" to rules, "mcp_auth_enabled" to auth,
+        "custom_commands_json" to commands.toString(), "mcp_rules_json" to rules, "mcp_auth_enabled" to auth,
         "mcp_auth_token" to token, "mcp_port" to port, "mcp_enabled" to if (affectsMcp) false else null
     ).filterValues { it != null }
 
@@ -188,7 +189,7 @@ internal class SettingsBackup private constructor(
             val token = root.field<String>("mcpAuthToken")
             require(token == null || validMcpToken(token))
             return SettingsBackup(prefs.number("themeMode", 0..2), color, lang,
-                prefs.number("lanScanAction", 0..1), categories?.toString(), commands.toString(), rules?.toString(),
+                prefs.number("lanScanAction", 0..1), categories?.toString(), commands, rules?.toString(),
                 root.field<Boolean>("mcpAuthEnabled"), token, root.number("mcpPort", 1024..65535))
         }
     }
