@@ -54,6 +54,8 @@ internal fun PlusAbout(s: Strings) {
     val links = projectLinks(s.localized("zh", "en", "ru"))
     val ref = links.ref
     val open = links.open
+    val releaseDay = BuildConfig.VERSION_NAME.substringBefore('-').split('.')
+    val isoDate = releaseDay.joinToString("-")
     val source = s.localized("此版本的源代码", "Source for this build", "Исходный код этой сборки")
     val gpl = s.localized("GNU GPL 第 3 版", "GNU GPL version 3", "Лицензия GNU GPL v3")
     val notices = s.localized("第三方声明", "Third-party notices", "Сторонние компоненты")
@@ -76,9 +78,9 @@ internal fun PlusAbout(s: Strings) {
         }
         Text(
             s.localized(
-                "修改 © saksonovdev · 2026-12-29",
-                "Changes © saksonovdev · 2026-12-29",
-                "Изменения © saksonovdev · 29.12.2026"
+                "修改 © saksonovdev · $isoDate",
+                "Changes © saksonovdev · $isoDate",
+                "Изменения © saksonovdev · ${releaseDay.reversed().joinToString(".")}"
             ),
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
         )
