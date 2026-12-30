@@ -30,6 +30,9 @@ class UiTokenTest {
             node("initial").performTextReplacement("prefix")
             node("prefix").performTextReplacement("prefix@")
             node(s.save).assertIsNotEnabled()
+            node(s.mcpSwitchAuth).performClick()
+            node(s.mcpSwitchAuth).performClick()
+            node("prefix@").assertIsDisplayed()
             compose.runOnIdle { assertEquals("initial", Prefs.mcpAuthToken) }
             node(s.cancel).performClick()
             node("initial").assertIsDisplayed()
@@ -40,6 +43,9 @@ class UiTokenTest {
             node("initial").performTextReplacement("confirmed")
             node(s.save).performClick()
             compose.runOnIdle { assertEquals("confirmed", Prefs.mcpAuthToken) }
+            node(s.mcpTokenGenerate).performClick()
+            node(s.save).performClick()
+            compose.runOnIdle { assertTrue(Prefs.mcpAuthToken.matches(Regex("[a-f0-9]{32}"))) }
         } finally {
             Prefs.mcpAuthToken = saved
             Prefs.mcpAuthEnabled = auth

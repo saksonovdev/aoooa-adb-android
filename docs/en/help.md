@@ -120,7 +120,7 @@ Open "Settings > MCP Settings" in the app to configure MCP. The MCP (Model Conte
 - **Allow LAN Access**: When enabled, devices on the same network can reach the local MCP service. A risk warning dialog appears before enabling, and token authentication is strongly recommended. If you still leave it off, only use it on a network you trust.
 - **Communication Modes**: Standard HTTP Mode (SHTTP) and SSE Streaming Mode can be enabled in any combination, but at least one must remain on; the SSE mode has a configurable maximum number of clients (default 2). Changing the modes prompts a service restart to take effect.
 - **Listening Address & Client Config**: Tap the listening address to copy it; the "Client Config (Official JSON)" can be pasted directly into clients such as Claude Desktop and Cursor.
-- **Server Config**: Set the listening port (1024–65535) and the service access token (regenerable). With authentication verification enabled, clients must present the token.
+- **Service Configuration**: Set the listening port (1024–65535). After entering or generating a token, tap **Save**. Until then the previous token remains active. With authentication enabled, clients must present the token.
 
 ### 2.2 Security Blocking Rules
 

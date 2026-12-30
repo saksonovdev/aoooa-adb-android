@@ -48,6 +48,7 @@ internal fun SettingsMcpConfigPage(
     var portText by remember { mutableStateOf(Prefs.mcpPort.toString()) }
     var authEnabled by remember { mutableStateOf(Prefs.mcpAuthEnabled) }
     var savedToken by remember { mutableStateOf(Prefs.mcpAuthToken) }
+    // Keep unsaved credentials out of saved instance state.
     var tokenText by remember { mutableStateOf(savedToken) }
     val tokenChanged = tokenText != savedToken
     val tokenValid = validMcpToken(tokenText)
@@ -178,7 +179,6 @@ internal fun SettingsMcpConfigPage(
                             selected = authEnabled,
                             onClick = {
                                 val nextAuth = !authEnabled
-                                tokenText = savedToken
                                 authEnabled = nextAuth
                                 Prefs.mcpAuthEnabled = nextAuth
                             },
