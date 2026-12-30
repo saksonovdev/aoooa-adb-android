@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.Prefs
+import com.aoooa.adb.validMcpToken
 import com.aoooa.adb.mcp.AdbMcpServer
 import com.aoooa.adb.ui.SettingsSubPage
 import com.aoooa.adb.ui.i18n.Strings
@@ -46,7 +47,10 @@ internal fun SettingsMcpConfigPage(
 
     var portText by remember { mutableStateOf(Prefs.mcpPort.toString()) }
     var authEnabled by remember { mutableStateOf(Prefs.mcpAuthEnabled) }
-    var tokenText by remember { mutableStateOf(Prefs.mcpAuthToken) }
+    var savedToken by remember { mutableStateOf(Prefs.mcpAuthToken) }
+    var tokenText by remember { mutableStateOf(savedToken) }
+    val tokenChanged = tokenText != savedToken
+    val tokenValid = validMcpToken(tokenText)
 
     val parsedPort = portText.toIntOrNull()
     val isPortValid = parsedPort != null && parsedPort in 1024..65535
@@ -174,6 +178,7 @@ internal fun SettingsMcpConfigPage(
                             selected = authEnabled,
                             onClick = {
                                 val nextAuth = !authEnabled
+                                tokenText = savedToken
                                 authEnabled = nextAuth
                                 Prefs.mcpAuthEnabled = nextAuth
                             },
@@ -199,30 +204,30 @@ internal fun SettingsMcpConfigPage(
 
                             OutlinedTextField(
                                 value = tokenText,
-                                onValueChange = { input ->
-                                    tokenText = input.trim()
-                                    if (com.aoooa.adb.validMcpToken(tokenText)) Prefs.mcpAuthToken = tokenText
-                                },
-                                isError = !com.aoooa.adb.validMcpToken(tokenText),
+                                onValueChange = { tokenText = it },
+                                isError = !tokenValid,
                                 supportingText = {
-                                    if (!com.aoooa.adb.validMcpToken(tokenText)) Text(s.localized(
+                                    if (!tokenValid) Text(s.localized(
                                         "未保存。请使用有效的 Bearer 令牌。",
                                         "Not saved. Enter a valid Bearer token.",
                                         "Не сохранено. Введите корректный Bearer-токен."
+                                    )) else if (tokenChanged) Text(s.localized(
+                                        "保存后才会启用新令牌。", "The new token takes effect when saved.",
+                                        "Новый токен начнёт действовать после сохранения."
                                     ))
                                 },
                                 label = { Text(s.mcpSecretKeyCustomHint) },
                                 singleLine = true,
                                 trailingIcon = {
                                     IconButton(
-                                        enabled = com.aoooa.adb.validMcpToken(tokenText),
+                                        enabled = tokenValid && !tokenChanged,
                                         onClick = {
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                             cm.setPrimaryClip(ClipData.newPlainText("MCP Token", tokenText))
                                             Toast.makeText(context, s.mcpTokenCopied, Toast.LENGTH_SHORT).show()
                                         }
                                     ) {
-                                        Icon(Icons.Filled.ContentCopy, contentDescription = null)
+                                        Icon(Icons.Filled.ContentCopy, contentDescription = s.copy)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth()
@@ -245,14 +250,22 @@ internal fun SettingsMcpConfigPage(
 
                                 OutlinedButton(
                                     onClick = {
-                                        val newToken = UUID.randomUUID().toString().replace("-", "")
-                                        tokenText = newToken
-                                        Prefs.mcpAuthToken = newToken
+                                        tokenText = UUID.randomUUID().toString().replace("-", "")
                                     }
                                 ) {
                                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(s.mcpTokenGenerate, textAlign = TextAlign.Center)
+                                }
+                                if (tokenChanged) {
+                                    Button(enabled = tokenValid, onClick = {
+                                        if (validMcpToken(tokenText)) {
+                                            Prefs.mcpAuthToken = tokenText
+                                            savedToken = tokenText
+                                            Toast.makeText(context, s.mcpConfigSavedNotice, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }) { Text(s.save) }
+                                    TextButton(onClick = { tokenText = savedToken }) { Text(s.cancel) }
                                 }
                             }
                         }
