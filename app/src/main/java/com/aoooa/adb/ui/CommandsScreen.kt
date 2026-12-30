@@ -61,15 +61,18 @@ fun CommandsScreen(
     val commandScroll = rememberLazyListState()
     val categoryScroll = rememberLazyListState()
     val allCats = (listOf("all", "framework", "system", "power", "fastboot", "custom") + customCategories).distinct()
+    var revealCategory by remember { mutableStateOf(false) }
     var revealNewCommand by remember { mutableStateOf(false) }
-    LaunchedEffect(selectedCategory, revealNewCommand) {
+    LaunchedEffect(revealCategory, revealNewCommand) {
+        if (!revealCategory && !revealNewCommand) return@LaunchedEffect
         val index = allCats.indexOf(selectedCategory)
-        if (index >= 0 && selectedCategory != "all") categoryScroll.scrollToItem(index + 1)
+        if (index >= 0) categoryScroll.scrollToItem(index + 1)
         if (revealNewCommand) {
             // The selected category has one header, followed by its commands.
             commandScroll.scrollToItem(commandList.count { it.category == selectedCategory })
             revealNewCommand = false
         }
+        revealCategory = false
     }
 
     // 菜单展开状态
@@ -596,6 +599,8 @@ fun CommandsScreen(
     // 弹窗 2：新建自定义分类
     if (showAddCatDialog) {
         var catName by remember { mutableStateOf("") }
+        val clean = catName.trim()
+        val duplicate = allCats.any { clean == it || clean == getCategoryDisplayName(it) }
 
         AdaptiveActionDialog(
             onDismissRequest = { showAddCatDialog = false },
@@ -604,6 +609,11 @@ fun CommandsScreen(
                 OutlinedTextField(
                     value = catName,
                     onValueChange = { catName = it },
+                    isError = duplicate,
+                    supportingText = {
+                        if (duplicate) Text(s.localized("此名称已被使用。", "This name is in use.",
+                            "Это название уже используется."))
+                    },
                     label = { Text(s.cmdCategoryNameLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -612,14 +622,15 @@ fun CommandsScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val clean = catName.trim()
-                        if (clean.isNotBlank()) {
+                        if (!duplicate && clean.isNotBlank()) {
                             Prefs.addCustomCategory(clean)
                             refreshData()
                             selectedCategory = clean
+                            revealCategory = true
                             showAddCatDialog = false
                         }
-                    }
+                    },
+                    enabled = !duplicate && clean.isNotBlank()
                 ) {
                     Text(s.confirm)
                 }
