@@ -195,7 +195,8 @@ ADB+ читает файл через системное окно выбора �
 
 В **Build ADB Plus** обычный push выполняет тесты и Lint, артефакт `adbplus-debug-ci-only` предназначен
 для разработки. В PR, `device-tests` и Release на эмуляторе API 35 запускаются проверки без ключа подписи релиза.
-В каждом Kotlin-файле `adbplus/androidTest/` должен быть класс `*Test`. `python3 adbplus/device_tests.py`
+Каждый Kotlin-файл `adbplus/androidTest/` должен содержать тест и иметь уникальное имя среди Android-тестов.
+После `./gradlew -I adbplus/adbplus.gradle :app:compileDebugAndroidTestKotlin` команда `python3 adbplus/device_tests.py`
 выводит список классов вместе с выбранными тестами из `app/src/androidTest`.
 После `:app:connectedDebugAndroidTest` скрипт с аргументом `app/build/adbplus/outputs/androidTest-results/connected`
 читает аннотации JUnit из скомпилированных классов через `javap` (JDK 17) и сверяет методы с XML.

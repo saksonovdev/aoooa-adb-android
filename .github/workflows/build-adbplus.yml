@@ -73,7 +73,7 @@ jobs:
           accept-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
       - name: JVM and lint
-        run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:test :app:lint
+        run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:test :app:lint :app:compileDebugAndroidTestKotlin
       - if: env.VARIANT == 'debug'
         run: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Discover required Android tests

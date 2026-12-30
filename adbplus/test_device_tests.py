@@ -2,12 +2,12 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from device_tests import required, selected_classes, verify
+from device_tests import required, selected_sources, verify
 
 
 class ReportTest(unittest.TestCase):
     def test_inventory(self):
-        classes = {name.split('.')[-1] for name in selected_classes()}
+        classes = {Path(name).stem for name in selected_sources()}
         self.assertTrue(set(('ManagerScrollTest McpNetworkTest RussianLayoutTest UiCommandSelectionTest '
                              'UiConfirmationTest UiFavoritesTest UiLanguageTest UiProfilesTest '
                              'PlusAboutTest PlusIconTest UiGeneralTest UiGuideTest UiLinksTest '
@@ -34,10 +34,15 @@ class ReportTest(unittest.TestCase):
           timeout=500l
         )
 }
+SourceFile: "SampleTest.kt"
 '''
-        with patch('device_tests.selected_classes', return_value={'example.SampleTest'}), \
+        output += output.replace('example/SampleTest', 'example/MoreChecks')
+        with patch('device_tests.selected_sources', return_value={'SampleTest.kt'}), \
+                patch('device_tests.Path.rglob', return_value=[Path('SampleTest.class')]), \
+                patch('device_tests.Path.read_bytes', return_value=b'Lorg/junit/Test;'), \
                 patch('device_tests.subprocess.check_output', return_value=output) as javap:
-            self.assertEqual(required(), {('example.SampleTest', 'first'), ('example.SampleTest', 'second')})
+            self.assertEqual(required(), {(cls, name) for cls in ('example.SampleTest', 'example.MoreChecks')
+                                          for name in ('first', 'second')})
             javap.return_value = ''
             with self.assertRaises(ValueError):
                 required()
