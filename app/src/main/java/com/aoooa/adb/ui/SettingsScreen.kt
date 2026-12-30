@@ -93,7 +93,6 @@ internal fun SettingsScreen(
     var showExportKeyConfirm by remember { mutableStateOf(false) }
     var showImportKeyConfirm by remember { mutableStateOf(false) }
     var pendingImportKeyJson by remember { mutableStateOf("") }
-    var showImportConfigConfirm by remember { mutableStateOf(false) }
     var pendingBackup by remember { mutableStateOf<SettingsBackup?>(null) }
     var includeMcp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
@@ -134,7 +133,6 @@ internal fun SettingsScreen(
                 } ?: ""
 
                 pendingBackup = SettingsBackup.parse(jsonStr)
-                showImportConfigConfirm = true
             } catch (e: Exception) {
                 Toast.makeText(context, s.backupFormatError, Toast.LENGTH_LONG).show()
             }
@@ -486,46 +484,52 @@ internal fun SettingsScreen(
     }
 
     // 导入配置覆盖二次确认弹窗
-    if (showImportConfigConfirm) {
-        AlertDialog(
-            onDismissRequest = { showImportConfigConfirm = false },
-            title = { Text(s.importBackupBtn) },
-            text = {
-                val warning = if (pendingBackup?.affectsMcp == true) s.localized(
-                    "将覆盖 MCP 设置并停止服务。请先检查访问权限。",
-                    "MCP settings will be replaced and the server stopped. Check access before restarting.",
-                    "Настройки MCP будут заменены, сервер остановится. Перед запуском проверьте доступ."
-                ) else ""
-                ScrollableDialogText(listOf(s.backupImportConfigConfirmMsg, warning).filter { it.isNotEmpty() }.joinToString("\n\n"))
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showImportConfigConfirm = false
-                        try {
-                            val backup = requireNotNull(pendingBackup)
-                            pendingBackup = null
-                            Prefs.restore(backup)
-                            backup.theme?.let { onThemeChange(ThemeMode.fromId(it)) }
-                            backup.color?.let(onPrimaryColorChange)
-                            backup.lang?.let(onLangChange)
-                            Toast.makeText(context, s.backupImportSuccess, Toast.LENGTH_SHORT).show()
-                            AdbManager.log(s.backupImportSuccess + " ✓")
-                        } catch (e: Exception) {
-                            Toast.makeText(context, String.format(I18n.current.toastImportConfigFailed, e.message), Toast.LENGTH_LONG).show()
-                        }
-                    }
-                ) {
-                    Text(s.confirm)
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { showImportConfigConfirm = false }) {
-                    Text(s.cancel)
-                }
+    pendingBackup?.let { backup ->
+        ImportSettingsDialog(s, backup, remember(backup) { Prefs.commandCountForImport() },
+            onDismiss = { pendingBackup = null }) {
+            if (pendingBackup !== backup) return@ImportSettingsDialog
+            pendingBackup = null
+            try {
+                Prefs.restore(backup)
+                backup.theme?.let { onThemeChange(ThemeMode.fromId(it)) }
+                backup.color?.let(onPrimaryColorChange)
+                backup.lang?.let(onLangChange)
+                Toast.makeText(context, s.backupImportSuccess, Toast.LENGTH_SHORT).show()
+                AdbManager.log(s.backupImportSuccess + " ✓")
+            } catch (e: Exception) {
+                Toast.makeText(context, String.format(I18n.current.toastImportConfigFailed, e.message), Toast.LENGTH_LONG).show()
             }
-        )
+        }
     }
+}
+
+@Composable
+internal fun ImportSettingsDialog(
+    s: Strings, backup: SettingsBackup, currentCount: Int, onDismiss: () -> Unit, onImport: () -> Unit
+) {
+    val clear = currentCount > 0 && backup.commandCount == 0
+    val action = if (clear) s.localized("删除全部命令", "Delete all commands", "Удалить все команды") else s.confirm
+    val message = if (clear) s.localized(
+        "备份中的命令列表为空。导入设置将删除全部 $currentCount 条现有命令。此操作无法撤销。",
+        "The backup contains no commands. Importing settings will delete all $currentCount current commands. This cannot be undone.",
+        "В копии нет команд. При импорте настроек будут удалены все текущие команды ($currentCount). Отменить удаление нельзя."
+    ) else s.backupImportConfigConfirmMsg
+    val warning = if (backup.affectsMcp) s.localized(
+        "将覆盖 MCP 设置并停止服务。请先检查访问权限。",
+        "MCP settings will be replaced and the server stopped. Check access before restarting.",
+        "Настройки MCP будут заменены, сервер остановится. Перед запуском проверьте доступ."
+    ) else null
+    AdaptiveActionDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(s.importBackupBtn) },
+        text = { ScrollableDialogText(listOfNotNull(message, warning).joinToString("\n\n")) },
+        confirmButton = {
+            Button(onClick = onImport, colors = if (clear)
+                ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            else ButtonDefaults.buttonColors()) { Text(action, textAlign = TextAlign.Center) }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(s.cancel) } }
+    )
 }
 
 /**
