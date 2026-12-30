@@ -194,7 +194,13 @@ ADB+ читает файл через системное окно выбора �
 ## Публикация
 
 В **Build ADB Plus** обычный push выполняет тесты и Lint, артефакт `adbplus-debug-ci-only` предназначен
-для разработки. В PR, `device-tests` и Release на эмуляторе API 35 запускаются проверки без ключа подписи релиза. `adbplus/device_tests.py` добавляет классы `*Test` из `adbplus/androidTest/`, проверяет каждый метод в XML вместе с выбранными тестами из app/src/androidTest (пропуск или ошибка блокируют сборку) и CI публикует `connected-test-report`.
+для разработки. В PR, `device-tests` и Release на эмуляторе API 35 запускаются проверки без ключа подписи релиза.
+Каждый Kotlin-файл `adbplus/androidTest/` должен содержать тест и иметь уникальное имя среди Android-тестов.
+После `./gradlew -I adbplus/adbplus.gradle :app:compileDebugAndroidTestKotlin` команда `python3 adbplus/device_tests.py`
+выводит список классов вместе с выбранными тестами из `app/src/androidTest`.
+После `:app:connectedDebugAndroidTest` скрипт с аргументом `app/build/adbplus/outputs/androidTest-results/connected`
+читает аннотации JUnit из скомпилированных классов через `javap` (JDK 17) и сверяет методы с XML.
+Пропуск или ошибка блокируют сборку. CI публикует `connected-test-report`.
 Для подписания `release` нужны секреты `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 По умолчанию публикация отключена. Для выпуска выберите `release`, `revision=auto`, оставьте дату пустой,
 укажите изменения и канал `prerelease` или (по отдельному решению) `stable`. Запуски Release сериализованы.

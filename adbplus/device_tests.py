@@ -1,6 +1,7 @@
 """Select ADB+ Android tests and verify every expected method in connected XML."""
 from pathlib import Path
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -11,23 +12,48 @@ SHARED = ('AdbNative', 'Prefs', 'McpHandshake', 'ManagerScroll', 'McpNetwork',
           'UiLanguage', 'UiProfiles', 'UiBackup', 'UiHistory')
 
 
-def required():
-    root = Path('app/src/androidTest/java/com/aoooa/adb')
-    files = [root / (name + 'Test.kt') for name in SHARED]
-    files.extend(Path('adbplus/androidTest').rglob('*.kt'))
-    methods = set()
-    for path in files:
-        text = path.read_text()
-        annotations = re.findall(r'(?m)^\s*@Test\b', text)
-        if not annotations and path.parent != root:
+def selected_sources():
+    # SourceFile in a JVM class contains only the basename. Avoid accidentally
+    # selecting a hardware test from a different directory with the same name.
+    files = [path.name for path in Path('adbplus/androidTest').rglob('*.kt')]
+    shared = [path.name for path in Path('app/src/androidTest').rglob('*.kt')]
+    selected = set(files) | {name + 'Test.kt' for name in SHARED}
+    for name in selected:
+        if (files + shared).count(name) != 1:
+            raise ValueError(f'Missing or ambiguous test source: {name}')
+    return selected
+
+
+def compiled_tests(output, selected):
+    """Read method annotations from JDK 17 javap without loading Android classes."""
+    for block in re.split(r'(?m)^Classfile ', output)[1:]:
+        cls = re.search(r'(?m)^  this_class:.*// ([\w/$]+)$', block)
+        source = re.search(r'(?m)^SourceFile: "([^"]+)"$', block)
+        if not cls or not source:
+            raise ValueError('Missing JVM class name or source file')
+        if source[1] not in selected:
             continue
-        package = re.search(r'(?m)^package ([\w.]+)', text)
-        classes = re.findall(r'(?m)^(?:internal |public )?class (\w+Test)\b', text)
-        names = re.findall(r'(?m)^\s*@Test\s+fun\s+(\w+)\s*\(', text)
-        if not package or len(classes) != 1 or not names or len(names) != len(annotations):
-            raise ValueError(f'Cannot discover tests in {path}')
-        methods.update((package[1] + '.' + classes[0], name) for name in names)
-    return methods
+        body = block.partition('\n{\n')[2].partition('\n}')[0]
+        for member in re.split(r'(?m)(?=^  \S)', body):
+            if re.search(r'(?m)^        org\.junit\.Test(?:\(|$)', member):
+                name = re.match(r'^  public (?:final )?void (.+)\(\)', member)
+                if not name:
+                    raise ValueError(f'Unsupported Android test in {cls[1]}: {member.splitlines()[0]}')
+                yield source[1], cls[1].replace('/', '.'), name[1]
+
+
+def required():
+    folder = Path('app/build/adbplus/tmp/kotlin-classes/debugAndroidTest')
+    selected = selected_sources()
+    classes = [f for f in folder.rglob('*.class') if b'Lorg/junit/Test;' in f.read_bytes()]
+    if not classes:
+        raise ValueError('Compile :app:compileDebugAndroidTestKotlin before discovering tests')
+    output = subprocess.check_output(['javap', '-p', '-v', *classes], text=True)
+    methods = set(compiled_tests(output, selected))
+    missing = selected - {source for source, _, _ in methods}
+    if missing:
+        raise ValueError(f'No compiled Android tests: {sorted(missing)}')
+    return {(cls, name) for _, cls, name in methods}
 
 
 def verify(expected, folder):
