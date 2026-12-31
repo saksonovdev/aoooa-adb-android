@@ -1,0 +1,73 @@
+name: "ADB+ · Ошибка"
+description: Подключение, установка, обновление, интерфейс или другая проблема Aoooa ADB+.
+title: "[ADB+] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Проверьте [существующие задачи](https://github.com/saksonovdev/aoooa-adbplus/issues?q=is%3Aissue) и [руководство](https://github.com/saksonovdev/aoooa-adbplus/blob/adbplus/docs/ru/help.md).
+        Это публичный отчёт о работе форка. Уязвимости сообщайте [приватно](https://github.com/saksonovdev/aoooa-adbplus/security/policy).
+  - type: input
+    id: version
+    attributes:
+      label: Полная версия ADB+
+      description: Укажите тег из «О приложении» или SHA своей сборки. Для обновления укажите обе версии.
+      placeholder: "2026.12.29-2(v2.10.1) → 2026.12.30-7(v2.10.1)"
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Источник APK
+      options:
+        - Стабильный выпуск
+        - Тестовый выпуск (Pre-release)
+        - Артефакт Actions
+        - Локальная сборка
+        - Не знаю
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Устройства и версии Android
+      description: Телефон с ADB+ и, если есть, управляемое устройство. Укажите ABI, если известно.
+      placeholder: "Телефон: Android 15, ARM64. Планшет: Android 13."
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Подключение
+      options:
+        - Без подключения (запуск, установка, интерфейс)
+        - USB OTG
+        - Wi-Fi с другим устройством
+        - Wi-Fi с этим же телефоном
+        - Fastboot
+        - MCP
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Как воспроизвести на тестовых данных
+      description: Для интерфейса укажите язык, ориентацию и размер шрифта. Для обновления — способ установки и текст отказа.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что ожидали и что произошло
+      description: Укажите частоту сбоя и последнюю рабочую версию, если известна. Достаточно короткой обезличенной ошибки.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Перед публикацией
+      options:
+        - label: Я исключил полные журналы, адреса, номера устройств, коды сопряжения, ключи, токены и резервные копии.
+          required: true

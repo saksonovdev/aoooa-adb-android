@@ -1,17 +1,48 @@
 # Aoooa ADB+
 
-Неофициальный форк для Android с русской локализацией. Устанавливается рядом с оригинальным приложением.
+ADB и Fastboot с телефона на Android 7.0 и новее. Неофициальный форк с русским интерфейсом, терминалом, управлением файлами и приложениями, трансляцией экрана и сервером MCP.
+
+**[Стабильный выпуск](https://github.com/saksonovdev/aoooa-adbplus/releases/latest)** · [Все выпуски, включая тестовые](https://github.com/saksonovdev/aoooa-adbplus/releases) · [Руководство на русском](docs/ru/help.md) · [Сообщить об ошибке](https://github.com/saksonovdev/aoooa-adbplus/issues/new/choose)
+
+## Установка и первое подключение
+
+1. Выберите канал в [Releases форка](https://github.com/saksonovdev/aoooa-adbplus/releases). В **Assets** скачайте `aoooa-adbplus-…-universal.apk` для ARM64 и ARM32. Проверьте полную версию и SHA-256 файла по данным этого выпуска.
+2. Откройте APK системным установщиком. У ADB+ пакет `com.github.saksonovdev.aoooa.adb`. Оригинал `com.aoooa.adb` устанавливается рядом и хранит настройки отдельно.
+3. Для русского интерфейса выберите **Settings → Preferences → Language → Русский**. Подключите своё тестовое устройство [по USB OTG](docs/ru/help.md#11-подключение-по-usb) или [по Wi-Fi](docs/ru/help.md#12-подключение-по-wi-fi). Подтверждайте отладку только для знакомых устройств.
+
+Дальше: [сопряжение с этим же телефоном](docs/ru/help.md#сопряжение-с-самим-собой) · [трансляция экрана](docs/ru/help.md#4-трансляция-экрана-и-управление) · [доступ к MCP](docs/ru/help.md#22-правила-безопасности) · [резервные копии](docs/ru/help.md#71-сохранение-и-восстановление).
+
+## Каналы обновления
+
+| Источник | Что выбрать |
+|---|---|
+| [Latest](https://github.com/saksonovdev/aoooa-adbplus/releases/latest) | Последний стабильный выпуск. Сверьте его описание с возможностями вашей версии. |
+| [Pre-release](https://github.com/saksonovdev/aoooa-adbplus/releases) | Тестовый выпуск с пометкой **Pre-release**. В Obtainium включите **Include prereleases**, если хотите получать такие обновления. |
+| [Actions](https://github.com/saksonovdev/aoooa-adbplus/actions/workflows/build-adbplus.yml) | `adbplus-debug-ci-only` предназначен для разработки. У раннера свой временный ключ подписи. Для обновления установленного ADB+ берите APK из Releases. |
+
+Устанавливайте совместимый APK поверх прежнего. Сравнивайте **весь тег**: `2026.12.30-7(v2.10.1)` новее `2026.12.29-2(v2.10.1)`, хотя версия оригинала в скобках совпадает. После перехода на более новый тестовый выпуск отключение тестового канала не понизит версию. Дождитесь стабильного выпуска с большим `versionCode`. При конфликте подписей остановитесь и проверьте источник APK. Не удаляйте приложение с нужными данными.
+
+В [стабильной сборке 2026.12.29-2](https://github.com/saksonovdev/aoooa-adbplus/releases/tag/2026.12.29-2%28v2.10.1%29) включена отладка. В [тестовой 2026.12.30-7](https://github.com/saksonovdev/aoooa-adbplus/releases/tag/2026.12.30-7%28v2.10.1%29) отладка выключена, есть встроенная справка и импорт в Obtainium. Метка канала на GitHub и вариант сборки Android задаются отдельно.
+
+Если пункт **Настройки → О приложении → Обновления через Obtainium** отсутствует, добавьте `https://github.com/saksonovdev/aoooa-adbplus` в Obtainium вручную. Источник версии — полный тег, сортировка — по дате публикации. [Настройка импорта](adbplus/README.md#обновление-через-obtainium).
+
+## Обратная связь
+
+Поищите похожий случай в [задачах форка](https://github.com/saksonovdev/aoooa-adbplus/issues?q=is%3Aissue). Для новой задачи укажите полный тег, версию Android, способ подключения и минимальные шаги на тестовых данных. [Как собрать диагностику](docs/ru/help.md#3-обратная-связь). Публикуйте только необходимый фрагмент без IP, серийных номеров, кодов сопряжения, ключей, токенов MCP и содержимого резервных копий. Для уязвимостей используйте [закрытый порядок сообщения](SECURITY.md).
+
+## Разработка
 
 | Ветка | Назначение |
 |---|---|
 | `adbplus` | Основная ветка форка, сборки и выпуски Aoooa ADB+. |
 | `main` | Зеркало `aoooa101/aoooa-adb-android:main` с ежедневной синхронизацией. |
-| `feature/*`, `fix/*` | Ветки от чистого `main` для PR в оригинальный проект. |
+| Изменение ADB+ | Создайте ветку от `adbplus`, откройте PR в `saksonovdev/aoooa-adbplus:adbplus`. |
+| Изменение для оригинала | Создайте отдельную ветку от актуального `main` и направьте PR в оригинальный проект. |
 
 [Сборка, PR и rebase](adbplus/README.md) · [Инструкции для агентов](adbplus/AGENTS.md) · [Синхронизация main](https://github.com/saksonovdev/aoooa-adbplus/actions/workflows/sync-upstream.yml)
 
 > Оригинал: [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
-> Изменения © 2026 saksonovdev, 28.12.2026: русская локализация, адаптация интерфейса и отдельная сборка.
+> Изменения © 2026 saksonovdev, 28–31.12.2026: русская локализация, адаптация интерфейса, отдельная сборка, документация и формы обратной связи.
 > [GNU GPL v3 или более поздняя версия](LICENSE), без гарантий. [Сторонние компоненты](THIRD_PARTY_NOTICES).
 > [Релизы форка](https://github.com/saksonovdev/aoooa-adbplus/releases). Ниже — описание оригинального проекта.
 
@@ -59,7 +90,8 @@
 
 ## 下载与安装
 
-前往 [GitHub Releases](https://github.com/aoooa101/aoooa-adb-android/releases) 获取最新预编译 APK 安装包。
+- [Aoooa ADB+（非官方分支）](https://github.com/saksonovdev/aoooa-adbplus/releases/latest)
+- [aoooa-adb（原版）](https://github.com/aoooa101/aoooa-adb-android/releases)
 
 ## 使用帮助
 

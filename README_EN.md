@@ -1,8 +1,8 @@
 > **Aoooa ADB+** — [unofficial fork and build instructions](adbplus/README.md).
 > Original: [aoooa-adb](https://github.com/aoooa101/aoooa-adb-android) © 2026 [aoooa](https://orcid.org/0009-0006-1511-466X).
-> Changes © 2026 saksonovdev, 2026-12-28: Russian localization, layout fixes and a separate Android package.
+> Changes © 2026 saksonovdev, 28–31 December 2026: Russian localization, layout fixes, a separate Android package, documentation and issue forms.
 > [GNU GPL version 3 or later](LICENSE), without warranty. [Third-party notices](THIRD_PARTY_NOTICES).
-> [Fork releases](https://github.com/saksonovdev/aoooa-adbplus/releases). The upstream README follows.
+> [Stable ADB+](https://github.com/saksonovdev/aoooa-adbplus/releases/latest) · [All builds in Releases](https://github.com/saksonovdev/aoooa-adbplus/releases) · [User guide](docs/en/help.md) · [ADB+ issues](https://github.com/saksonovdev/aoooa-adbplus/issues). The upstream README follows.
 
 <div align="center">
 
@@ -48,7 +48,8 @@ Available directly in your browser:
 
 ## Download & Installation
 
-Visit [GitHub Releases](https://github.com/aoooa101/aoooa-adb-android/releases) to download the latest pre-built APK packages.
+- **Aoooa ADB+** (`com.github.saksonovdev.aoooa.adb`): download the universal ARM APK from [fork releases](https://github.com/saksonovdev/aoooa-adbplus/releases). Check the full tag, including the revision after the date. Opt in to **Pre-release** builds for testing. The CI debug artifact has a temporary signing key.
+- **Original aoooa-adb** (`com.aoooa.adb`): use [upstream releases](https://github.com/aoooa101/aoooa-adb-android/releases).
 
 ## Usage Help
 

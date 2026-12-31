@@ -1,0 +1,31 @@
+name: "ADB+ · Предложение"
+description: Улучшение интерфейса, перевода, справки или возможностей форка.
+title: "[ADB+] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Сверьтесь с [задачами](https://github.com/saksonovdev/aoooa-adbplus/issues?q=is%3Aissue) и [тестовыми выпусками](https://github.com/saksonovdev/aoooa-adbplus/releases).
+        Используйте вымышленные примеры. Не прикладывайте логи, резервные копии, параметры доступа и данные устройств.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Что хочется сделать
+      description: В какой версии ADB+ и на каком экране возникает затруднение? Как решаете задачу сейчас?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое изменение
+      description: Для перевода укажите исходную и предлагаемую надписи с контекстом.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Как проверить результат
+      description: Опишите один пример успешного действия и что должно сохраниться у пользователей прежних версий.
+    validations:
+      required: true
