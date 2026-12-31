@@ -1,12 +1,12 @@
 name: 功能建议 (Feature Request)
-description: 为 aoooa-adb 提出新功能或改进建议
+description: 为 Aoooa ADB+ 提出新功能或改进建议
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢你为 aoooa-adb 的演进提供宝贵建议！
+        感谢你为 Aoooa ADB+ 的演进提供宝贵建议！
   - type: textarea
     id: feature_problem
     attributes:

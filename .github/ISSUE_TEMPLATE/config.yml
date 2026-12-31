@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Руководство Aoooa ADB+ на русском
+    url: https://github.com/saksonovdev/aoooa-adbplus/blob/adbplus/docs/ru/help.md
+    about: Подключение по USB и Wi-Fi, резервные копии, диагностика и настройки MCP.
+  - name: Сообщение об уязвимости
+    url: https://github.com/saksonovdev/aoooa-adbplus/security/policy
+    about: Не публикуйте детали в Issues. Политика безопасности указывает канал для закрытого сообщения разработчику оригинала.
   - name: 安全漏洞私密上报 (Security Vulnerability Report)
     url: https://github.com/aoooa101/aoooa-adb-android/security
     about: 发现安全缺陷或漏洞请勿提公开 Issue，请通过安全政策指引进行私下负责任披露。
