@@ -1,5 +1,5 @@
 name: Bug 报告 (Bug Report)
-description: 提交在使用 aoooa-adb 过程中遇到的异常或缺陷
+description: 提交在使用 Aoooa ADB+ 过程中遇到的异常或缺陷
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -8,7 +8,7 @@ body:
       value: |
         感谢提交 Bug 报告！
         ⚠️ **安全提醒**：请确保**不要**在报告中包含未脱敏的敏感信息（如公网/局域网 IP、配对码、序列号 SN、私钥文件等）。
-        如涉及安全漏洞，请参照 [SECURITY.md](../../SECURITY.md) 私下上报，切勿在此提交。
+        如涉及安全漏洞，请参照 [SECURITY.md](https://github.com/saksonovdev/aoooa-adbplus/security/policy) 私下上报，切勿在此提交。
   - type: checkboxes
     id: precheck
     attributes:
@@ -36,8 +36,8 @@ body:
     id: app_version
     attributes:
       label: 应用版本 (App Version)
-      description: 请提供当前使用的 aoooa-adb 版本
-      placeholder: "例如：v2.7.0"
+      description: 请提供当前使用的 Aoooa ADB+ 完整版本号
+      placeholder: "例如：2026.12.30-7(v2.10.1)"
     validations:
       required: true
   - type: dropdown
