@@ -3,6 +3,8 @@ package com.aoooa.adb
 import android.content.Context
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
@@ -27,10 +29,24 @@ class UiNavigationTest {
         compose.onNodeWithText(destination).assertIsDisplayed()
     }
 
-    private fun card(label: String) {
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
-        compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performClick()
+    private fun setting(label: String): SemanticsNodeInteraction {
+        // In Compose 1.7, performScrollToNode walks the entire lazy subtree on
+        // the test thread, racing prefetch during layout on narrow screens.
+        // Resolve the list as a collection and scroll on the UI thread.
+        var index = 0
+        while (compose.onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) {
+            val list = compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single()
+            compose.runOnIdle {
+                val range = list.config[SemanticsProperties.VerticalScrollAxisRange]
+                check(index == 0 || range.value() < range.maxValue()) { "Setting not found: $label" }
+                check(list.config[SemanticsActions.ScrollToIndex].action?.invoke(index) == true)
+            }
+            index++
+        }
+        return compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
     }
+
+    private fun card(label: String) = setting(label).performClick()
 
     @org.junit.Test()
     fun allRoutes() {
@@ -77,9 +93,7 @@ class UiNavigationTest {
                     back()
                 }
                 card(s.settingsGeneralTitle)
-                val battery = hasText(s.batteryOptTitle)
-                compose.onNode(hasScrollToIndexAction()).performScrollToNode(battery)
-                compose.onNode(battery).performScrollTo().assertIsDisplayed()
+                setting(s.batteryOptTitle)
                 compose.onNode(hasText(s.batteryOptGoGrant) or hasText(s.batteryOptGranted))
                     .performScrollTo().assertIsDisplayed()
                 card(s.proxy.title)
