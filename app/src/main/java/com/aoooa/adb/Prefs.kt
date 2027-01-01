@@ -310,7 +310,7 @@ object Prefs {
         val clean = categoryName.trim()
         if (clean.isBlank()) return
         val current = loadCustomCategories().toMutableList()
-        if (!current.contains(clean)) {
+        if (!com.aoooa.adb.ui.i18n.CommandCategories.isTaken(clean, current)) {
             current.add(clean)
             saveCustomCategories(current)
         }

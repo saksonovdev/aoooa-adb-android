@@ -263,6 +263,10 @@ class PrefsTest {
 
         Prefs.addCustomCategory("  我的分类  ")
         Prefs.addCustomCategory("我的分类")
+        Prefs.addCustomCategory("  ВСЕ ")
+        Prefs.addCustomCategory("自定义")
+        Prefs.addCustomCategory("Frameworks")
+        Prefs.addCustomCategory("framework")
         Prefs.addCustomCategory("   ")
 
         val loaded = Prefs.loadCustomCategories()

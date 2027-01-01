@@ -28,6 +28,7 @@ import com.aoooa.adb.AdbManager
 import com.aoooa.adb.Prefs
 import com.aoooa.adb.model.CommandItem
 import com.aoooa.adb.ui.i18n.Strings
+import com.aoooa.adb.ui.i18n.CommandCategories
 import com.aoooa.adb.ui.i18n.localized
 
 /**
@@ -60,7 +61,7 @@ fun CommandsScreen(
     val collapsedCategories = remember { mutableStateListOf<String>() }
     val commandScroll = rememberLazyListState()
     val categoryScroll = rememberLazyListState()
-    val allCats = (listOf("all", "framework", "system", "power", "fastboot", "custom") + customCategories).distinct()
+    val allCats = (CommandCategories.ids + customCategories).distinct()
     var revealCategory by remember { mutableStateOf(false) }
     var revealNewCommand by remember { mutableStateOf(false) }
     LaunchedEffect(revealCategory, revealNewCommand) {
@@ -164,15 +165,7 @@ fun CommandsScreen(
         selectedIds.retainAll(visibleIds.toSet())
     }
 
-    fun getCategoryDisplayName(cat: String): String = when (cat) {
-        "all" -> s.catAll
-        "framework" -> s.catFramework
-        "system" -> s.catSystem
-        "power" -> s.catPower
-        "fastboot" -> s.catFastboot
-        "custom" -> s.catCustom
-        else -> cat
-    }
+    fun getCategoryDisplayName(cat: String) = CommandCategories.displayName(s, cat)
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -545,8 +538,7 @@ fun CommandsScreen(
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        selectables.distinct().forEach { cat ->
+                        allCats.filterNot { it == "all" }.forEach { cat ->
                             FilterChip(
                                 selected = newCat == cat,
                                 onClick = { newCat = cat },
@@ -601,7 +593,7 @@ fun CommandsScreen(
     if (showAddCatDialog) {
         var catName by remember { mutableStateOf("") }
         val clean = catName.trim()
-        val duplicate = allCats.any { clean == it || clean == getCategoryDisplayName(it) }
+        val duplicate = CommandCategories.isTaken(clean, customCategories)
 
         AdaptiveActionDialog(
             onDismissRequest = { showAddCatDialog = false },
@@ -672,8 +664,7 @@ fun CommandsScreen(
                     }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        selectables.distinct().forEach { cat ->
+                        allCats.filterNot { it == "all" }.forEach { cat ->
                             FilterChip(
                                 selected = editCat == cat,
                                 onClick = { editCat = cat },
@@ -789,8 +780,7 @@ fun CommandsScreen(
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val selectables = listOf("framework", "system", "power", "fastboot", "custom") + customCategories
-                        selectables.distinct().forEach { cat ->
+                        allCats.filterNot { it == "all" }.forEach { cat ->
                             FilterChip(
                                 selected = targetCat == cat,
                                 onClick = { targetCat = cat },
