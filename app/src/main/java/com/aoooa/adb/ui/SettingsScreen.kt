@@ -510,9 +510,9 @@ internal fun ImportSettingsDialog(
     val clear = currentCount > 0 && backup.commandCount == 0
     val action = if (clear) s.localized("删除全部命令", "Delete all commands", "Удалить все команды") else s.confirm
     val message = if (clear) s.localized(
-        "备份中的命令列表为空。导入设置将删除全部 $currentCount 条现有命令。此操作无法撤销。",
-        "The backup contains no commands. Importing settings will delete all $currentCount current commands. This cannot be undone.",
-        "В копии нет команд. При импорте настроек будут удалены все текущие команды ($currentCount). Отменить удаление нельзя."
+        "备份中的设置将覆盖对应的当前设置。备份中的命令列表为空，将删除现有的全部 $currentCount 条命令。此操作无法撤销。",
+        "Settings in this backup will replace the corresponding current settings. The command list is empty, so all existing commands ($currentCount) will be deleted. This cannot be undone.",
+        "Настройки из копии заменят соответствующие текущие настройки. Список команд в копии пуст, поэтому все текущие команды ($currentCount) будут удалены. Отменить удаление нельзя."
     ) else s.backupImportConfigConfirmMsg
     val warning = if (backup.affectsMcp) s.localized(
         "将覆盖 MCP 设置并停止服务。请先检查访问权限。",
