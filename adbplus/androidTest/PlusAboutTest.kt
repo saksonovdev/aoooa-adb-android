@@ -37,7 +37,9 @@ class PlusAboutTest {
             val month = date.substring(4, 6)
             val day = date.takeLast(2)
             val expected = if (s == I18n.ru) "$day.$month.$year" else "$year-$month-$day"
-            compose.onNodeWithText("© saksonovdev · $expected", substring = true)
+            compose.onNodeWithText("© 2026 aoooa · ORCID 0009-0006-1511-466X")
+                .performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("ADB+ © saksonovdev · $expected")
                 .performScrollTo().assertIsDisplayed()
         }
     }
