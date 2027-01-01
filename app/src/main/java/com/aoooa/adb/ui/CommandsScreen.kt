@@ -574,13 +574,14 @@ fun CommandsScreen(
                             )
                             val updated = commandList + newItem
                             Prefs.saveCommands(updated)
+                            // Keep only previously visible selections in the destination group.
+                            selectedIds.retainAll(commandList.filter { it.category == newCat && it.id in batch }
+                                .map { it.id }.toSet())
                             selectedCategory = newCat
                             collapsedCategories.remove(newCat)
                             searchQuery = ""
                             isSearchActive = false
                             favoritesOnly = false
-                            isManageMode = false
-                            selectedIds.clear()
                             refreshData()
                             revealNewCommand = true
                             showAddDialog = false
