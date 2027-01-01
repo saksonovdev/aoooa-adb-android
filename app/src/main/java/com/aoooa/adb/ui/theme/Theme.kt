@@ -1,6 +1,7 @@
 package com.aoooa.adb.ui.theme
 
 import android.app.Activity
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +9,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -58,18 +61,29 @@ fun AoooaAdbTheme(
     primaryColor: androidx.compose.ui.graphics.Color? = null,
     content: @Composable () -> Unit
 ) {
+    val systemDark = isSystemInDarkTheme()
     val darkTheme = when (mode) {
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.SYSTEM -> systemDark
     }
     val baseScheme = if (darkTheme) DarkColors else LightColors
-    // On Android 15+ the status bar is transparent and shows the Compose background.
+    // After a split-screen resize Android 15 can inset the Compose view below
+    // the transparent status bar, exposing the window's dark splash background.
     val view = LocalView.current
     if (Build.VERSION.SDK_INT >= 35 && !view.isInEditMode) {
+        val background = remember(view, darkTheme) { ColorDrawable(baseScheme.background.toArgb()) }
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            window.setBackgroundDrawable(background)
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            // Taskbar can tint its buttons using the system theme even with
+            // an app override. Android 15 still uses this color for the
+            // three-button scrim; gesture navigation stays transparent.
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = (if (systemDark) DarkBg else LightBg).toArgb()
+            controller.isAppearanceLightNavigationBars = !systemDark
         }
     }
     val finalScheme = if (primaryColor != null) {
