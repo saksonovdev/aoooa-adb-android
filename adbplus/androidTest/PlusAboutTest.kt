@@ -78,8 +78,12 @@ class PlusAboutTest {
             assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
             assertFalse(layout.didOverflowHeight)
             val lines = (0 until layout.lineCount).map { line ->
-                layout.layoutInput.text.text.substring(layout.getLineStart(line), layout.getLineEnd(line, visibleEnd = true))
-                    .replace("\u200B", "")
+                assertFalse(layout.isLineEllipsized(line))
+                // Compose 1.7 reconstructs the semantics paragraph at the parent's maximum width.
+                val width = layout.getLineRight(line) - layout.getLineLeft(line)
+                assertTrue("Line $line clipped at font scale $size", width <= layout.size.width + 1f)
+                val end = layout.getLineEnd(line, visibleEnd = true)
+                layout.layoutInput.text.text.substring(layout.getLineStart(line), end).replace("\u200B", "")
             }
             assertEquals("© 2026 aoooa", lines.first())
             assertEquals("ORCID 0009-0006-1511-466X", lines.drop(1).joinToString(""))
