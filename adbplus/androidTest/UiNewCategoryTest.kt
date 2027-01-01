@@ -1,6 +1,7 @@
 package com.aoooa.adb
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
@@ -14,6 +15,25 @@ import org.junit.Test
 
 class UiNewCategoryTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun reservedNamesDoNotDependOnDisplayLanguage() {
+        Prefs.init(ApplicationProvider.getApplicationContext<Context>())
+        val language = mutableStateOf("en")
+        val before = Prefs.loadCustomCategories()
+        compose.setContent {
+            AoooaAdbTheme { CommandsScreen(I18n.forLanguage(language.value), language.value) }
+        }
+        for ((code, blocked) in listOf("en" to "Все", "ru" to "系统诊断", "zh" to "FRAMEWORKS")) {
+            compose.runOnIdle { language.value = code }
+            val s = I18n.forLanguage(code)
+            compose.onNodeWithContentDescription(s.cmdManage).performClick()
+            compose.onNodeWithText(s.cmdAddCategory).performScrollTo().performClick()
+            compose.onNode(hasSetTextAction()).performTextReplacement(blocked)
+            compose.onNodeWithText(s.confirm).assertIsNotEnabled()
+            compose.onNodeWithText(s.cancel).performClick()
+        }
+        compose.runOnIdle { assertEquals(before, Prefs.loadCustomCategories()) }
+    }
 
     @Test fun addPreservesOnlyVisibleSelection() {
         Prefs.init(ApplicationProvider.getApplicationContext<Context>())

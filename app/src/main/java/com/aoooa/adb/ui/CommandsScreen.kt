@@ -61,7 +61,8 @@ fun CommandsScreen(
     val collapsedCategories = remember { mutableStateListOf<String>() }
     val commandScroll = rememberLazyListState()
     val categoryScroll = rememberLazyListState()
-    val allCats = (CommandCategories.ids + customCategories).distinct()
+    val selectableCats = (CommandCategories.ids.filterNot { it == "all" } + customCategories).distinct()
+    val allCats = (listOf("all") + selectableCats).distinct()
     var revealCategory by remember { mutableStateOf(false) }
     var revealNewCommand by remember { mutableStateOf(false) }
     LaunchedEffect(revealCategory, revealNewCommand) {
@@ -538,7 +539,7 @@ fun CommandsScreen(
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        allCats.filterNot { it == "all" }.forEach { cat ->
+                        selectableCats.forEach { cat ->
                             FilterChip(
                                 selected = newCat == cat,
                                 onClick = { newCat = cat },
@@ -664,7 +665,7 @@ fun CommandsScreen(
                     }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        allCats.filterNot { it == "all" }.forEach { cat ->
+                        selectableCats.forEach { cat ->
                             FilterChip(
                                 selected = editCat == cat,
                                 onClick = { editCat = cat },
@@ -780,7 +781,7 @@ fun CommandsScreen(
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.bodyMedium)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        allCats.filterNot { it == "all" }.forEach { cat ->
+                        selectableCats.forEach { cat ->
                             FilterChip(
                                 selected = targetCat == cat,
                                 onClick = { targetCat = cat },
