@@ -1,5 +1,6 @@
 package com.aoooa.adb
 
+import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.mcp.AdbMcpServer
 import com.aoooa.adb.mcp.McpOutputCache
 import kotlinx.coroutines.runBlocking
@@ -63,6 +64,8 @@ class McpHandshakeTest {
     }
 
     @Test fun initializeAndToolsExposePngIcons() {
+        // tools/list resolves descriptions using the app's selected language.
+        Prefs.init(ApplicationProvider.getApplicationContext())
         val modern = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"""
         val serverInfo = JSONObject(rpc(modern)).getJSONObject("result").getJSONObject("serverInfo")
         assertTrue(serverInfo.has("icons"))
