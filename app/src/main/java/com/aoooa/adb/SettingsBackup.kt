@@ -67,7 +67,10 @@ internal class SettingsBackup private constructor(
                 put("themeMode", Prefs.themeMode)
                 put("themePrimaryColor", Prefs.themePrimaryColor)
                 put("lang", Prefs.lang)
-                put("followSystemLanguage", Prefs.languageChoice == Prefs.SYSTEM_LANGUAGE)
+                // Older ADB+ and upstream 2.10.3 read different keys in version 1 backups.
+                val followSystem = Prefs.isLanguageFollowSystem
+                put("followSystemLanguage", followSystem)
+                put("langFollowSystem", followSystem)
                 put("lanScanAction", Prefs.lanScanAction)
             })
             put("customCategories", JSONArray(Prefs.loadCustomCategories()))
@@ -162,7 +165,10 @@ internal class SettingsBackup private constructor(
             val savedLang = prefs.field<String>("lang")
             val supported = setOf("ru", "en", "zh")
             require(savedLang == null || savedLang in supported)
-            val lang = if (prefs.field<Boolean>("followSystemLanguage") == true) Prefs.SYSTEM_LANGUAGE else savedLang
+            val plusFollow = prefs.field<Boolean>("followSystemLanguage")
+            val upstreamFollow = prefs.field<Boolean>("langFollowSystem")
+            require(plusFollow == null || upstreamFollow == null || plusFollow == upstreamFollow)
+            val lang = if ((plusFollow ?: upstreamFollow) == true) Prefs.SYSTEM_LANGUAGE else savedLang
             val color = prefs.field<Long>("themePrimaryColor")
             require(color == null || color in Int.MIN_VALUE.toLong()..0xffffffffL)
             val categories = root.field<JSONArray>("customCategories")?.also { it.strings() }

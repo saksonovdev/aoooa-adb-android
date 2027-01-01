@@ -28,23 +28,47 @@ class UiLanguageTest {
                         0xff2563ebL, {}, {}, { Prefs.lang = it }, {}, {})
                 }
             }
-            for (lang in listOf("ru", "zh", "en")) {
-                compose.runOnIdle { Prefs.lang = lang }
+            fun openPicker(): SemanticsNodeInteraction {
                 compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("languagePicker"))
                 val picker = compose.onNodeWithTag("languagePicker")
                 picker.performScrollTo().assertIsDisplayed().performClick()
-                compose.onNode(hasText(I18n.current.langSystem) and hasAnyAncestor(isPopup()))
-                    .performScrollTo().assertIsNotSelected().performClick()
+                compose.onAllNodes(isSelected() and hasAnyAncestor(isPopup())).assertCountEquals(1)
+                return picker
+            }
+            fun choice(label: String) = compose.onNode(hasText(label) and hasAnyAncestor(isPopup()))
+                .performScrollTo().assertIsDisplayed()
+            compose.runOnIdle { Prefs.useSystemLanguage() }
+            for ((lang, label) in listOf("ru" to "Русский", "zh" to "中文", "en" to "English")) {
+                val picker = openPicker()
+                choice(I18n.current.langSystem).assertIsSelected()
+                choice(label).assertIsNotSelected().performClick()
+                picker.assertTextEquals(label)
+                compose.runOnIdle {
+                    assertEquals(lang, storage.getString("lang", null))
+                    assertEquals(lang, Prefs.languageChoice)
+                    val json = SettingsBackup.export(false)
+                    val prefs = json.getJSONObject("preferences")
+                    assertFalse(prefs.getBoolean("langFollowSystem"))
+                    assertFalse(prefs.getBoolean("followSystemLanguage"))
+                    assertEquals(lang, SettingsBackup.parse(json.toString()).lang)
+                }
+                openPicker()
+                choice(label).assertIsSelected()
+                choice(I18n.current.langSystem).assertIsNotSelected().performClick()
                 picker.assertTextEquals(I18n.current.langSystem)
                 compose.runOnIdle {
                     assertFalse(storage.contains("lang"))
                     assertEquals(Prefs.resolveLanguage(null, Locale.getDefault()), Prefs.lang)
                     val json = SettingsBackup.export(false)
-                    assertEquals(Prefs.lang, json.getJSONObject("preferences").getString("lang"))
+                    val prefs = json.getJSONObject("preferences")
+                    assertEquals(Prefs.lang, prefs.getString("lang"))
+                    assertTrue(prefs.getBoolean("langFollowSystem"))
+                    assertTrue(prefs.getBoolean("followSystemLanguage"))
                     val backup = SettingsBackup.parse(json.toString())
                     assertEquals("system", backup.lang)
                     Prefs.lang = lang
-                    backup.applyTo(storage)
+                    Prefs.restore(backup)
+                    assertEquals("system", Prefs.languageChoice)
                     Prefs.init(context)
                     assertEquals("system", Prefs.languageChoice)
                     assertEquals(I18n.helpFile(Prefs.lang), I18n.helpFile(Prefs.localizedResources.configuration.locales[0].language))

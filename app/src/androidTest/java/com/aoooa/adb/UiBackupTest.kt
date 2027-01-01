@@ -87,6 +87,40 @@ class UiBackupTest {
         }
     }
 
+    @Test fun languageFlagsFromBothBackupFormatsMustAgree() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val storage = context.getSharedPreferences("languageBackup", Context.MODE_PRIVATE)
+        fun restore(vararg flags: Pair<String, Any>) {
+            val prefs = org.json.JSONObject().put("lang", "ru")
+            for ((key, value) in flags) prefs.put(key, value)
+            val json = org.json.JSONObject().put("version", 1).put("commands", org.json.JSONArray())
+                .put("preferences", prefs)
+            SettingsBackup.parse(json.toString()).applyTo(storage)
+        }
+        try {
+            for (key in listOf("langFollowSystem", "followSystemLanguage")) {
+                restore(key to false)
+                assertEquals("ru", storage.getString("lang", null))
+                restore(key to true)
+                assertFalse(storage.contains("lang"))
+            }
+            restore()
+            assertEquals("ru", storage.getString("lang", null))
+            storage.edit().putString("lang", "zh").apply()
+            val before = storage.all
+            fun reject(vararg flags: Pair<String, Any>) {
+                assertTrue(runCatching { restore(*flags) }.isFailure)
+                assertEquals(before, storage.all)
+            }
+            reject("langFollowSystem" to true, "followSystemLanguage" to false)
+            reject("langFollowSystem" to false, "followSystemLanguage" to true)
+            reject("langFollowSystem" to "true")
+            reject("followSystemLanguage" to true, "langFollowSystem" to 1)
+        } finally {
+            storage.edit().clear().apply()
+        }
+    }
+
     @Test fun tokenAndClientJsonRoundTrip() {
         for (bad in listOf("a\"b", "a\\b", "a b", "")) {
             val json = org.json.JSONObject().put("version", 1).put("commands", org.json.JSONArray())
