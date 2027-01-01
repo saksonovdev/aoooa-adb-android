@@ -12,7 +12,7 @@ class ReportTest(unittest.TestCase):
                              'UiConfirmationTest UiFavoritesTest UiLanguageTest UiProfilesTest '
                              'PlusAboutTest PlusIconTest UiGeneralTest UiGuideTest UiLinksTest '
                              'UiObtainiumTest UiBackupTest UiHistoryTest AdbNativeTest PrefsTest '
-                             'McpHandshakeTest UiNavigationTest UiEmptyBackupTest UiTokenTest '
+                             'McpHandshakeTest TerminalActionsTest UiNavigationTest UiEmptyBackupTest UiTokenTest '
                              'UiNewCategoryTest UiCommandNamesTest').split()) <= classes)
 
     def test_compiled_annotations(self):
