@@ -88,8 +88,9 @@ private fun OfflineGuide(links: ProjectLinks, switchLanguage: (String) -> Unit, 
     val scroll = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
+    val size = availableDialogSize()
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.size(size)) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box {
@@ -127,12 +128,15 @@ private fun OfflineGuide(links: ProjectLinks, switchLanguage: (String) -> Unit, 
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SelectionContainer(Modifier.weight(1f)) {
-                                Text(text, style = when {
-                                    code -> MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
-                                    block.startsWith('#') -> MaterialTheme.typography.titleLarge
-                                    else -> MaterialTheme.typography.bodyMedium
-                                })
+                            // Reserve space for the copy button before measuring long URLs and commands.
+                            Box(Modifier.weight(1f)) {
+                                SelectionContainer {
+                                    Text(text, style = when {
+                                        code -> MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+                                        block.startsWith('#') -> MaterialTheme.typography.titleLarge
+                                        else -> MaterialTheme.typography.bodyMedium
+                                    })
+                                }
                             }
                             if (code) IconButton(onClick = {
                                 context.getSystemService(ClipboardManager::class.java)

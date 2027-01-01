@@ -191,6 +191,14 @@ ADB+ читает файл через системное окно выбора �
 
 Также можно установить APK из [релизов форка](https://github.com/saksonovdev/aoooa-adbplus/releases) поверх текущей версии.
 
+### Обновление через ObtainX
+
+В [ObtainX 2.36.0](https://github.com/bikram-agarwal/ObtainX/releases/tag/v2.36.0) добавьте форк
+[вручную по инструкции](../README.md#obtainx). Кнопка импорта в ADB+ открывает Obtainium.
+ObtainX читает `com.aoooa.adb` из `app/build.gradle.kts`. При сборке форка `adbplus/adbplus.gradle`
+задаёт другой ID: `com.github.saksonovdev.aoooa.adb`. Укажите его в поле **ID приложения - Индивидуальный**,
+чтобы отслеживать обновления обоих приложений отдельно.
+
 ## Публикация
 
 Перед выпуском пройдите [чек-лист ручного тестирования](TESTING.md).
