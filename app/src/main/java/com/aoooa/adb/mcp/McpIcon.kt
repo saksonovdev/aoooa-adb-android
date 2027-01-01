@@ -1,5 +1,6 @@
 package com.aoooa.adb.mcp
 
+import com.aoooa.adb.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -62,7 +63,7 @@ internal object McpIcon {
         "qOePPeuzN6R9IrDr66zRV8dW+3HFmR4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJzC/wOWUsWtWGMfpAAAAABJRU5ErkJggg=="
 
     fun json(): JSONObject = JSONObject().apply {
-        put("src", DATA_URI)
+        put("src", BuildConfig.MCP_ICON_URI.ifEmpty { DATA_URI })
         put("mimeType", "image/png")
         put("sizes", JSONArray().put("256x256"))
     }

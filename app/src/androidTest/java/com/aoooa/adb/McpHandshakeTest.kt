@@ -72,10 +72,17 @@ class McpHandshakeTest {
         val serverIcon = serverInfo.getJSONArray("icons").getJSONObject(0)
         assertTrue(serverIcon.getString("src").startsWith("data:image/png;base64,"))
         assertEquals("image/png", serverIcon.getString("mimeType"))
+        assertEquals("256x256", serverIcon.getJSONArray("sizes").getString(0))
+        if (BuildConfig.MCP_ICON_URI.isEmpty()) {
+            assertEquals(com.aoooa.adb.mcp.McpIcon.DATA_URI, serverIcon.getString("src"))
+        }
 
         val legacy = """{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"""
-        val legacyInfo = JSONObject(rpc(legacy)).getJSONObject("result").getJSONObject("serverInfo")
-        assertFalse(legacyInfo.has("icons"))
+        for (version in listOf("2024-11-05", "2025-06-18")) {
+            val legacyInfo = JSONObject(rpc(legacy.replace("2024-11-05", version)))
+                .getJSONObject("result").getJSONObject("serverInfo")
+            assertFalse(legacyInfo.has("icons"))
+        }
 
         val tools = JSONObject(rpc("""{"jsonrpc":"2.0","id":3,"method":"tools/list"}""")).getJSONObject("result").getJSONArray("tools")
         assertTrue(tools.length() >= 2)
@@ -83,7 +90,7 @@ class McpHandshakeTest {
             val tool = tools.getJSONObject(i)
             assertTrue(tool.getString("name"), tool.has("icons"))
             val src = tool.getJSONArray("icons").getJSONObject(0).getString("src")
-            assertTrue(src.startsWith("data:image/png;base64,"))
+            assertEquals(serverIcon.getString("src"), src)
         }
     }
 }

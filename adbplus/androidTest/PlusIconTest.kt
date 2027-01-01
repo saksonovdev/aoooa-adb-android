@@ -2,15 +2,31 @@ package com.aoooa.adb
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
+import com.aoooa.adb.mcp.McpIcon
 import org.junit.Assert.*
 import org.junit.Test
 
 class PlusIconTest {
+    @Test fun mcpUsesTheForkIcon() {
+        val uri = McpIcon.json().getString("src")
+        assertNotEquals(McpIcon.DATA_URI, uri)
+        assertEquals(BuildConfig.MCP_ICON_URI, uri)
+        val bytes = Base64.decode(uri.removePrefix("data:image/png;base64,"), Base64.DEFAULT)
+        val icon = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+        assertEquals(256, icon.width)
+        assertEquals(256, icon.height)
+        // The robot's head and the dark terminal from adbplus.svg.
+        assertEquals(0xffa6e3a1.toInt(), icon.getPixel(110, 67))
+        assertEquals(0xff1e1e2e.toInt(), icon.getPixel(135, 165))
+    }
+
     @SdkSuppress(minSdkVersion = 33)
     @Test fun themedMasks() {
         val context = ApplicationProvider.getApplicationContext<Context>()

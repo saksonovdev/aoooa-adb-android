@@ -43,7 +43,9 @@ gradle.beforeProject { p ->
                 }
                 config.versionName = "${day}-${revision}(v${config.versionName})"
                 config.versionCode = code.toInteger()
+                def mcpIcon = new File(plusDir, 'icon/mcp.png').bytes.encodeBase64().toString()
                 dsl.buildTypes.each { type ->
+                    type.buildConfigField('String', 'MCP_ICON_URI', "\"data:image/png;base64,${mcpIcon}\"")
                     dsl.sourceSets.getByName(type.name).res.srcDir(new File(plusDir, 'adbplus-res'))
                     if (!(type.name == 'debug' && p.findProperty('usbHardwareTest') == 'true')) {
                         dsl.sourceSets.getByName(type.name).manifest.srcFile(new File(plusDir, 'AndroidManifest.xml'))
