@@ -98,8 +98,10 @@ class UiGuideTest {
                 else -> "7 备份、恢复与更新"
             }
             compose.onNode(hasText(updates) and hasClickAction()).performScrollTo().performClick()
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("ObtainX", substring = true))
-            compose.onNodeWithText("ObtainX", substring = true).assertIsDisplayed()
+            val duplicateWarning = hasText("ObtainX", substring = true) and
+                hasText("com.aoooa.adb", substring = true)
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(duplicateWarning)
+            compose.onNode(duplicateWarning).assertIsDisplayed()
             copyAndCheck(s.copy, FORK)
             copyAndCheck(s.copy, BuildConfig.APPLICATION_ID)
             compose.onNodeWithContentDescription(s.close).performClick()
