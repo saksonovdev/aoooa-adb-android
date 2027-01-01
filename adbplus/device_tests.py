@@ -8,8 +8,8 @@ import xml.etree.ElementTree as ET
 
 # Shared app test sources also contain hardware-only tests; keep this list explicit.
 SHARED = ('AdbNative', 'Prefs', 'McpHandshake', 'ManagerScroll', 'McpNetwork',
-          'RussianLayout', 'TerminalActions', 'UiCommandSelection', 'UiConfirmation', 'UiFavorites',
-          'UiLanguage', 'UiProfiles', 'UiBackup', 'UiHistory')
+          'RussianLayout', 'StatusBarTheme', 'TerminalActions', 'UiCommandSelection',
+          'UiConfirmation', 'UiFavorites', 'UiLanguage', 'UiProfiles', 'UiBackup', 'UiHistory')
 
 
 def selected_sources():
