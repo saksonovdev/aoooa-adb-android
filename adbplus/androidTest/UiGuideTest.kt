@@ -81,7 +81,8 @@ class UiGuideTest {
                 val index = blocks.indexOf("`$value`")
                 assertTrue("Missing copyable block in $lang: $value", index >= 0)
                 list.performScrollToIndex(index)
-                compose.onNodeWithContentDescription("${s.copy}: $value").assertIsDisplayed().performClick()
+                compose.onNodeWithContentDescription("${s.copy}: $value")
+                    .assertIsDisplayed().performTouchInput { click() }
                 compose.runOnIdle {
                     assertEquals(value, context.getSystemService(ClipboardManager::class.java)
                         .primaryClip?.getItemAt(0)?.text?.toString())
@@ -112,7 +113,8 @@ class UiGuideTest {
                 hasText("com.aoooa.adb", substring = true)).assertIsDisplayed()
             copyAndCheck(FORK)
             copyAndCheck(BuildConfig.APPLICATION_ID)
-            compose.onNodeWithContentDescription(s.close).performClick()
+            compose.onNodeWithContentDescription(s.close).assertIsDisplayed().performTouchInput { click() }
+            compose.onNodeWithContentDescription(menu).assertDoesNotExist()
         }
     }
 }
