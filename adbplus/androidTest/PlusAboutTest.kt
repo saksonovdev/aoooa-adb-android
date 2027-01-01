@@ -1,22 +1,34 @@
 package com.aoooa.adb
 
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.aoooa.adb.ui.SettingsAboutPage
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class PlusAboutTest {
     @get:Rule val compose = createComposeRule()
+    private val author = "© 2026 aoooa\nORCID 0009-0006-1511-466X"
 
     @Test fun versionMatchesApkWithoutAnExtraPrefix() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -37,10 +49,43 @@ class PlusAboutTest {
             val month = date.substring(4, 6)
             val day = date.takeLast(2)
             val expected = if (s == I18n.ru) "$day.$month.$year" else "$year-$month-$day"
-            compose.onNodeWithText("© 2026 aoooa · ORCID 0009-0006-1511-466X")
-                .performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText(author).performScrollTo().assertIsDisplayed().assertHasClickAction()
             compose.onNodeWithText("ADB+ © saksonovdev · $expected")
                 .performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test fun authorAndOrcidWrapBetweenGroupsOnNarrowScreens() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Prefs.init(context)
+        val scale = mutableStateOf(1f)
+        compose.setContent {
+            AoooaAdbTheme {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale.value)) {
+                    Box(Modifier.width(320.dp)) {
+                        SettingsAboutPage(I18n.ru, context, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(),
+                            { _, _ -> }, onNavigate = {})
+                    }
+                }
+            }
+        }
+        for (size in listOf(1f, 1.3f, 2f)) {
+            compose.runOnIdle { scale.value = size }
+            val results = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText(author, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            val layout = results.single()
+            assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
+            assertFalse(layout.didOverflowHeight)
+            val lines = (0 until layout.lineCount).map { line ->
+                layout.layoutInput.text.text.substring(layout.getLineStart(line), layout.getLineEnd(line, visibleEnd = true))
+                    .replace("\u200B", "")
+            }
+            assertEquals("© 2026 aoooa", lines.first())
+            assertEquals("ORCID 0009-0006-1511-466X", lines.drop(1).joinToString(""))
+            if (size == 1f) assertEquals(2, lines.size)
+            if (size == 2f) assertTrue(lines.size > 2)
+            assertTrue(lines.toString(), lines.drop(1).dropLast(1).all { it.endsWith('-') })
         }
     }
 
@@ -65,7 +110,7 @@ class PlusAboutTest {
         compose.onNodeWithContentDescription("Aoooa ADB+").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Aoooa ADB+").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(I18n.ru.checkUpdate).assertDoesNotExist()
-        click("© 2026 aoooa · ORCID 0009-0006-1511-466X")
+        click(author)
         compose.onNodeWithText("saksonovdev", substring = true).performScrollTo().assertIsDisplayed()
         click("Исходный код этой сборки")
         click("Скачать исходники (ZIP)")
