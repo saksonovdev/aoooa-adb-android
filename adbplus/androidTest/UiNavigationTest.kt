@@ -30,12 +30,13 @@ class UiNavigationTest {
     }
 
     private fun setting(label: String): SemanticsNodeInteraction {
-        // In Compose 1.7, performScrollToNode walks the entire lazy subtree on
-        // the test thread, racing prefetch during layout on narrow screens.
-        // Resolve the list as a collection and scroll on the UI thread.
+        // Compose 1.7 can inspect siblings on the test thread during lazy prefetch.
+        // Scroll on the UI thread and target the text itself so inspecting its
+        // siblings stays within the card instead of walking the lazy list.
         var index = 0
-        while (compose.onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) {
-            val list = compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single()
+        while (compose.onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) {
+            val list = compose.onAllNodes(hasScrollToIndexAction(), useUnmergedTree = true)
+                .fetchSemanticsNodes().single()
             compose.runOnIdle {
                 val range = list.config[SemanticsProperties.VerticalScrollAxisRange]
                 check(index == 0 || range.value() < range.maxValue()) { "Setting not found: $label" }
@@ -43,7 +44,7 @@ class UiNavigationTest {
             }
             index++
         }
-        return compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
+        return compose.onNodeWithText(label, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
     }
 
     private fun card(label: String) = setting(label).performClick()
