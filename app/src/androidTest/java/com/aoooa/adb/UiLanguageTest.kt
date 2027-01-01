@@ -28,21 +28,23 @@ class UiLanguageTest {
                         0xff2563ebL, {}, {}, { Prefs.lang = it }, {}, {})
                 }
             }
-            fun openPicker(): SemanticsNodeInteraction {
+            fun picker(): SemanticsNodeInteraction {
+                // A translation can change the height of earlier cards and recycle this lazy item.
                 compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("languagePicker"))
-                val picker = compose.onNodeWithTag("languagePicker")
-                picker.performScrollTo().assertIsDisplayed().performClick()
+                return compose.onNodeWithTag("languagePicker").performScrollTo().assertIsDisplayed()
+            }
+            fun openPicker() {
+                picker().performClick()
                 compose.onAllNodes(isSelected() and hasAnyAncestor(isPopup())).assertCountEquals(1)
-                return picker
             }
             fun choice(label: String) = compose.onNode(hasText(label) and hasAnyAncestor(isPopup()))
                 .performScrollTo().assertIsDisplayed()
             compose.runOnIdle { Prefs.useSystemLanguage() }
             for ((lang, label) in listOf("ru" to "Русский", "zh" to "中文", "en" to "English")) {
-                val picker = openPicker()
+                openPicker()
                 choice(I18n.current.langSystem).assertIsSelected()
                 choice(label).assertIsNotSelected().performClick()
-                picker.assertTextEquals(label)
+                picker().assertTextEquals(label)
                 compose.runOnIdle {
                     assertEquals(lang, storage.getString("lang", null))
                     assertEquals(lang, Prefs.languageChoice)
@@ -55,7 +57,7 @@ class UiLanguageTest {
                 openPicker()
                 choice(label).assertIsSelected()
                 choice(I18n.current.langSystem).assertIsNotSelected().performClick()
-                picker.assertTextEquals(I18n.current.langSystem)
+                picker().assertTextEquals(I18n.current.langSystem)
                 compose.runOnIdle {
                     assertFalse(storage.contains("lang"))
                     assertEquals(Prefs.resolveLanguage(null, Locale.getDefault()), Prefs.lang)
