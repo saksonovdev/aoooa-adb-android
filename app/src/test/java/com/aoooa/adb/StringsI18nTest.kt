@@ -59,13 +59,13 @@ class StringsI18nTest {
         val lang = Prefs.resolveLanguage(null, system)
         assertEquals("ru", lang)
         assertEquals("Главная", I18n.forLanguage(lang).tabHome)
-        assertEquals("help_ru.md", I18n.helpFile(lang))
+        assertEquals("ru/help.md", I18n.helpFile(lang))
         assertEquals("en", Prefs.resolveLanguage("en", system))
         assertEquals("zh", Prefs.resolveLanguage("zh", system))
         assertEquals("ru", Prefs.resolveLanguage("ru", Locale.CHINA))
         assertEquals("en", Prefs.resolveLanguage(null, Locale.JAPAN))
         assertEquals("zh", Prefs.resolveLanguage(null, Locale.CHINA))
-        assertEquals("help_en.md", I18n.helpFile("unknown"))
+        assertEquals("en/help.md", I18n.helpFile("unknown"))
         assertEquals(I18n.en, I18n.forLanguage("unknown"))
     }
 

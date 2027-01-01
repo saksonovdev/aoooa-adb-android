@@ -46,7 +46,7 @@ Visit [GitHub Releases](https://github.com/aoooa101/aoooa-adb-android/releases) 
 
 ## Usage Help
 
-See the [Usage Guide](docs/help_en.md) for USB wired debugging, wireless debugging and pairing, MCP service setup, and how to report issues.
+See the [Usage Guide](docs/en/help.md) for USB wired debugging, wireless debugging and pairing, MCP service setup, and how to report issues.
 
 ## Project Structure
 
