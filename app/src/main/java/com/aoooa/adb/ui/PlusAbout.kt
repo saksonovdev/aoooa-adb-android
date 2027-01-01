@@ -55,11 +55,12 @@ internal fun projectLinks(lang: String): ProjectLinks {
 @Composable
 internal fun PlusAbout(s: Strings) {
     val context = LocalContext.current
-    val links = projectLinks(s.localized("zh", "en", "ru"))
+    val lang = s.localized("zh", "en", "ru")
+    val links = projectLinks(lang)
     val ref = links.ref
     val open = links.open
     val releaseDay = BuildConfig.VERSION_NAME.substringBefore('-').split('.')
-    val isoDate = releaseDay.joinToString("-")
+    val releaseDate = if (lang == "ru") releaseDay.reversed().joinToString(".") else releaseDay.joinToString("-")
     val source = s.localized("此版本的源代码", "Source for this build", "Исходный код этой сборки")
     val gpl = s.localized("GNU GPL 第 3 版", "GNU GPL version 3", "Лицензия GNU GPL v3")
     val notices = s.localized("第三方声明", "Third-party notices", "Сторонние компоненты")
@@ -81,11 +82,7 @@ internal fun PlusAbout(s: Strings) {
             Text("© 2026 aoooa · ORCID 0009-0006-1511-466X", textAlign = TextAlign.Center)
         }
         Text(
-            s.localized(
-                "修改 © saksonovdev · $isoDate",
-                "Changes © saksonovdev · $isoDate",
-                "Изменения © saksonovdev · ${releaseDay.reversed().joinToString(".")}"
-            ),
+            "ADB+ © saksonovdev · $releaseDate",
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
         )
         val action = Modifier.fillMaxWidth().heightIn(min = 48.dp)
