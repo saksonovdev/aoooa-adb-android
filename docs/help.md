@@ -221,7 +221,7 @@
 
 `https://github.com/saksonovdev/aoooa-adbplus`
 
-2. 在 GitHub 的附加选项中，找到自动识别开关下方的 **应用 ID - 自定义**，粘贴 ADB+ 的应用 ID：
+2. 在 **「GitHub 的更多选项」** 中，找到自动识别开关下方的 **「应用 ID - 自定义」**，粘贴 ADB+ 的应用 ID：
 
 `com.github.saksonovdev.aoooa.adb`
 
