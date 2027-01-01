@@ -77,6 +77,11 @@ class UiNavigationTest {
                     back()
                 }
                 card(s.settingsGeneralTitle)
+                val battery = hasText(s.batteryOptTitle)
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(battery)
+                compose.onNode(battery).performScrollTo().assertIsDisplayed()
+                compose.onNode(hasText(s.batteryOptGoGrant) or hasText(s.batteryOptGranted))
+                    .performScrollTo().assertIsDisplayed()
                 card(s.proxy.title)
                 compose.onNodeWithText(s.proxy.enable).performScrollTo().assertIsDisplayed()
                 compose.onNodeWithContentDescription(s.proxy.back).performClick()

@@ -50,7 +50,7 @@ Update checks and APK downloads contact update servers or download services; not
 
 ### 1.1 USB Debugging (Wired Connection)
 
-On the phone running this app, enable OTG / OTG Connection if your system provides that switch. On the target device, enable "USB debugging" in Developer options. Setting names and locations vary by phone; please look up the steps for your model if needed. Device-specific instructions are not covered here.
+On the phone running this app, enable OTG connection if your system provides that switch. On the target device, enable "USB debugging" in Developer options. Setting names and locations vary by phone; please look up the steps for your model if needed. Device-specific instructions are not covered here.
 
 On the aoooa-adb home screen, tap the three-line menu in the top-left and select wired debugging. Connect the devices using a USB data cable and an OTG adapter if needed. Allow the app to access the USB device, then unlock the target device and approve its USB debugging prompt. If the connection does not start automatically, tap the connection button on the wired debugging page. When the status in the top-right changes from "Disconnected" to "Connected", the connection is ready.
 
@@ -271,6 +271,8 @@ Open "Console" in the bottom navigation on the controller. It shows the "Shell T
 In Shell Terminal, enter a command and send it to run. Above the input are quick keys for Ctrl, Tab (command completion), Enter, and common symbols. The menu at the top-right lets you "Copy Output" or "Clear". The terminal cannot run commands while no device is connected.
 
 ### 8.5 Settings Overview
+
+If background connections keep dropping, you can request an exception under **Settings → General → Ignore Battery Optimization**. Android asks for confirmation. Allowing background activity may increase battery use.
 
 Open "Settings" in the bottom navigation. The main pages are:
 
