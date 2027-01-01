@@ -13,6 +13,7 @@ class ProjectLinksTest {
             val file = when {
                 lang == "zh" -> "help.md"
                 plus -> "$lang/help.md"
+                lang == "ru" -> "help_ru.md"
                 else -> "help_en.md"
             }
             assertEquals("https://github.com/$repo/blob/${if (plus) "abc" else "main"}/docs/$file", links.help)
