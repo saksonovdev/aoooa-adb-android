@@ -67,7 +67,8 @@ class UiNewCategoryTest {
         val s = I18n.en
         try {
             Prefs.saveCommands(emptyList())
-            Prefs.saveCustomCategories(emptyList())
+            val legacy = listOf("Все", "Test Lab")
+            Prefs.saveCustomCategories(legacy)
             compose.setContent { AoooaAdbTheme { CommandsScreen(s, "en") } }
             fun menu(action: String) {
                 compose.onNodeWithContentDescription(s.cmdManage).performClick()
@@ -87,10 +88,13 @@ class UiNewCategoryTest {
                 compose.onNodeWithText(title).assertIsDisplayed()
             }
             menu(s.cmdAddCategory)
-            compose.onNode(hasSetTextAction()).performTextReplacement(" all ")
-            compose.onNodeWithText(s.confirm).assertIsNotEnabled()
+            for (name in listOf(" ALL ", "  СвОи ", "框架特权", "FrAmEwOrK", "test\u00a0  LAB")) {
+                compose.onNode(hasSetTextAction()).performTextReplacement(name)
+                compose.onNodeWithText(s.confirm).assertIsNotEnabled()
+            }
             compose.onNode(hasSetTextAction()).performTextReplacement("Lab")
             compose.onNodeWithText(s.confirm).performClick()
+            compose.runOnIdle { assertEquals(legacy + "Lab", Prefs.loadCustomCategories()) }
             add("First")
             compose.onNodeWithText("Lab (1)").performClick()
             menu(s.searchCommands)
