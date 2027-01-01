@@ -13,6 +13,7 @@ import com.aoooa.adb.ui.ProjectLinks
 import com.aoooa.adb.mcp.McpStrings
 import java.util.Locale
 import com.aoooa.adb.ui.helpAction
+import com.aoooa.adb.ui.guideBlocks
 import com.aoooa.adb.ui.guideLanguage
 import com.aoooa.adb.ui.i18n.I18n
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
@@ -69,18 +70,23 @@ class UiGuideTest {
                 TextButton(onClick = helpAction(links)) { Text("Guide") }
             }
         }
-        fun copyAndCheck(label: String, value: String) {
-            val copy = hasContentDescription("$label: $value")
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(copy)
-            compose.onNode(copy).assertIsDisplayed().performClick()
-            compose.runOnIdle {
-                assertEquals(value, context.getSystemService(ClipboardManager::class.java)
-                    .primaryClip?.getItemAt(0)?.text?.toString())
-            }
-        }
         for ((lang, menu) in mapOf("ru" to "Содержание", "en" to "Contents", "zh" to "目录")) {
             compose.runOnIdle { language.value = lang }
             val s = I18n.forLanguage(lang)
+            val blocks = context.assets.open("docs/${I18n.helpFile(lang)}").bufferedReader().use {
+                guideBlocks(it.readText())
+            }
+            val list = compose.onNode(hasScrollToIndexAction())
+            fun copyAndCheck(value: String) {
+                val index = blocks.indexOf("`$value`")
+                assertTrue("Missing copyable block in $lang: $value", index >= 0)
+                list.performScrollToIndex(index)
+                compose.onNodeWithContentDescription("${s.copy}: $value").assertIsDisplayed().performClick()
+                compose.runOnIdle {
+                    assertEquals(value, context.getSystemService(ClipboardManager::class.java)
+                        .primaryClip?.getItemAt(0)?.text?.toString())
+                }
+            }
             compose.onNodeWithText("Guide").performClick()
             compose.onNodeWithContentDescription(menu).performClick()
             compose.onNode(hasText("MCP", substring = true) and hasClickAction()).performScrollTo().performClick()
@@ -90,7 +96,7 @@ class UiGuideTest {
                 else -> "2 MCP 设置"
             }
             compose.onNodeWithText(heading).assertIsDisplayed()
-            copyAndCheck(s.copy, "dumpsys battery")
+            copyAndCheck("dumpsys battery")
             compose.onNodeWithContentDescription(menu).performClick()
             val updates = when (lang) {
                 "ru" -> "7. Резервные копии и обновления"
@@ -98,12 +104,14 @@ class UiGuideTest {
                 else -> "7 备份、恢复与更新"
             }
             compose.onNode(hasText(updates) and hasClickAction()).performScrollTo().performClick()
-            val duplicateWarning = hasText("ObtainX", substring = true) and
-                hasText("com.aoooa.adb", substring = true)
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(duplicateWarning)
-            compose.onNode(duplicateWarning).assertIsDisplayed()
-            copyAndCheck(s.copy, FORK)
-            copyAndCheck(s.copy, BuildConfig.APPLICATION_ID)
+            compose.onNodeWithText(updates).assertIsDisplayed()
+            val warning = blocks.indexOfFirst { "ObtainX" in it && "com.aoooa.adb" in it }
+            assertTrue("Missing ObtainX instructions in $lang", warning >= 0)
+            list.performScrollToIndex(warning)
+            compose.onNode(hasText("ObtainX", substring = true) and
+                hasText("com.aoooa.adb", substring = true)).assertIsDisplayed()
+            copyAndCheck(FORK)
+            copyAndCheck(BuildConfig.APPLICATION_ID)
             compose.onNodeWithContentDescription(s.close).performClick()
         }
     }
