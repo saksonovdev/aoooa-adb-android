@@ -2,7 +2,7 @@
 
 [简体中文](../help.md) | **English** | [Русский](../ru/help.md)
 
-Last updated: December 27, 2026.
+Updated January 1, 2027 for Aoooa ADB+ based on aoooa-adb v2.10.3.
 
 ## Preface
 
@@ -114,6 +114,8 @@ Example command to read battery status:
 
 Open "Settings > MCP Settings" in the app to configure MCP. The MCP (Model Context Protocol) service lets AI clients such as Claude Desktop and Cursor call the app's built-in tools over a standard protocol to dispatch and debug the connected device.
 
+The server prefers MCP `2025-11-25` and also supports `2025-06-18` and `2024-11-05`. With `2025-11-25`, the `initialize` response includes the server icon. Each tool in `tools/list` also includes an icon. Clients that display icons can show the ADB+ robot without downloading an image.
+
 ### 2.1 Service Switch & Communication Modes
 
 - **Enable MCP Server**: Master switch. While running, ongoing status is shown in the notification shade.
@@ -204,7 +206,7 @@ Open "Console" on the controller, tap the three-line icon at the top-left, and c
 
 On the controller, open "Settings > Backup & Restore". App settings and ADB keys are exported separately.
 
-- **Export Settings / Import Settings**: Use these to move preferences such as theme and language, custom categories, command presets, and some MCP settings. Importing may overwrite existing settings, so back up your current configuration first.
+- **Export Settings / Import Settings**: Transfer theme, language, custom categories and command presets. **Follow system** carries over between ADB+ and the original v2.10.3. Back up your settings first: importing replaces the whole command list, even if the new list is empty. ADB+ only exports MCP settings and the token if you select them. Importing MCP settings stops the server. Review them before restarting it.
 - **Export ADB Key / Import ADB Key**: Use these to move ADB credentials between controllers. Importing replaces the current credentials, so previously connected targets may require authorization or pairing again.
 
 **Settings backups may include an MCP token, and ADB key files contain a private key. Keep both types of files secure and do not share them as logs.**
@@ -288,17 +290,34 @@ Open "Console" in the bottom navigation on the controller. It shows the "Shell T
 
 In Shell Terminal, enter a command and send it to run. Above the input are quick keys for Ctrl, Tab (command completion), Enter, and common symbols. The menu at the top-right lets you "Copy Output" or "Clear". The terminal cannot run commands while no device is connected.
 
+In ADB+, choose **⋮ → Command history** to put a previous command back in the input field without running it. History stays in memory and clears when you reconnect.
+
+The terminal supports common ANSI sequences for text colors, reverse video, clearing the screen, moving the cursor left or right, and inserting or deleting characters. Wide characters such as Chinese ideographs use two columns. Tab stops are eight columns apart.
+
 ### 8.5 Settings Overview
 
 If background connections keep dropping, you can request an exception under **Settings → General → Ignore Battery Optimization**. Android asks for confirmation. Allowing background activity may increase battery use.
 
 Open "Settings" in the bottom navigation. The main pages are:
 
-- **Preferences**: Change "Theme", "Theme Color", "Language", and "LAN Device Tap Action" (whether tapping a discovered LAN device will "Connect Directly" or "Fill Input Only").
+- **Preferences**: Change "Theme", "Theme Color", "Language", and "LAN Device Tap Action" (whether tapping a discovered LAN device will "Connect Directly" or "Fill Input Only"). In the **Language** dropdown, choose **Follow system**, **中文**, **English**, or **Русский**. A checkmark shows the current choice.
 - **General**: ADB Proxy, port, LAN access, notification permission and restoring default presets. Only the original app has "Update Notification Settings" with "Normal", "7 Days", "14 Days", or "Never".
 - **MCP Settings**, **Backup & Restore**, **Storage Management** (app size statistics and cache cleanup), **App diagnostics**, and **About**.
 
 **ADB Proxy supports only a subset of ADB services, is not a full official ADB server, and provides no additional authentication. Enable "Allow LAN Access" only on a trusted network and turn it off when done.**
+
+### 8.6 Frequently Asked Questions
+
+- **The connection drops in the background.** Check the network and wireless debugging. Some phones also require you to allow background activity in the manufacturer's settings.
+- **`top` or `vi` looks garbled.** The terminal appends output line by line. It cannot yet redraw the entire screen.
+- **Follow system shows English.** The interface supports Chinese, English and Russian. Other system languages default to English. Choose a language under **Settings → Preferences → Language**.
+- **MCP fails to start.** If the port is busy, choose a free port from 1024 to 65535 under **Settings → MCP Settings → Service Configuration**, restart the server and update the client address.
+- **ADB authentication fails.** Unlock the target and confirm USB debugging. For Wi-Fi, restart wireless debugging and pair again if needed.
+- **Wrong pairing code or SPAKE2 negotiation failed.** Request a new pairing code on the target and keep the dialog open as you enter the code on the controller.
+- **Update checks fail.** Check your connection and try again later in case of a rate limit. For ADB+, see [section 7.2](#72-check-for-updates).
+- **Mirroring goes black after switching apps.** Disconnect and reconnect. If the screen stays black, reopen Control Mode.
+
+If the problem persists, include the app version and steps to reproduce it in your [feedback](#3-feedback).
 
 ## References
 

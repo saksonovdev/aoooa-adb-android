@@ -33,8 +33,10 @@ pair=$(python3 adbplus/version.py) || exit 1
 [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 После правки [SVG](icon/adbplus.svg) выполните `sh adbplus/icon/render.sh` из корня проекта.
-Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `adbplus-res`, поэтому для сборки APK
-эти инструменты не нужны. В Android 8 и новее форму иконки задаёт лаунчер.
+Скрипт использует `rsvg-convert` и `cwebp`. Готовые WebP хранятся в `adbplus-res`, а [PNG для MCP](icon/mcp.png)
+размером 256 × 256 — в `icon`. Для сборки APK эти инструменты не нужны. В Android 8 и новее форму
+иконки задаёт лаунчер. `adbplus.gradle` встраивает PNG в описания сервера и инструментов MCP.
+Без `-I` используется исходный значок aoooa-adb.
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons](https://creativecommons.org/licenses/by/3.0/) 3.0 Attribution License.
 
