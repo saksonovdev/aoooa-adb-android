@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.aoooa.adb.ui.theme.AoooaAdbTheme
 import com.aoooa.adb.ui.theme.DarkBg
@@ -27,7 +28,7 @@ class StatusBarThemeTest {
         val window = compose.activity.window
         // A resize can expose the window behind the transparent bar.
         // Leave that background uncovered, starting with the dark splash color.
-        compose.runOnUiThread { window.setBackgroundDrawable(ColorDrawable(DarkBg.toArgb())) }
+        compose.runOnUiThread { window.setBackgroundDrawable(DarkBg.toArgb().toDrawable()) }
         compose.setContent {
             val config = Configuration(LocalConfiguration.current).apply {
                 uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or

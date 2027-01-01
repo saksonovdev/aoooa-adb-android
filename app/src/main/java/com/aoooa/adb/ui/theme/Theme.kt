@@ -1,7 +1,6 @@
 package com.aoooa.adb.ui.theme
 
 import android.app.Activity
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +11,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 
 /**
@@ -72,7 +72,7 @@ fun AoooaAdbTheme(
     // the transparent status bar, exposing the window's dark splash background.
     val view = LocalView.current
     if (Build.VERSION.SDK_INT >= 35 && !view.isInEditMode) {
-        val background = remember(view, darkTheme) { ColorDrawable(baseScheme.background.toArgb()) }
+        val background = remember(view, darkTheme) { baseScheme.background.toArgb().toDrawable() }
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             window.setBackgroundDrawable(background)
