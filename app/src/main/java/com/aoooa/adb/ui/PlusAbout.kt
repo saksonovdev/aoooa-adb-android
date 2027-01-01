@@ -85,12 +85,12 @@ internal fun PlusAbout(s: Strings) {
         )
         TextButton(
             onClick = { open("https://orcid.org/$AUTHOR_ORCID") },
-            contentPadding = PaddingValues(8.dp)
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
         ) {
             val author = "© 2026 aoooa\nORCID $AUTHOR_ORCID"
             Text(
-                // Allow wrapping after hyphens without changing the accessible identifier.
-                author.replace("-", "-\u200B"),
+                // Figure dashes allow line breaks between groups and keep accessibility offsets aligned.
+                author.replace('-', '\u2012'),
                 modifier = Modifier.semantics { text = AnnotatedString(author) },
                 style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
                 textAlign = TextAlign.Center
