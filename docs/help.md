@@ -215,6 +215,21 @@
 
 手动设置时，在 Obtainium 中添加 `https://github.com/saksonovdev/aoooa-adbplus`，使用完整的发布标签，按发布日期排序。请保留序号，`2026.12.29-8(v2.10.1)` 和 `2026.12.29-9(v2.10.1)` 是同一天的两个版本。如需测试版，请开启 **Include prereleases**。
 
+**ObtainX 2.36.0**：如果提示「此应用已经添加: aoooa-adb (com.aoooa.adb)」，说明 ObtainX 从源代码中识别出了原版的应用 ID。请保留原版条目。
+
+1. 在 ObtainX 中点击 **+**，粘贴以下来源网址：
+
+`https://github.com/saksonovdev/aoooa-adbplus`
+
+2. 在 GitHub 的附加设置中，找到自动识别开关下方的 **应用 ID - 自定义**，粘贴 ADB+ 的应用 ID：
+
+`com.github.saksonovdev.aoooa.adb`
+
+3. 如需测试版，请开启 **包含预发行版**。如只需稳定版，请保持关闭。
+4. 点击 **保存**。`saksonovdev` 发布的 ADB+ 和原版将分别显示在列表中。
+
+即使变灰的自动识别开关仍显示勾号，ObtainX 也会优先使用手动填写的 ID。
+
 **仅适用于原版 aoooa-adb：**
 
 在主控端进入「设置 > 关于应用」，点击「检查更新」。发现新版本后，按应用提示下载并通过系统安装器安装。如果系统提示不允许此来源安装应用，请按提示授权。这里更新的是主控端上的 aoooa-adb，不是向被控端安装 APK。

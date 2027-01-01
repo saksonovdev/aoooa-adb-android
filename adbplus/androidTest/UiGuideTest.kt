@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
+import com.aoooa.adb.ui.FORK
 import com.aoooa.adb.ui.ProjectLinks
 import com.aoooa.adb.mcp.McpStrings
 import java.util.Locale
@@ -68,6 +69,15 @@ class UiGuideTest {
                 TextButton(onClick = helpAction(links)) { Text("Guide") }
             }
         }
+        fun copyAndCheck(label: String, value: String) {
+            val copy = hasContentDescription("$label: $value")
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(copy)
+            compose.onNode(copy).assertIsDisplayed().performClick()
+            compose.runOnIdle {
+                assertEquals(value, context.getSystemService(ClipboardManager::class.java)
+                    .primaryClip?.getItemAt(0)?.text?.toString())
+            }
+        }
         for ((lang, menu) in mapOf("ru" to "Содержание", "en" to "Contents", "zh" to "目录")) {
             compose.runOnIdle { language.value = lang }
             val s = I18n.forLanguage(lang)
@@ -80,13 +90,18 @@ class UiGuideTest {
                 else -> "2 MCP 设置"
             }
             compose.onNodeWithText(heading).assertIsDisplayed()
-            val copy = hasContentDescription("${s.copy}: dumpsys battery")
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(copy)
-            compose.onNode(copy).assertIsDisplayed().performClick()
-            compose.runOnIdle {
-                assertEquals("dumpsys battery", context.getSystemService(ClipboardManager::class.java)
-                    .primaryClip?.getItemAt(0)?.text?.toString())
+            copyAndCheck(s.copy, "dumpsys battery")
+            compose.onNodeWithContentDescription(menu).performClick()
+            val updates = when (lang) {
+                "ru" -> "7. Резервные копии и обновления"
+                "en" -> "7 Backup, Restore, and Updates"
+                else -> "7 备份、恢复与更新"
             }
+            compose.onNode(hasText(updates) and hasClickAction()).performScrollTo().performClick()
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("ObtainX", substring = true))
+            compose.onNodeWithText("ObtainX", substring = true).assertIsDisplayed()
+            copyAndCheck(s.copy, FORK)
+            copyAndCheck(s.copy, BuildConfig.APPLICATION_ID)
             compose.onNodeWithContentDescription(s.close).performClick()
         }
     }

@@ -218,9 +218,26 @@ ADB+ has no built-in updater.
 In ADB+, go to **Settings → About → Updates via Obtainium**. Optionally include prereleases.
 Tap **Open**, confirm the import in Obtainium and refresh the list. Importing again replaces the ADB+ settings in Obtainium.
 
-For manual setup, add `https://github.com/saksonovdev/aoooa-adbplus`, use the full release tag and sort by publication date.
+For manual setup in Obtainium, add `https://github.com/saksonovdev/aoooa-adbplus`, use the full release tag and sort by publication date.
 Keep the revision: `2026.12.29-8(v2.10.1)` and `2026.12.29-9(v2.10.1)` are separate releases.
 Enable **Include prereleases** if you want test builds.
+
+**ObtainX 2.36.0.** If you see “App already added: aoooa-adb (com.aoooa.adb)”,
+ObtainX picked up the original app ID from the source code. Keep the original entry.
+
+1. In ObtainX, tap **+** and paste the source URL:
+
+`https://github.com/saksonovdev/aoooa-adbplus`
+
+2. In the GitHub settings, find **App ID - Custom** below the automatic ID detection switch.
+Paste the ADB+ ID:
+
+`com.github.saksonovdev.aoooa.adb`
+
+3. Turn on **Include prereleases** for test builds. Leave it off for stable releases only.
+4. Tap **Save**. ADB+ by `saksonovdev` appears separately from the original app.
+
+The custom ID takes priority even if the disabled switch still shows a checkmark.
 
 **Original aoooa-adb only:**
 
