@@ -9,27 +9,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 // With usePlatformDefaultWidth=false Compose can measure a dialog against the
-// entire display even when the window is positioned below the system bars.
+// entire display even when the window itself excludes system bars and cutouts.
 @Composable
-private fun availableDialogHeight(): Dp {
-    val height = LocalConfiguration.current.screenHeightDp.dp
-    // For target API 35, Android 15 includes system bars in screenHeightDp.
-    if (android.os.Build.VERSION.SDK_INT < 35) return height
+internal fun availableDialogSize(): DpSize {
+    val config = LocalConfiguration.current
+    val size = DpSize(config.screenWidthDp.dp, config.screenHeightDp.dp)
+    // For target API 35, Android 15 includes system bars in the configuration.
+    if (android.os.Build.VERSION.SDK_INT < 35) return size
     val insets = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
-    return (height - insets.calculateTopPadding() - insets.calculateBottomPadding()).coerceAtLeast(0.dp)
+    val direction = LocalLayoutDirection.current
+    val width = size.width - insets.calculateLeftPadding(direction) - insets.calculateRightPadding(direction)
+    val height = size.height - insets.calculateTopPadding() - insets.calculateBottomPadding()
+    return DpSize(width.coerceAtLeast(0.dp), height.coerceAtLeast(0.dp))
 }
 
 @Composable
 internal fun AppListDialog(onDismissRequest: () -> Unit, content: @Composable (Modifier) -> Unit) {
     val config = LocalConfiguration.current
     val landscape = config.screenWidthDp > config.screenHeightDp
-    val maxHeight = availableDialogHeight()
+    val maxHeight = availableDialogSize().height
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = !landscape)
@@ -53,7 +58,7 @@ internal fun AdaptiveActionDialog(
     // On short displays keep the actions on one row and leave the middle
     // of the dialog available for scrolling, even with large system fonts.
     if (configuration.screenWidthDp > configuration.screenHeightDp) {
-        val maxHeight = availableDialogHeight()
+        val maxHeight = availableDialogSize().height
         Dialog(
             onDismissRequest = onDismissRequest,
             properties = DialogProperties(usePlatformDefaultWidth = false)

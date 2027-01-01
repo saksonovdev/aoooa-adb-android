@@ -222,14 +222,15 @@ For manual setup in Obtainium, add `https://github.com/saksonovdev/aoooa-adbplus
 Keep the revision: `2026.12.29-8(v2.10.1)` and `2026.12.29-9(v2.10.1)` are separate releases.
 Enable **Include prereleases** if you want test builds.
 
-**ObtainX 2.36.0.** If you see “App already added: aoooa-adb (com.aoooa.adb)”,
+**ObtainX 2.36.0.** Add ADB+ manually. The import button in ADB+ opens Obtainium.
+If you see “App already added: aoooa-adb (com.aoooa.adb)”,
 ObtainX picked up the original app ID from the source code. Keep the original entry.
 
 1. In ObtainX, tap **+** and paste the source URL:
 
 `https://github.com/saksonovdev/aoooa-adbplus`
 
-2. In the GitHub settings, find **App ID - Custom** below the automatic ID detection switch.
+2. Under **Additional options for GitHub**, find **App ID - Custom** below the automatic ID detection switch.
 Paste the ADB+ ID:
 
 `com.github.saksonovdev.aoooa.adb`

@@ -88,8 +88,9 @@ private fun OfflineGuide(links: ProjectLinks, switchLanguage: (String) -> Unit, 
     val scroll = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
+    val size = availableDialogSize()
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.size(size)) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box {

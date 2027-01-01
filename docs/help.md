@@ -215,13 +215,13 @@
 
 手动设置时，在 Obtainium 中添加 `https://github.com/saksonovdev/aoooa-adbplus`，使用完整的发布标签，按发布日期排序。请保留序号，`2026.12.29-8(v2.10.1)` 和 `2026.12.29-9(v2.10.1)` 是同一天的两个版本。如需测试版，请开启 **Include prereleases**。
 
-**ObtainX 2.36.0**：如果提示「此应用已经添加: aoooa-adb (com.aoooa.adb)」，说明 ObtainX 从源代码中识别出了原版的应用 ID。请保留原版条目。
+**ObtainX 2.36.0**：请手动添加 ADB+。ADB+ 中的导入按钮会打开 Obtainium。如果提示「此应用已经添加: aoooa-adb (com.aoooa.adb)」，说明 ObtainX 从源代码中识别出了原版的应用 ID。请保留原版条目。
 
 1. 在 ObtainX 中点击 **+**，粘贴以下来源网址：
 
 `https://github.com/saksonovdev/aoooa-adbplus`
 
-2. 在 GitHub 的附加设置中，找到自动识别开关下方的 **应用 ID - 自定义**，粘贴 ADB+ 的应用 ID：
+2. 在 GitHub 的附加选项中，找到自动识别开关下方的 **应用 ID - 自定义**，粘贴 ADB+ 的应用 ID：
 
 `com.github.saksonovdev.aoooa.adb`
 
