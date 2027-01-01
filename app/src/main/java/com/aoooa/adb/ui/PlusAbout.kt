@@ -12,6 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aoooa.adb.BuildConfig
@@ -23,6 +27,7 @@ import com.aoooa.adb.ui.i18n.localized
 internal val isPlusBuild = BuildConfig.APPLICATION_ID == "com.github.saksonovdev.aoooa.adb"
 internal const val FORK = "https://github.com/saksonovdev/aoooa-adbplus"
 private const val ORIGINAL = "https://github.com/aoooa101/aoooa-adb-android"
+private const val AUTHOR_ORCID = "0009-0006-1511-466X"
 
 internal class ProjectLinks(val ref: String, val lang: String, val open: (String) -> Unit) {
     val help = if (isPlusBuild) "$FORK/blob/$ref/docs/${I18n.helpFile(lang)}"
@@ -78,8 +83,18 @@ internal fun PlusAbout(s: Strings) {
             ),
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center
         )
-        TextButton(onClick = { open("https://orcid.org/0009-0006-1511-466X") }) {
-            Text("© 2026 aoooa · ORCID 0009-0006-1511-466X", textAlign = TextAlign.Center)
+        TextButton(
+            onClick = { open("https://orcid.org/$AUTHOR_ORCID") },
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+        ) {
+            val author = "© 2026 aoooa\nORCID $AUTHOR_ORCID"
+            Text(
+                // Figure dashes allow line breaks between groups and keep accessibility offsets aligned.
+                author.replace('-', '\u2012'),
+                modifier = Modifier.semantics { text = AnnotatedString(author) },
+                style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
+                textAlign = TextAlign.Center
+            )
         }
         Text(
             "ADB+ © saksonovdev · $releaseDate",
