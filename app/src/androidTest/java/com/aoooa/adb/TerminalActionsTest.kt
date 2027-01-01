@@ -2,6 +2,7 @@ package com.aoooa.adb
 
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
@@ -10,7 +11,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -32,7 +33,7 @@ import org.junit.Test
 
 /** 通过终端公开界面验证真实菜单操作，不直接访问文件私有组件。 */
 class TerminalActionsTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val restore = mutableListOf<() -> Unit>()
     private val visible = androidx.compose.runtime.mutableStateOf(true)
     private var mounted = false
@@ -132,6 +133,10 @@ class TerminalActionsTest {
     )
 
     private fun assertOwnClipboard(expected: String) {
+        // Android can deny clipboard reads while focus is returning from the popup.
+        compose.onNode(isPopup()).assertDoesNotExist()
+        val activity = compose.activity
+        compose.waitUntil(5000) { compose.runOnUiThread { activity.hasWindowFocus() } }
         compose.runOnIdle {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             assertEquals(expected, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
