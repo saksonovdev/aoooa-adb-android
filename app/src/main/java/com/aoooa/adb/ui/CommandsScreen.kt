@@ -512,29 +512,29 @@ fun CommandsScreen(
         var newCat by remember { mutableStateOf(if (selectedCategory == "all") "custom" else selectedCategory) }
         var confirmRun by remember { mutableStateOf(false) }
 
-        AdaptiveActionDialog(
+        CommandEditorDialog(
             onDismissRequest = { showAddDialog = false },
             title = { Text(s.cmdAddTitle) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            text = { field ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(s.localized("至少填写一种语言的名称。", "Enter a name in at least one language.",
                         "Укажите название хотя бы на одном языке."))
                     languages.keys.sortedByDescending { it == lang }.forEach { code ->
                         key(code) {
-                            OutlinedTextField(
+                            CommandEditorField(
                                 value = names[code].orEmpty(),
                                 onValueChange = { names[code] = it },
-                                label = { Text("${s.cmdNameLabel} (${languages.getValue(code)})") },
-                                modifier = Modifier.fillMaxWidth()
+                                label = "${s.cmdNameLabel} (${languages.getValue(code)})",
+                                modifier = field
                             )
                         }
                     }
-                    OutlinedTextField(
+                    CommandEditorField(
                         value = newCmd,
                         onValueChange = { newCmd = it },
-                        label = { Text(s.cmdContentLabel) },
+                        label = s.cmdContentLabel,
                         maxLines = 5,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = field
                     )
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
@@ -642,23 +642,23 @@ fun CommandsScreen(
         var editCat by remember { mutableStateOf(item.category) }
         var confirmRun by remember { mutableStateOf(item.confirmRun) }
 
-        AdaptiveActionDialog(
+        CommandEditorDialog(
             onDismissRequest = { editingItem = null },
             title = { Text(s.cmdEditTitle) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+            text = { field ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CommandEditorField(
                         value = editName,
                         onValueChange = { editName = it },
-                        label = { Text(s.cmdNameLabel) },
-                        modifier = Modifier.fillMaxWidth()
+                        label = s.cmdNameLabel,
+                        modifier = field
                     )
-                    OutlinedTextField(
+                    CommandEditorField(
                         value = editCmd,
                         onValueChange = { editCmd = it },
-                        label = { Text(s.cmdContentLabel) },
+                        label = s.cmdContentLabel,
                         maxLines = 5,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = field
                     )
                     if (!item.isBuiltin || !CommandItem.presetNeedsConfirmation(editCmd)) {
                         ConfirmRunOption(s, confirmRun) { confirmRun = it }
@@ -696,18 +696,16 @@ fun CommandsScreen(
                 }
             },
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = {
-                            itemPendingDelete = item
-                            editingItem = null
-                        }
-                    ) {
-                        Text(s.delete, color = MaterialTheme.colorScheme.error)
+                TextButton(
+                    onClick = {
+                        itemPendingDelete = item
+                        editingItem = null
                     }
-                    TextButton(onClick = { editingItem = null }) {
-                        Text(s.cancel)
-                    }
+                ) {
+                    Text(s.delete, color = MaterialTheme.colorScheme.error)
+                }
+                TextButton(onClick = { editingItem = null }) {
+                    Text(s.cancel)
                 }
             }
         )
