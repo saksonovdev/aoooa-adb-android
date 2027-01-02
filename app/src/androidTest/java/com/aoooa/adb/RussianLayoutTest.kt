@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -282,9 +283,13 @@ class RussianLayoutTest {
     @Test fun longCommandLeavesCategorySelectable() {
         compose.setContent { MaterialTheme { CommandsScreen(ru, "ru") } }
         compose.onNodeWithContentDescription(ru.cmdManage).performClick()
-        compose.onNodeWithText(ru.cmdAddTitle).performClick()
+        compose.onNodeWithText(ru.cmdAddTitle).performScrollTo().performClick()
+        // Check the layout without racing the keyboard opening. CommandEditorTest
+        // exercises the same form with a focused field and a visible keyboard.
+        val lines = "echo example\n".repeat(20)
         compose.onNode(hasSetTextAction() and hasText(ru.cmdContentLabel))
-            .performTextReplacement("echo example\n".repeat(20))
+            .performSemanticsAction(SemanticsActions.SetText) { assertTrue(it(AnnotatedString(lines))) }
+            .assert(hasText(lines))
         visibleLabel(ru.cmdCategoryNameLabel)
         val category = compose.onNode(hasText(ru.catFramework) and hasAnyAncestor(isDialog()))
         category.performScrollTo().assertIsDisplayed().performClick().assertIsSelected()
