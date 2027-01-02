@@ -51,18 +51,20 @@ class UiNewCategoryTest {
             fun add(name: String, changeGroup: Boolean = false) {
                 menu(s.cmdAddTitle)
                 fun fill(label: String, text: String) = compose.onNode(hasSetTextAction() and hasText(label))
-                    .performScrollTo().performTextReplacement(text)
+                    .performScrollTo().setTextWithoutFocus(text)
                 fill("${s.cmdNameLabel} (${s.langEn})", name)
                 fill(s.cmdContentLabel, "pwd")
                 if (changeGroup) compose.onNode(hasText(s.catSystem) and hasAnyAncestor(isDialog()))
-                    .performScrollTo().performClick()
-                compose.onNodeWithText(s.cmdAddBtn).performScrollTo().assertIsDisplayed().performClick()
+                    .activateEditorControl().assertIsSelected()
+                compose.onNodeWithText(s.cmdAddBtn).activateEditorControl()
+                compose.onNode(isDialog()).assertDoesNotExist()
             }
             click(s.catFramework)
             menu(s.cmdManage)
             click(s.selectAll)
             menu(s.cmdAddTitle)
-            compose.onNodeWithText(s.cancel).performScrollTo().assertIsDisplayed().performClick()
+            compose.onNodeWithText(s.cancel).activateEditorControl()
+            compose.onNode(isDialog()).assertDoesNotExist()
             compose.onNodeWithText(s.deselectAll).assertIsEnabled()
             add("Second")
             click(s.cmdDeleteBatch)
@@ -96,14 +98,15 @@ class UiNewCategoryTest {
             }
             fun field(label: String, value: String) {
                 compose.onNode(hasSetTextAction() and hasText(label) and hasAnyAncestor(isDialog()))
-                    .performScrollTo().performTextReplacement(value)
+                    .performScrollTo().setTextWithoutFocus(value)
             }
             fun add(title: String) {
                 menu(s.cmdAddTitle)
                 compose.onNode(hasText("Lab") and hasAnyAncestor(isDialog())).performScrollTo().assertIsSelected()
                 field("${s.cmdNameLabel} (${s.langEn})", title)
                 field(s.cmdContentLabel, "pwd")
-                compose.onNodeWithText(s.cmdAddBtn).performScrollTo().assertIsDisplayed().performClick()
+                compose.onNodeWithText(s.cmdAddBtn).activateEditorControl()
+                compose.onNode(isDialog()).assertDoesNotExist()
                 compose.runOnIdle { assertEquals("Lab", Prefs.loadCommands().last().category) }
                 compose.onNodeWithText(title).assertIsDisplayed()
             }
@@ -118,7 +121,7 @@ class UiNewCategoryTest {
             add("First")
             compose.onNodeWithText("Lab (1)").performClick()
             menu(s.searchCommands)
-            compose.onNode(hasSetTextAction()).performTextReplacement("no match")
+            compose.onNode(hasSetTextAction()).setTextWithoutFocus("no match")
             add("Second")
         } finally {
             Prefs.saveCommands(saved)
