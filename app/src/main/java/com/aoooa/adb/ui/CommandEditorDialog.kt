@@ -1,5 +1,6 @@
 package com.aoooa.adb.ui
 
+import android.app.Activity
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,9 +42,13 @@ internal fun CommandEditorDialog(
     dismissButton: @Composable () -> Unit
 ) {
     val size = availableDialogSize()
+    // In split screen the platform already limits the dialog to the space
+    // above the keyboard and inside the task. Compose 1.7 overrides both
+    // dimensions when usePlatformDefaultWidth is false, losing that limit.
+    val multiWindow = (LocalView.current.context as? Activity)?.isInMultiWindowMode == true
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        properties = DialogProperties(usePlatformDefaultWidth = multiWindow, decorFitsSystemWindows = false)
     ) {
         // Compose 1.7 sets adjustResize through Android 11. Later floating
         // windows can pan the form a second time after IME padding is applied.
