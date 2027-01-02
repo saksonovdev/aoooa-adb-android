@@ -92,7 +92,9 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" -PinstrumentedTestAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=$DEVICE_TESTS :app:connectedDebugAndroidTest
+          script: |
+            adb -s "$ANDROID_SERIAL" shell settings put secure show_ime_with_hard_keyboard 1
+            ./gradlew --no-daemon -I adbplus/adbplus.gradle "-PplusDate=$PLUS_DATE" "-PplusRevision=$REV" -PinstrumentedTestAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=$DEVICE_TESTS :app:connectedDebugAndroidTest
       - name: Check Android test coverage
         if: env.VARIANT != 'debug'
         run: python3 adbplus/device_tests.py app/build/adbplus/outputs/androidTest-results/connected

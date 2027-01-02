@@ -210,6 +210,9 @@ ObtainX читает `com.aoooa.adb` из `app/build.gradle.kts`. При сбо�
 Каждый Kotlin-файл `adbplus/androidTest/` должен содержать тест и иметь уникальное имя среди Android-тестов.
 После `./gradlew -I adbplus/adbplus.gradle :app:compileDebugAndroidTestKotlin` команда `python3 adbplus/device_tests.py`
 выводит список классов вместе с выбранными тестами из `app/src/androidTest`.
+Для `CommandEditorTest` нужна экранная клавиатура. Если к тестовому эмулятору подключена физическая клавиатура,
+включите показ экранной: `adb -s "$ANDROID_SERIAL" shell settings put secure show_ime_with_hard_keyboard 1`.
+В `ANDROID_SERIAL` укажите идентификатор тестового эмулятора из `adb devices`. В CI этот шаг выполняется автоматически.
 После `:app:connectedDebugAndroidTest` скрипт с аргументом `app/build/adbplus/outputs/androidTest-results/connected`
 читает аннотации JUnit из скомпилированных классов через `javap` (JDK 17) и сверяет методы с XML.
 Пропуск или ошибка блокируют сборку. CI публикует `connected-test-report`.

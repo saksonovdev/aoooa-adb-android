@@ -41,7 +41,7 @@ class UiCommandNamesTest {
                 add.assertIsNotEnabled()
                 compose.onNode(hasSetTextAction() and hasText("${s.cmdNameLabel} ($label)"))
                     .performScrollTo().performTextReplacement(name)
-                add.assertIsEnabled().performClick()
+                add.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
                 compose.runOnIdle {
                     val item = Prefs.loadCommands().last()
                     assertEquals(if (code == "en") name else "", item.nameEn)

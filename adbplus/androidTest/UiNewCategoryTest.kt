@@ -56,13 +56,13 @@ class UiNewCategoryTest {
                 fill(s.cmdContentLabel, "pwd")
                 if (changeGroup) compose.onNode(hasText(s.catSystem) and hasAnyAncestor(isDialog()))
                     .performScrollTo().performClick()
-                click(s.cmdAddBtn)
+                compose.onNodeWithText(s.cmdAddBtn).performScrollTo().assertIsDisplayed().performClick()
             }
             click(s.catFramework)
             menu(s.cmdManage)
             click(s.selectAll)
             menu(s.cmdAddTitle)
-            click(s.cancel)
+            compose.onNodeWithText(s.cancel).performScrollTo().assertIsDisplayed().performClick()
             compose.onNodeWithText(s.deselectAll).assertIsEnabled()
             add("Second")
             click(s.cmdDeleteBatch)
@@ -103,7 +103,7 @@ class UiNewCategoryTest {
                 compose.onNode(hasText("Lab") and hasAnyAncestor(isDialog())).performScrollTo().assertIsSelected()
                 field("${s.cmdNameLabel} (${s.langEn})", title)
                 field(s.cmdContentLabel, "pwd")
-                compose.onNodeWithText(s.cmdAddBtn).performClick()
+                compose.onNodeWithText(s.cmdAddBtn).performScrollTo().assertIsDisplayed().performClick()
                 compose.runOnIdle { assertEquals("Lab", Prefs.loadCommands().last().category) }
                 compose.onNodeWithText(title).assertIsDisplayed()
             }
