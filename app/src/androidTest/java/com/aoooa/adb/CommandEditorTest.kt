@@ -2,10 +2,13 @@ package com.aoooa.adb
 
 import android.graphics.Rect
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.aoooa.adb.model.CommandItem
@@ -16,6 +19,12 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
+// performTextReplacement requests focus first, which starts a keyboard transition.
+// Populate fixtures without moving focus while other controls are being measured.
+internal fun SemanticsNodeInteraction.setTextWithoutFocus(text: String) =
+    performSemanticsAction(SemanticsActions.SetText) { assertTrue(it(AnnotatedString(text))) }
+        .assert(hasText(text))
+
 class CommandEditorTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -25,6 +34,25 @@ class CommandEditorTest {
     @Test fun editInRussian() = saveLongCommand("ru", edit = true)
     @Test fun createInChinese() = saveLongCommand("zh", edit = false)
     @Test fun editInChinese() = saveLongCommand("zh", edit = true)
+
+    private fun swipeToActions() {
+        val form = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()) and
+            !hasAnyAncestor(hasScrollAction()))
+        repeat(10) {
+            val node = form.fetchSemanticsNode()
+            val atEnd = compose.runOnIdle {
+                val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
+                range.value() >= range.maxValue()
+            }
+            if (atEnd) return
+            form.performTouchInput {
+                // Swipe in the margin, outside the multiline field's own scroll area.
+                val x = width - 10.dp.toPx()
+                swipe(Offset(x, height * .85f), Offset(x, height * .15f))
+            }
+        }
+        fail("Could not swipe to the end of the command editor")
+    }
 
     private fun saveLongCommand(lang: String, edit: Boolean) {
         Prefs.init(compose.activity.applicationContext)
@@ -42,9 +70,7 @@ class CommandEditorTest {
                 compose.onNodeWithText(s.cmdAddTitle).performScrollTo().performClick()
                 fun name(label: String, value: String) {
                     compose.onNode(hasSetTextAction() and hasText("${s.cmdNameLabel} ($label)"))
-                        .performScrollTo().performSemanticsAction(SemanticsActions.SetText) {
-                            assertTrue(it(AnnotatedString(value)))
-                        }
+                        .performScrollTo().setTextWithoutFocus(value)
                 }
                 name(s.langEn, "New")
                 if (lang == "ru") name(s.langRu, "Новая") else name(s.langZh, "新建")
@@ -80,6 +106,10 @@ class CommandEditorTest {
                 return control
             }
             assertAboveKeyboard(field.assertIsFocused(), s.cmdContentLabel)
+            if (lang == "en" && !edit) {
+                swipeToActions()
+                assertAboveKeyboard(compose.onNodeWithText(s.cmdAddBtn), s.cmdAddBtn)
+            }
             reveal(s.catFastboot).performTouchInput { click() }.assertIsSelected()
             if (edit) reveal(s.delete)
             reveal(s.cancel)

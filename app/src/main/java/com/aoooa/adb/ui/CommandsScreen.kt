@@ -515,7 +515,7 @@ fun CommandsScreen(
         CommandEditorDialog(
             onDismissRequest = { showAddDialog = false },
             title = { Text(s.cmdAddTitle) },
-            text = { field ->
+            text = { viewportHeight ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(s.localized("至少填写一种语言的名称。", "Enter a name in at least one language.",
                         "Укажите название хотя бы на одном языке."))
@@ -525,7 +525,7 @@ fun CommandsScreen(
                                 value = names[code].orEmpty(),
                                 onValueChange = { names[code] = it },
                                 label = "${s.cmdNameLabel} (${languages.getValue(code)})",
-                                modifier = field
+                                viewportHeight = viewportHeight
                             )
                         }
                     }
@@ -534,7 +534,7 @@ fun CommandsScreen(
                         onValueChange = { newCmd = it },
                         label = s.cmdContentLabel,
                         maxLines = 5,
-                        modifier = field
+                        viewportHeight = viewportHeight
                     )
                     ConfirmRunOption(s, confirmRun) { confirmRun = it }
                     Text(s.cmdCategoryNameLabel, style = MaterialTheme.typography.labelMedium)
@@ -645,20 +645,20 @@ fun CommandsScreen(
         CommandEditorDialog(
             onDismissRequest = { editingItem = null },
             title = { Text(s.cmdEditTitle) },
-            text = { field ->
+            text = { viewportHeight ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CommandEditorField(
                         value = editName,
                         onValueChange = { editName = it },
                         label = s.cmdNameLabel,
-                        modifier = field
+                        viewportHeight = viewportHeight
                     )
                     CommandEditorField(
                         value = editCmd,
                         onValueChange = { editCmd = it },
                         label = s.cmdContentLabel,
                         maxLines = 5,
-                        modifier = field
+                        viewportHeight = viewportHeight
                     )
                     if (!item.isBuiltin || !CommandItem.presetNeedsConfirmation(editCmd)) {
                         ConfirmRunOption(s, confirmRun) { confirmRun = it }
