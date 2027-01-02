@@ -35,9 +35,7 @@ class CommandEditorTest {
     @Test fun createInChinese() = saveLongCommand("zh", edit = false)
     @Test fun editInChinese() = saveLongCommand("zh", edit = true)
 
-    private fun swipeToActions() {
-        val form = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()) and
-            !hasAnyAncestor(hasScrollAction()))
+    private fun swipeToActions(form: SemanticsNodeInteraction) {
         repeat(10) {
             val node = form.fetchSemanticsNode()
             val atEnd = compose.runOnIdle {
@@ -82,7 +80,10 @@ class CommandEditorTest {
             fun keyboardOpen() = ViewCompat.getRootWindowInsets(decor)
                 ?.isVisible(WindowInsetsCompat.Type.ime()) == true
             compose.waitUntil(timeoutMillis = 10_000) { compose.runOnUiThread { keyboardOpen() } }
-            field.performTextReplacement(lines)
+            // While the IME is animating, matching the label in the merged
+            // tree can race with Compose 1.7 laying out its children.
+            compose.onNode(isFocused() and hasSetTextAction(), useUnmergedTree = true)
+                .performTextReplacement(lines)
 
             // Compose can report a control as displayed even behind the IME.
             // Compare screen coordinates with the visible area of the host activity.
@@ -105,9 +106,12 @@ class CommandEditorTest {
                 assertAboveKeyboard(control, label)
                 return control
             }
-            assertAboveKeyboard(field.assertIsFocused(), s.cmdContentLabel)
+            assertAboveKeyboard(field.assertIsFocused().assert(hasText(lines)), s.cmdContentLabel)
             if (lang == "en" && !edit) {
-                swipeToActions()
+                val form = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()) and
+                    !hasAnyAncestor(hasScrollAction()))
+                assertAboveKeyboard(form, s.cmdAddTitle)
+                swipeToActions(form)
                 assertAboveKeyboard(compose.onNodeWithText(s.cmdAddBtn), s.cmdAddBtn)
             }
             reveal(s.catFastboot).performTouchInput { click() }.assertIsSelected()
